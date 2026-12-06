@@ -136,11 +136,8 @@ const creativeStructuredData = {
 				root.querySelectorAll<HTMLAnchorElement>('.project-link').forEach((link) => {
 					if (link.dataset.returnReady) return;
 					link.dataset.returnReady = 'true';
-					link.addEventListener('click', (event) => {
-						const isFirstMobileTap = window.matchMedia('(hover: none) and (pointer: coarse)').matches
-							&& event.detail !== 0
-							&& !link.closest('.project-card')?.classList.contains('is-revealed');
-						if (!isFirstMobileTap) sessionStorage.setItem(creativeReturnKey, 'true');
+					link.addEventListener('click', () => {
+						sessionStorage.setItem(creativeReturnKey, 'true');
 					});
 				});
 
@@ -177,24 +174,7 @@ const creativeStructuredData = {
 			setupFilterToggle();
 			document.addEventListener('astro:page-load', setupFilterToggle);
 
-			// Sur smartphone, le premier tap révèle la carte et le second ouvre le projet.
-			const setupMobileProjectCards = () => {
-				const root = document.querySelector<HTMLElement>('[data-projects-page="creative"]');
-				if (!root || !window.matchMedia('(hover: none) and (pointer: coarse)').matches) return;
-
-				root.querySelectorAll<HTMLAnchorElement>('.project-link').forEach((link) => {
-					if (link.dataset.mobileRevealReady) return;
-					link.dataset.mobileRevealReady = 'true';
-					link.addEventListener('click', (event) => {
-						if (event.detail === 0 || link.closest('.project-card')?.classList.contains('is-revealed')) return;
-						event.preventDefault();
-						link.closest('.project-card')?.classList.add('is-revealed');
-					});
-				});
-			};
-
-			setupMobileProjectCards();
-			document.addEventListener('astro:page-load', setupMobileProjectCards);
+			// Sur écran tactile, la légende est toujours visible (voir les styles) : un seul toucher ouvre la fiche, comme sur DEV.
 
 		</script>
 </BaseLayout>
@@ -408,8 +388,7 @@ const creativeStructuredData = {
 	.project-cta { margin-top: auto; padding-top: 1rem; color: #fff; font-size: .943rem; }
 	.project-cta::after { display: inline-block; margin-left: .35em; opacity: 0; transform: translate3d(-5px, 0, 0); transition: opacity 220ms ease, transform 220ms cubic-bezier(.16, 1, .3, 1); content: '↗'; }
 	.project-card:hover .project-cta::after,
-	.project-link:focus-visible .project-cta::after,
-	.project-card.is-revealed .project-cta::after { opacity: .85; transform: translate3d(0, 0, 0); }
+	.project-link:focus-visible .project-cta::after { opacity: .85; transform: translate3d(0, 0, 0); }
 
 	@media (max-width: 560px) {
 		.project-grid {
@@ -422,9 +401,17 @@ const creativeStructuredData = {
 		.project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	}
 
+	/* Écran tactile : pas de survol, donc une légende permanente sous l'image (technologies, nom, lien) et un seul toucher, comme sur DEV. */
 	@media (hover: none) and (pointer: coarse) {
-		.project-card.is-revealed .project-content { opacity: 1; transform: none; }
-		.project-content h3 { margin: .75rem 0 .5rem; font-size: clamp(1.728rem, 8.64vw, 2.592rem); line-height: 1; letter-spacing: -.045em; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; }
-		.project-cta { padding-top: 1.25rem; font-size: 1.294rem; font-weight: 600; }
+		.project-card { aspect-ratio: auto; }
+		.project-card:hover { transform: none; }
+		.project-link { flex: none; }
+		.project-media { position: relative; inset: auto; height: auto; aspect-ratio: 4 / 3; border-bottom: 1px solid rgba(0, 0, 255, .12); }
+		.project-content { position: relative; inset: auto; padding: 1.1rem 1.15rem 1.25rem; gap: 0; background: #fff; color: #0000FF; opacity: 1; transform: none; }
+		.project-tags span:nth-child(n+5) { display: none; }
+		.project-content h3 { margin: .6rem 0 .45rem; color: #0000FF; font-size: clamp(1.7rem, 8vw, 2.4rem); line-height: 1; letter-spacing: -.045em; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; }
+		.project-cta { padding-top: .9rem; color: #0000FF; font-size: 1rem; font-weight: 600; }
+		.project-cta::after { opacity: .85; transform: none; }
+		.project-link:active { background: rgba(0, 0, 255, .06); }
 	}
 </style>
