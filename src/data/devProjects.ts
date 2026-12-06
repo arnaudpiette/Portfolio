@@ -75,7 +75,7 @@ export interface DevProject {
   // Titre SEO spécifique lorsqu'un projet n'est pas une réalisation de développement.
   seoTitle?: string;
   // Étapes versionnées qui doivent être distinguées du périmètre actuellement réalisé.
-  roadmap?: Array<{ version: string; title: string; status: 'roadmap' | 'vision'; description: string; items: string[] }>;
+  roadmap?: Array<{ version: string; title: string; status: 'progress' | 'roadmap' | 'vision'; description: string; items: string[] }>;
   featured?: boolean;
 }
 
@@ -178,19 +178,24 @@ export const devProjects = ([
   {
     // Projet personnel principal : assistant macOS local-first en évolution interne.
     slug: 'noon',
-    cover: { src: '/projets/dev/noon/cover.webp', alt: 'Interface principale de l’assistant Noon sur macOS', type: 'cover' },
+    cover: { src: '/projets/dev/noon/voix-jour-nuit.webp', alt: 'Page Voix de Noon avec l’orbe animé, moitié en mode jour, moitié en mode nuit', type: 'cover' },
     gallery: [
-      { src: '/projets/dev/noon/detail-01.webp', alt: 'Conversation Noon avec la documentation technique Node.js', type: 'desktop' },
-      { src: '/projets/dev/noon/detail-02.webp', alt: 'Noon Control Center présentant l’état des composants de l’application', type: 'desktop' },
+      { src: '/projets/dev/noon/voix-jour.webp', alt: 'Page Voix de Noon en mode jour : orbe de particules et champ de saisie', type: 'desktop' },
+      { src: '/projets/dev/noon/voix-nuit.webp', alt: 'Page Voix de Noon en mode nuit : orbe lumineux vert sur fond bleu nuit', type: 'desktop' },
+      { src: '/projets/dev/noon/mode-dev.webp', alt: 'Mode DEV de Noon : conversation et terminal intégré avec commandes de vérification', type: 'desktop' },
+      { src: '/projets/dev/noon/control-center-jour.webp', alt: 'Noon Control Center : vue d’ensemble de l’état de l’application, du budget API et des intégrations', type: 'desktop' },
+      { src: '/projets/dev/noon/control-center-nuit.webp', alt: 'Noon Control Center en mode nuit', type: 'desktop' },
+      { src: '/projets/dev/noon/control-center-local.webp', alt: 'Control Center : capacités disponibles localement et capacités nécessitant le réseau', type: 'desktop' },
+      { src: '/projets/dev/noon/control-center-sante.webp', alt: 'Control Center : santé de Noon, budgets de latence et de coût mesurés sur le Mac', type: 'desktop' },
     ],
     name: 'Noon',
-    description: 'Assistant personnel IA local-first pour macOS : mémoire privée, voix, Mode DEV, connecteurs MCP (Notion, Vercel, Supabase, GitHub…) et orchestration de plusieurs modèles.',
+    description: 'Assistant personnel IA local-first pour macOS : interface vocale avec orbe animé en modes jour et nuit, mémoire privée, Mode DEV, Control Center, connecteurs MCP et orchestration de plusieurs modèles.',
     stack: ['Electron', 'JavaScript', 'Node.js', 'SQLite', 'Model Context Protocol', 'OAuth 2.1 / PKCE', 'OpenAI', 'Anthropic Claude', 'Gemini', 'SafeStorage', 'ESLint', 'node:test', 'Git / GitHub'],
     filters: ['front-end', 'back-end', 'javascript', 'node'],
     featured: true,
     projectType: 'Projet personnel phare — Internal Alpha, roadmap V3',
     seoTitle: 'Noon — Assistant personnel IA local — Arnaud Piette',
-    context: 'Noon est un assistant personnel IA local-first que je conçois et développe pour macOS. Le projet vise à réunir conversation, mémoire privée, voix, projets, automatisations et intégrations dans une seule application, tout en gardant le contrôle sur les données transmises aux fournisseurs d’intelligence artificielle.',
+    context: 'Noon est un assistant personnel IA local-first que je conçois, dessine et développe seul pour macOS. Il réunit conversation, voix, mémoire privée, projets, développement de code et intégrations dans une seule application, tout en gardant le contrôle sur les données transmises aux fournisseurs d’intelligence artificielle. J’en assure la direction artistique comme le code : identité, interface, motion de l’orbe vocal et architecture.',
     objectives: [
       'Disposer d’un assistant personnel utilisable quotidiennement.',
       'Conserver une mémoire privée locale et la continuité des conversations et projets.',
@@ -200,9 +205,31 @@ export const devProjects = ([
       'Proposer une expérience cohérente entre chat, mémoire, voix et outils.',
     ],
     architectureFlow: ['Interface Noon', 'Conversation / Voice / Projects', 'Model Router', 'Providers IA', 'Memory / SQLite', 'Integrations', 'macOS'],
-    architectureTitle: 'Architecture conceptuelle V1',
+    architectureTitle: 'Architecture actuelle',
     architectureDescription: 'L’interface, la logique métier, les données locales et les fournisseurs sont séparés. Noon conserve l’identité, les règles et les permissions ; les providers IA sont des moteurs consultés par le Model Router selon les besoins et les politiques appliquées.',
     sections: [
+      {
+        title: 'Interface : la voix au centre',
+        status: 'current',
+        description: 'L’écran d’accueil est la page Voix : un orbe de particules animé autour du logotype Noon, qui réagit à l’écoute et à la parole. L’interface existe en mode jour et en mode nuit, avec une bascule instantanée mémorisée sur le Mac.',
+        items: [
+          'Orbe dessiné en canvas : particules, constellations et anneaux qui changent d’état selon que Noon écoute, réfléchit ou parle.',
+          'Mode jour (noir et gris sur blanc) et mode nuit (vert acide sur bleu nuit), partagés par toutes les fenêtres.',
+          'Conversation Live en temps réel avec un budget vocal affiché et plafonné.',
+          'Bascule DA / DEV dans la barre d’outils : le même assistant change de rôle, de modèles et de règles.',
+        ],
+      },
+      {
+        title: 'Control Center',
+        status: 'current',
+        description: 'Le Control Center est le tableau de bord de supervision locale de Noon : il montre en un coup d’œil ce qui fonctionne, ce qui attend une validation et ce qui quitte le Mac.',
+        items: [
+          'Vue d’ensemble : état de Noon, budget API du mois, validations en attente, travaux en arrière-plan, connexions et fiabilité.',
+          'Santé de Noon : latence, réussite et coût mesurés sur le Mac, jour par jour, sans rien envoyer à l’extérieur.',
+          'Local et hors ligne : chaque capacité indique si elle tourne localement ou si elle a besoin du réseau.',
+          'Mémoire, règles permanentes, permissions, confidentialité, extensions, sauvegardes, évaluations et diagnostics réunis au même endroit.',
+        ],
+      },
       {
         title: 'Mémoire privée',
         status: 'current',
@@ -218,7 +245,7 @@ export const devProjects = ([
       {
         title: 'Voix',
         status: 'current',
-        description: 'La V1 comprend un wake word local, une entrée vocale et une synthèse vocale. La conversation vocale dépend des providers disponibles et sa validation physique complète reste à terminer.',
+        description: 'Noon comprend un wake word local, une entrée vocale, une synthèse vocale et la Conversation Live en temps réel, pilotée depuis la page Voix et son orbe animé.',
         items: ['Cedar est la voix canonique prioritaire tant qu’Arbor n’est pas réellement disponible via l’API ou le provider utilisé par Noon.', 'Arbor reste une préférence future et n’est pas présenté comme opérationnel.', 'Le wake word local reste facultatif et le microphone ne démarre pas silencieusement au lancement.'],
       },
       {
@@ -272,13 +299,13 @@ export const devProjects = ([
     ],
     challenge: 'Construire un assistant personnel capable de conserver une identité, une mémoire et des règles cohérentes tout en orchestrant plusieurs modèles, services externes et fonctionnalités locales. La difficulté est de concilier expérience utilisateur, confidentialité, IA, mémoire, automatisation, intégrations et fiabilité.',
     solution: 'La solution repose sur une architecture modulaire, une mémoire locale, un Model Router, la séparation entre UI, logique, données et providers, des permissions explicites, des tests automatisés, la validation utilisateur pour les actions sensibles et une abstraction des fournisseurs.',
-    results: ['La V1 constitue un socle fonctionnel permettant de tester Noon comme assistant personnel macOS : conversation, mémoire persistante, continuité, voix, intégrations et orchestration IA sont réunies dans une même architecture.', 'Cette version reste une version interne et n’est pas encore une version publique distribuée.'],
+    results: ['Noon est utilisable au quotidien sur mon Mac : voix, chat, mémoire persistante, Mode DEV, Control Center, intégrations natives et connecteurs MCP sont réunis dans une même application.', 'L’orchestration multi-provider (OpenAI, Claude, Gemini) de la V2 est en place ; la roadmap V3 porte sur la continuité Mac / iPhone.', 'Noon reste une version interne (Internal Alpha, version 1.0.6) et n’est pas encore distribuée publiquement.'],
     roadmap: [
       {
         version: 'V2',
         title: 'Intelligence multi-provider et proactivité',
-        status: 'roadmap',
-        description: 'Faire évoluer le socle V1 vers une orchestration plus complète de plusieurs intelligences, sans confondre les providers avec l’identité Noon.',
+        status: 'progress',
+        description: 'Orchestration de plusieurs intelligences (OpenAI, Claude, Gemini) sans confondre les providers avec l’identité Noon : le routage et le Mode DEV multi-modèles sont en place, la proactivité continue d’évoluer.',
         items: ['Couche d’abstraction provider et routage selon coût, qualité, confidentialité, latence et disponibilité.', 'Second avis d’un autre modèle lorsque nécessaire, fournisseurs cloud et modèles locaux, délégation vers des outils spécialisés.', 'Amélioration de la proactivité, de la compréhension des projets, de l’agenda et des priorités.'],
       },
       {

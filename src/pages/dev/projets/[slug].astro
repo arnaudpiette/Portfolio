@@ -18,7 +18,7 @@ export function getStaticPaths() {
 // Récupère les données pré-générées de la fiche projet courante.
 const { project } = Astro.props as { project: DevProject };
 const projectImages = [project.cover, ...(project.gallery ?? [])].filter((image): image is NonNullable<typeof image> => Boolean(image));
-const socialImage = project.cover?.src ?? '/projets/dev/noon/cover.webp';
+const socialImage = project.cover?.src ?? '/projets/dev/noon/voix-jour-nuit.webp';
 const projectStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -208,7 +208,7 @@ const projectStructuredData = {
       <section class="project-section" aria-labelledby={`section-title-${index}`}>
         <div class="section-heading">
           <h2 id={`section-title-${index}`}>{section.title}</h2>
-          {section.status && <span class:list={['section-status', `section-status-${section.status}`]}>{section.status === 'current' ? 'V1 — existant / interne' : section.status === 'roadmap' ? 'Roadmap / prévu' : 'Vision future'}</span>}
+          {section.status && <span class:list={['section-status', `section-status-${section.status}`]}>{section.status === 'current' ? 'Existant — usage interne' : section.status === 'roadmap' ? 'Roadmap / prévu' : 'Vision future'}</span>}
         </div>
         {section.description && <p>{section.description}</p>}
         {section.items && section.items.length > 0 && <ul>{section.items.map((item) => <li>{item}</li>)}</ul>}
@@ -264,7 +264,7 @@ const projectStructuredData = {
             <article class:list={['roadmap-card', `roadmap-card-${step.status}`]}>
               <p class="roadmap-version">{step.version}</p>
               <div>
-                <p class="roadmap-status">{step.status === 'roadmap' ? 'Roadmap / prévu' : 'Vision future'}</p>
+                <p class="roadmap-status">{step.status === 'progress' ? 'En cours' : step.status === 'roadmap' ? 'Roadmap / prévu' : 'Vision future'}</p>
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>
                 <ul>{step.items.map((item) => <li>{item}</li>)}</ul>
@@ -390,6 +390,7 @@ const projectStructuredData = {
   .roadmap-version { color: #9af57f !important; font-size: 1.1rem; font-weight: 800; letter-spacing: .06em; }
   .roadmap-status { color: #7ba6ff !important; font-size: .67rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
   .roadmap-card-vision .roadmap-status { color: #d5b6ff !important; }
+  .roadmap-card-progress .roadmap-status { color: #9af57f !important; }
   .roadmap-card h3 { padding-top: .2rem; color: #fff; font-size: clamp(1.1rem, 2.2vw, 1.45rem); }
   .roadmap-card h3 + p { margin-top: .65rem; }
   .roadmap-card ul { margin-top: .75rem; padding-left: 1.1rem; }
