@@ -104,7 +104,6 @@ export const devProjects = ([
     // Nom éditorial de l'application ; le slug et le dépôt historique restent inchangés.
     name: 'Smokonomy',
     description: 'Projet personnel d’Arnaud Piette : application web permettant de visualiser le coût du tabac et les économies potentielles réalisées après l’arrêt.',
-    url: 'https://github.com/arnaudpiette/CONVERTSSEUR',
     stack: ['TypeScript', 'React Native', 'Expo', 'Expo Router', 'Zustand', 'AsyncStorage', 'Supabase', 'Jest'],
     filters: ['front-end', 'react', 'typescript'],
     featured: true,
@@ -120,7 +119,7 @@ export const devProjects = ([
     projectType: 'Projet personnel — sensibilisation à l’arrêt du tabac',
     // Titre de fiche spécifique à l’application personnelle Smokonomy.
     seoTitle: 'Smokonomy — Application web — Arnaud Piette',
-    context: 'CONVERTSSEUR est une application personnelle conçue pour rendre visible le coût financier du tabac. Elle transforme la consommation déclarée en budget, économies potentielles et exemples concrets de projets ou d’achats que cette somme pourrait financer.',
+    context: 'Smokonomy est une application personnelle conçue pour rendre visible le coût financier du tabac. Elle transforme la consommation déclarée en budget, économies potentielles et exemples concrets de projets ou d’achats que cette somme pourrait financer.',
     objectives: [
       'Faire prendre conscience du coût financier du tabac.',
       'Calculer un budget à partir de la consommation, du prix et du format du paquet.',

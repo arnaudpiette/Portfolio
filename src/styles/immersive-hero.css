@@ -33,6 +33,8 @@ body:has(.immersive-hero) { min-width: 0; margin: 0; overflow: hidden; backgroun
 .hero-seo { position: absolute; z-index: 5; top: clamp(1.5rem, 3.2vw, 3.5rem); left: clamp(1.5rem, 4vw, 5rem); max-width: min(28rem, calc(100vw - 3rem)); color: rgba(20, 20, 20, .72); pointer-events: none; }
 .hero-seo h1 { margin: 0; font-family: Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: -.025em; }
 .hero-seo__name, .hero-seo__role { display: block; }
+/* Logo de marque à la place du nom en texte : le texte alternatif garde « Arnaud Piette » dans le H1. */
+.hero-seo__logo { display: block; width: auto; height: clamp(1.45rem, 1.9vw, 2rem); margin-bottom: .45rem; }
 .hero-seo__name { font: 500 calc(clamp(1.066rem, 1.365vw, 1.365rem) + .2em)/1.2 Inter, 'Helvetica Neue', Arial, sans-serif; }
 .hero-seo__role { margin-top: .25rem; font: 500 clamp(.943rem, 1.2075vw, 1.2075rem)/1.2 Inter, 'Helvetica Neue', Arial, sans-serif; }
 .hero-seo p { margin: .25rem 0 0; font: 400 clamp(.782rem, .92vw, .943rem)/1.35 Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: .01em; opacity: 1; }
@@ -205,6 +207,7 @@ body:has(.immersive-hero) { min-width: 0; margin: 0; overflow: hidden; backgroun
     color: var(--ink);
   }
   .hero-seo__name { font-size: 1.32rem; font-weight: 600; letter-spacing: -.035em; }
+  .hero-seo__logo { height: 1.7rem; margin-bottom: .4rem; }
   .hero-seo__role { margin-top: .2rem; color: var(--muted); font-size: .92rem; font-weight: 500; letter-spacing: -.01em; }
   .hero-seo p { display: none; }
 
