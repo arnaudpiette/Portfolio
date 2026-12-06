@@ -63,6 +63,7 @@ const devStructuredData = {
               <div class="project-content">
                 <div class="project-tags">{project.stack.map((tag) => <span>{tag}</span>)}</div>
                 <h3>{project.name}</h3>
+                <p class="project-summary">{project.description}</p>
                 <span class="github-link">Voir le projet</span>
               </div>
             </a>
@@ -125,26 +126,7 @@ const devStructuredData = {
       setupFilterToggle();
       document.addEventListener('astro:page-load', setupFilterToggle);
 
-      // Sur smartphone, le premier tap révèle les informations de la carte ;
-      // le second conserve la navigation native vers la fiche projet.
-      const setupMobileProjectCards = () => {
-        const root = document.querySelector<HTMLElement>('[data-projects-page="dev"]');
-        if (!root || !window.matchMedia('(hover: none) and (pointer: coarse)').matches) return;
-
-        root.querySelectorAll<HTMLAnchorElement>('[data-project-card] > a').forEach((link) => {
-          if (link.dataset.mobileRevealReady) return;
-          link.dataset.mobileRevealReady = 'true';
-          link.addEventListener('click', (event) => {
-            // Les actions clavier restent des liens normaux et immédiatement accessibles.
-            if (event.detail === 0 || link.closest('.project-card')?.classList.contains('is-revealed')) return;
-            event.preventDefault();
-            link.closest('.project-card')?.classList.add('is-revealed');
-          });
-        });
-      };
-
-      setupMobileProjectCards();
-      document.addEventListener('astro:page-load', setupMobileProjectCards);
+      // Sur écran tactile, la légende est toujours visible (voir les styles) : un seul toucher ouvre la fiche.
 
     </script>
 </BaseLayout>
@@ -201,9 +183,20 @@ const devStructuredData = {
   @media (max-width: 600px) { .filters { grid-template-columns: repeat(3,minmax(0,1fr)); } }
   @media (max-width: 560px) { .project-grid { grid-template-columns: 1fr; } .filter-toolbar { margin: 2rem 0 0; padding: 0 0 2rem; } }
   @media (max-width: 950px) and (max-height: 560px) and (orientation: landscape) and (hover: none) and (pointer: coarse) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .project-summary { display: none; }
+  .project-card:hover .project-summary, .project-card > a:focus-visible .project-summary { display: -webkit-box; margin: 0; color: rgba(255,255,255,.82); font-size: .9rem; line-height: 1.4; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Écran tactile : pas de survol, donc une légende permanente sous l'image (nom, résumé, technologies). */
   @media (hover: none) and (pointer: coarse) {
-    .project-card.is-revealed .project-content { opacity: 1; transform: none; }
-    .project-content h3 { margin: .75rem 0 .5rem; font-size: clamp(1.92rem,9.6vw,2.88rem); line-height: 1; letter-spacing: -.045em; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; }
-    .github-link { padding-top: 1.25rem; font-size: 1.294rem; font-weight: 600; }
+    .project-card { aspect-ratio: auto; }
+    .project-card:hover { transform: none; }
+    .project-card > a { height: auto; }
+    .project-visual { position: relative; inset: auto; aspect-ratio: 4 / 3; border-bottom: 1px solid rgba(0,0,255,.6); }
+    .project-content { position: relative; inset: auto; padding: 1.1rem 1.15rem 1.25rem; background: #07100d; opacity: 1; transform: none; }
+    .project-tags span:nth-child(n+5) { display: none; }
+    .project-content h3 { margin: .6rem 0 .45rem; font-size: clamp(1.7rem,8vw,2.4rem); line-height: 1; letter-spacing: -.045em; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; }
+    .project-content .project-summary, .project-card:hover .project-content .project-summary { display: -webkit-box; margin: 0; color: rgba(245,245,245,.72); font-size: .95rem; line-height: 1.45; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .github-link { padding-top: .9rem; color: #9af57f; font-size: 1rem; font-weight: 600; }
+    .github-link::after { opacity: .85; transform: none; }
+    .project-card > a:active { background: rgba(0,0,255,.18); }
   }
 </style>

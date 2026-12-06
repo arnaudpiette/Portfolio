@@ -282,9 +282,10 @@ const projectStructuredData = {
     )}
 
     <!-- Actions externes rendues seulement lorsqu'une destination fiable est déclarée. -->
-    {(project.url || project.demoUrl || (project.resources && project.resources.length > 0)) && (
+    {(project.url || project.demoUrl || project.siteUrl || (project.resources && project.resources.length > 0)) && (
       <nav class="project-actions" aria-label={`Liens du projet ${project.name}`}>
-        {project.url && <a class="project-action project-action-primary" href={project.url} target="_blank" rel="noopener noreferrer">Voir le code source de {project.name} sur GitHub ↗</a>}
+        {project.siteUrl && <a class="project-action project-action-primary" href={project.siteUrl} target="_blank" rel="noopener noreferrer">Visiter le site {project.name} ↗</a>}
+        {project.url && <a class={project.siteUrl ? 'project-action' : 'project-action project-action-primary'} href={project.url} target="_blank" rel="noopener noreferrer">Voir le code source de {project.name} sur GitHub ↗</a>}
         {project.demoUrl && <a class="project-action" href={project.demoUrl} target="_blank" rel="noopener noreferrer">Voir la démo de {project.name} ↗</a>}
         {project.resources?.map((resource) => <a class="project-action" href={resource.href} target={resource.download ? undefined : '_blank'} rel={resource.download ? undefined : 'noopener noreferrer'} download={resource.download ? true : undefined}>{resource.label}</a>)}
       </nav>

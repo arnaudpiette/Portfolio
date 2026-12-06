@@ -33,17 +33,24 @@ import '../../styles/immersive-hero.css';
   <nav class="immersive-hero__links" aria-label="Choisir un univers">
     <a class="immersive-hero__link immersive-hero__link--creative" href="/creative" data-astro-reload>
       <!-- Le groupe aligne le sous-titre sur les lettres du mot principal, indépendamment de la largeur de la zone cliquable. -->
+      <span class="immersive-hero__index" aria-hidden="true">01</span>
       <span class="immersive-hero__copy">
         <span class="immersive-hero__word">CRÉA</span>
         <span class="immersive-hero__label">Direction artistique</span>
       </span>
+      <!-- Mots-clés et flèche affichés seulement dans la composition mobile. -->
+      <span class="immersive-hero__tags">Branding · Webdesign · UX/UI · Vidéo</span>
+      <span class="immersive-hero__arrow" aria-hidden="true">↗</span>
     </a>
     <a class="immersive-hero__link immersive-hero__link--dev" href="/dev" data-astro-reload>
       <!-- Le groupe aligne le sous-titre sur les lettres du mot principal, indépendamment de la largeur de la zone cliquable. -->
+      <span class="immersive-hero__index" aria-hidden="true">02</span>
       <span class="immersive-hero__copy">
         <span class="immersive-hero__word">DEV</span>
         <span class="immersive-hero__label">Développement web</span>
       </span>
+      <span class="immersive-hero__tags">IA · React · Node.js · Astro</span>
+      <span class="immersive-hero__arrow" aria-hidden="true">↗</span>
     </a>
   </nav>
 </section>

@@ -23,6 +23,8 @@ const setupImmersiveHero = () => {
   const heroLinks = root?.querySelectorAll('.immersive-hero__link');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  // Même requête que la composition mobile de immersive-hero.css.
+  const editorialLayout = window.matchMedia('(max-width: 599px), (max-height: 599px) and (hover: none) and (pointer: coarse)');
   if (!(root instanceof HTMLElement) || !(scene instanceof HTMLElement) || !(heroImage instanceof HTMLImageElement) || !(heroCanvas instanceof HTMLCanvasElement)) return;
 
   const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -88,9 +90,13 @@ const setupImmersiveHero = () => {
     // Ajuste la résolution uniquement au redimensionnement ; aucun calcul de layout n'a lieu dans la RAF.
     const resizeMobileCanvas = () => {
       if (!mobileCanvasContext) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      mobileCanvasWidth = Math.max(1, Math.round(window.innerWidth * dpr));
-      mobileCanvasHeight = Math.max(1, Math.round(window.innerHeight * dpr));
+      // Composition éditoriale (smartphone) : le canvas occupe la seule scène, on peut donc viser 2×.
+      // Tablette : plein écran, résolution plafonnée comme auparavant.
+      const editorial = editorialLayout.matches;
+      const dpr = Math.min(window.devicePixelRatio || 1, editorial ? 2 : 1.25);
+      const box = editorial ? heroCanvas.getBoundingClientRect() : null;
+      mobileCanvasWidth = Math.max(1, Math.round((box?.width || window.innerWidth) * dpr));
+      mobileCanvasHeight = Math.max(1, Math.round((box?.height || window.innerHeight) * dpr));
       if (heroCanvas.width === mobileCanvasWidth && heroCanvas.height === mobileCanvasHeight) return;
       heroCanvas.width = mobileCanvasWidth;
       heroCanvas.height = mobileCanvasHeight;
@@ -110,7 +116,8 @@ const setupImmersiveHero = () => {
 
       if (sourceRatio > targetRatio) {
         cropWidth = frame.height * targetRatio;
-        cropX = (frame.width - cropWidth) * .54;
+        // Point focal : la souris-cerveau, légèrement à gauche du centre de la boucle de clic.
+        cropX = (frame.width - cropWidth) * (editorialLayout.matches ? .42 : .54);
       } else if (sourceRatio < targetRatio) {
         cropHeight = frame.width / targetRatio;
         cropY = (frame.height - cropHeight) / 2;

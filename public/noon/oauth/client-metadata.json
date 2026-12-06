@@ -1,0 +1,13 @@
+{
+  "client_id": "https://arnaudpiette.com/noon/oauth/client-metadata.json",
+  "client_name": "Noon",
+  "client_uri": "https://arnaudpiette.com/dev/projets/noon",
+  "logo_uri": "https://arnaudpiette.com/favicon.svg",
+  "redirect_uris": [
+    "http://127.0.0.1:47823/mcp/oauth/callback"
+  ],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "software_id": "com.arnaudpiette.noon"
+}

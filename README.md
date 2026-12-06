@@ -48,7 +48,7 @@ Les overlays reposent sur l’élément natif `<dialog>` et les animations tienn
 
 ## Projets DEV présentés
 
-La sélection comprend notamment Noon, Kasa, Mon Vieux Grimoire, Nina Carducci, Qwenta Menu Maker, Sophie Bluel, ce Portfolio et Smokonomy.
+La sélection comprend notamment Noon, La Cartonancienne (site client en production), Kasa, Mon Vieux Grimoire, Nina Carducci, Qwenta Menu Maker, Sophie Bluel, ce Portfolio et Smokonomy.
 
 Les projets présentés ne sont pas tous des projets OpenClassrooms : la sélection rassemble aussi des projets personnels et des études de cas.
 

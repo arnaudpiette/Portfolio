@@ -68,6 +68,8 @@ export interface DevProject {
   improvements?: string[];
   // URL de démonstration optionnelle lorsqu'un projet en possède une.
   demoUrl?: string;
+  // Site en production, affiché en fin de fiche à côté du dépôt GitHub.
+  siteUrl?: string;
   // Liens vers des documents ou outils externes associés au projet.
   resources?: Array<{ label: string; href: string; download?: boolean }>;
   // Titre SEO spécifique lorsqu'un projet n'est pas une réalisation de développement.
@@ -183,11 +185,11 @@ export const devProjects = ([
       { src: '/projets/dev/noon/detail-02.webp', alt: 'Noon Control Center présentant l’état des composants de l’application', type: 'desktop' },
     ],
     name: 'Noon',
-    description: 'Assistant personnel IA local-first pour macOS, avec mémoire privée, voix, projets, intégrations et orchestration de modèles.',
-    stack: ['Electron', 'JavaScript', 'Node.js', 'SQLite', 'APIs IA', 'Architecture multi-provider', 'Mémoire locale', 'SafeStorage', 'OAuth Google', 'Git / GitHub'],
+    description: 'Assistant personnel IA local-first pour macOS : mémoire privée, voix, Mode DEV, connecteurs MCP (Notion, Vercel, Supabase, GitHub…) et orchestration de plusieurs modèles.',
+    stack: ['Electron', 'JavaScript', 'Node.js', 'SQLite', 'Model Context Protocol', 'OAuth 2.1 / PKCE', 'OpenAI', 'Anthropic Claude', 'Gemini', 'SafeStorage', 'ESLint', 'node:test', 'Git / GitHub'],
     filters: ['front-end', 'back-end', 'javascript', 'node'],
     featured: true,
-    projectType: 'Projet personnel phare — V1 interne',
+    projectType: 'Projet personnel phare — Internal Alpha, roadmap V3',
     seoTitle: 'Noon — Assistant personnel IA local — Arnaud Piette',
     context: 'Noon est un assistant personnel IA local-first que je conçois et développe pour macOS. Le projet vise à réunir conversation, mémoire privée, voix, projets, automatisations et intégrations dans une seule application, tout en gardant le contrôle sur les données transmises aux fournisseurs d’intelligence artificielle.',
     objectives: [
@@ -221,10 +223,35 @@ export const devProjects = ([
         items: ['Cedar est la voix canonique prioritaire tant qu’Arbor n’est pas réellement disponible via l’API ou le provider utilisé par Noon.', 'Arbor reste une préférence future et n’est pas présenté comme opérationnel.', 'Le wake word local reste facultatif et le microphone ne démarre pas silencieusement au lancement.'],
       },
       {
-        title: 'Intégrations',
+        title: 'Connecteurs MCP',
         status: 'current',
-        description: 'Noon prépare des intégrations Gmail, Google Calendar, GitHub et Figma avec des permissions explicites et minimales. Les parcours OAuth et les accès distants réels qui restent en test ne sont pas présentés comme finalisés.',
-        items: ['Gmail et Calendar privilégient un accès contrôlé avec des autorisations minimales.', 'Les actions distantes sensibles nécessitent une validation utilisateur liée à l’action précise.'],
+        description: 'Noon est devenu un client du Model Context Protocol, le standard ouvert qu’utilisent Claude et ChatGPT pour se connecter aux services. Au lieu d’écrire une intégration par service, Noon se branche sur les serveurs MCP officiels, avec ses propres règles de sécurité.',
+        items: [
+          'Catalogue relu dans Noon : Notion, Linear, Resend, Canva, Supabase, GitHub, Vercel, Figma, Adobe (expérimental) et MongoDB.',
+          'Connexion OAuth 2.1 avec PKCE et redirection locale ; jetons chiffrés par SafeStorage, jamais envoyés au modèle ni journalisés.',
+          'Vercel n’accepte que les clients identifiés : Noon publie son document d’identité de client (CIMD) sur arnaudpiette.com.',
+          'MongoDB n’a pas de serveur distant : Noon lance le serveur officiel sur le Mac, en version figée, avec la chaîne de connexion en variable d’environnement.',
+          'Figma refuse les clients hors de son catalogue : Noon passe par l’application de bureau et un plugin maison, Noon Bridge.',
+          'Chaque outil est en écriture par défaut. Il ne passe en lecture seule que si le serveur le déclare ET que l’utilisateur le valide ; toute écriture exige une approbation exacte, à usage unique.',
+          'Les résultats sont traités comme des données non fiables, jamais comme des instructions (protection contre l’injection de prompt).',
+        ],
+      },
+      {
+        title: 'Mode DEV',
+        status: 'current',
+        description: 'Noon sait travailler sur un dépôt de code : lecture du projet, modification de fichiers, puis vérification réelle du résultat avant de déclarer une tâche terminée.',
+        items: [
+          'Outils de dépôt natifs, relecture du fichier après chaque modification et lancement des tests et du lint.',
+          'Goal Mode DEV : objectif découpé en étapes, budget et coûts suivis, approbations dans l’interface.',
+          'Claude en premier choix pour le code, OpenAI en repli automatique.',
+          'Validation humaine obligatoire avant tout commit ou push.',
+        ],
+      },
+      {
+        title: 'Intégrations natives',
+        status: 'current',
+        description: 'À côté de MCP, Noon conserve des connecteurs natifs Gmail, Google Calendar, Apple Notes et Rappels, avec des permissions explicites et minimales.',
+        items: ['Les actions distantes sensibles nécessitent une validation utilisateur liée à l’action précise.'],
       },
       {
         title: 'Projets et proactivité',
@@ -236,7 +263,7 @@ export const devProjects = ([
         title: 'Tests, fiabilité et packaging',
         status: 'current',
         description: 'La démarche V1 combine tests automatisés, contrôles de lint et build, vérification des migrations SQLite, tests de continuité et mémoire, contrôles de sécurité et vérification avant packaging.',
-        items: ['Des tests E2E sont utilisés lorsqu’ils sont disponibles ; les validations physiques restent distinguées des tests automatisés.', 'Le packaging macOS x64 peut être construit pour un usage interne.', 'La V1 est une Internal Alpha : signature Developer ID, notarisation Apple et validation complète de distribution ne sont pas finalisées.'],
+        items: ['Plus de 2 700 tests automatisés, ESLint sans erreur et suites d’évaluation (confidentialité, mode distant, smoke) au dernier audit du 22/11/2026.', 'Des tests E2E sont utilisés lorsqu’ils sont disponibles ; les validations physiques restent distinguées des tests automatisés.', 'Le packaging macOS x64 peut être construit pour un usage interne.', 'Noon est une Internal Alpha : signature Developer ID, notarisation Apple et validation complète de distribution ne sont pas finalisées.'],
       },
       {
         title: 'Au-delà d’un simple chatbot',
@@ -284,7 +311,80 @@ export const devProjects = ([
         items: ['Moins de dépendance à un provider unique.', 'Automatisations plus riches et écosystème d’assistants spécialisés.', 'Amélioration continue du Mode DEV.'],
       },
     ],
-    improvements: ['Signature et notarisation macOS.', 'Validation réelle de certaines intégrations.', 'Amélioration continue de la voix.', 'Tests réels de sleep / wake et du comportement packagé.', 'Amélioration du routage IA.', 'Développement futur du Mode DEV.', 'Préparation du multi-device.'],
+    improvements: ['Signature et notarisation macOS.', 'Valider en conditions réelles chaque connecteur MCP, compte par compte.', 'Amélioration continue de la voix.', 'Tests réels de sleep / wake et du comportement packagé.', 'Amélioration du routage IA.', 'Développement futur du Mode DEV.', 'Préparation du multi-device.'],
+  },
+  {
+    // Site de production réalisé pour une artiste : vitrine, portfolio administrable et réservations.
+    slug: 'la-cartonancienne',
+    name: 'La Cartonancienne',
+    description: 'Site d’artiste en production : vitrine illustrée, portfolio administrable et réservation de tirages de tarot avec agenda, Supabase et e-mails Resend.',
+    url: 'https://github.com/arnaudpiette/Cartonancienne',
+    siteUrl: 'https://www.lacartonancienne.com',
+    stack: ['Astro', 'TypeScript', 'SCSS', 'Supabase', 'PostgreSQL', 'Row Level Security', 'Resend', 'Sharp', 'Vercel', 'Git'],
+    filters: ['front-end', 'back-end', 'typescript', 'css'],
+    featured: true,
+    cover: { src: '/projets/dev/la-cartonancienne/cover.webp', alt: 'Page d’accueil de La Cartonancienne : « Tout commence par un signe » au-dessus d’un œuf en céramique peint', type: 'cover' },
+    gallery: [
+      { src: '/projets/dev/la-cartonancienne/tarot.webp', alt: 'Page Tarot de La Cartonancienne', type: 'desktop' },
+      { src: '/projets/dev/la-cartonancienne/ateliers.webp', alt: 'Page Ateliers de La Cartonancienne', type: 'desktop' },
+      { src: '/projets/dev/la-cartonancienne/mobile-accueil.webp', alt: 'Accueil de La Cartonancienne sur smartphone', type: 'mobile' },
+      { src: '/projets/dev/la-cartonancienne/mobile-reservation.webp', alt: 'Parcours de réservation d’un tirage en quatre étapes sur smartphone', type: 'mobile' },
+    ],
+    projectType: 'Projet client en production — conception et développement',
+    seoTitle: 'La Cartonancienne — Site Astro et réservation Supabase — Arnaud Piette',
+    context: 'La Cartonancienne est l’univers de Séverine Piette, illustratrice, céramiste et tarologue. Le site devait présenter ses œuvres avec l’élégance d’un cabinet de curiosités, tout en lui permettant de gérer seule son portfolio et ses rendez-vous de tarot, sans compétence technique.',
+    objectives: [
+      'Créer une identité web éditoriale fidèle à l’univers de l’artiste.',
+      'Présenter illustrations, céramiques, tarot et ateliers avec des images optimisées.',
+      'Permettre la réservation en ligne de tirages, sans double réservation possible.',
+      'Donner à l’artiste un espace d’administration pour son agenda et ses œuvres.',
+      'Envoyer les confirmations par e-mail avec une invitation de calendrier.',
+      'Protéger les données : écritures réservées au compte administrateur.',
+    ],
+    architectureFlow: ['Pages Astro (SSR)', 'Routes API Astro', 'Supabase Auth + RLS', 'PostgreSQL (RPC, contraintes)', 'Resend (e-mails + .ics)', 'Vercel'],
+    architectureTitle: 'Architecture',
+    architectureDescription: 'Astro rend les pages publiques et l’espace d’administration côté serveur sur Vercel. Les routes API appellent Supabase : l’authentification identifie l’administratrice, les politiques Row Level Security bloquent toute autre écriture, et des fonctions PostgreSQL portent la logique de réservation. Les e-mails partent par Resend depuis le serveur.',
+    features: [
+      'Pages Bonjour, Illustration, Céramique, Tarot, Ateliers, Presse et Contact, en responsive.',
+      'Parcours de réservation en quatre étapes : tirage, date et horaire, coordonnées, vérification.',
+      'Agenda d’administration : ouverture des plages, déplacement et annulation de rendez-vous.',
+      'Gestion du portfolio : ajout, publication et ordre des œuvres depuis l’administration.',
+      'E-mails de confirmation, de modification et d’annulation avec invitation .ics.',
+      'Images originales transformées en WebP responsives au build par Astro et Sharp.',
+    ],
+    sections: [
+      {
+        title: 'Réservation sans double rendez-vous',
+        status: 'current',
+        description: 'La règle métier la plus sensible est confiée à la base de données plutôt qu’au code de l’interface.',
+        items: [
+          'Une contrainte d’exclusion PostgreSQL interdit deux rendez-vous actifs qui se chevauchent, même si deux personnes réservent à la même seconde.',
+          'Les créneaux publics sont calculés par une fonction SQL à partir des seules plages ouvertes par l’artiste : aucun créneau n’est inventé.',
+          'Les instants sont stockés en UTC et affichés en heure de Paris.',
+        ],
+      },
+      {
+        title: 'Notifications fiables',
+        status: 'current',
+        description: 'Un e-mail qui échoue ne doit ni annuler un rendez-vous, ni partir deux fois.',
+        items: [
+          'Boîte d’envoi par destinataire, avec état, erreur et compteur de tentatives.',
+          'Bail SQL atomique : deux relances simultanées ne produisent qu’un seul envoi.',
+          'Mode simulation par défaut, envoi réel activé seulement par configuration serveur.',
+          'Identifiant .ics stable : la modification ou l’annulation met à jour le même événement du calendrier.',
+        ],
+      },
+    ],
+    security: [
+      'Row Level Security sur toutes les tables : seul le compte doté du rôle administrateur peut écrire.',
+      'Images téléversées contrôlées (format, poids, résolution), redressées et réencodées.',
+      'Bucket de stockage privé ; seules les œuvres publiées sont servies.',
+      'Clés et adresses sensibles en variables d’environnement serveur, jamais dans le dépôt.',
+    ],
+    challenge: 'Allier un site très éditorial, presque artisanal, à une mécanique de réservation qui ne doit jamais se tromper : pas de double rendez-vous, pas d’e-mail perdu ni envoyé deux fois, et une administration assez simple pour une artiste.',
+    solution: 'Le design a été conçu comme un cabinet de curiosités (typographie Bodoni, illustrations de l’artiste, parcours numérotés). Côté technique, les garanties critiques vivent dans PostgreSQL (contrainte d’exclusion, fonctions, RLS), ce qui les rend vraies quel que soit le client qui appelle la base.',
+    results: ['Le site est en ligne sur lacartonancienne.com.', 'L’artiste dispose d’un espace pour ouvrir ses créneaux et gérer ses œuvres ; la réservation et les notifications ont été validées sur une base de recette.'],
+    improvements: ['Rejouer toutes les migrations sur une base vierge isolée pour valider l’installation de zéro.', 'Ajouter des tests automatisés sur les fonctions de réservation.', 'Compléter les contenus encore à confirmer (tarifs, dates d’ateliers, liens presse).'],
   },
   {
     // Fiche back-end du projet OpenClassrooms de référencement et notation de livres.
@@ -603,6 +703,7 @@ export const devProjects = ([
   },
 ] satisfies DevProject[]).sort((firstProject, secondProject) => {
   // Maintient l'ordre éditorial défini pour la grille DEV et les routes générées.
-  const displayOrder = ['noon', 'convertsseur', 'kasa', 'dev-web-livres', 'nina-carducci', 'openclassrooms-project', 'portfolio', 'sophie-bluel'];
+  // Projets réels d'abord (produit personnel, site client en production), puis projets de formation.
+  const displayOrder = ['noon', 'la-cartonancienne', 'convertsseur', 'dev-web-livres', 'kasa', 'nina-carducci', 'openclassrooms-project', 'portfolio', 'sophie-bluel'];
   return displayOrder.indexOf(firstProject.slug) - displayOrder.indexOf(secondProject.slug);
 });

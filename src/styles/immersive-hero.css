@@ -154,12 +154,9 @@ body:has(.immersive-hero) { min-width: 0; margin: 0; overflow: hidden; backgroun
   .immersive-hero__copy::after { display: none; }
 }
 
-/* ===== HOMEPAGE TABLET + MOBILE CARDS ===== */
+/* ===== HOMEPAGE TABLET ===== */
 
-/*
- * TABLETTE
- * DIRECTION ARTISTIQUE reste sur une seule ligne.
- */
+/* Tablette : DIRECTION ARTISTIQUE reste sur une seule ligne. */
 @media (min-width: 600px) and (min-height: 600px) and (hover: none) and (pointer: coarse) {
   .immersive-hero__link--creative .immersive-hero__label {
     max-width: none;
@@ -167,142 +164,186 @@ body:has(.immersive-hero) { min-width: 0; margin: 0; overflow: hidden; backgroun
   }
 }
 
-/*
- * MOBILE
- * L'animation reste en arrière-plan.
- * L'interface devient une colonne de trois cartes :
- * 1. présentation
- * 2. CRÉA
- * 3. DEV
+/* Éléments réservés à la composition mobile. */
+.immersive-hero__index, .immersive-hero__tags, .immersive-hero__arrow { display: none; }
+
+/* ===== HOMEPAGE MOBILE — composition éditoriale =====
+ * Le desktop laisse respirer la photographie et confie la navigation à deux mots géants.
+ * Le mobile reprend ce langage au lieu de recouvrir l'image de cartes :
+ * 1. identité en haut, sans cadre ;
+ * 2. la scène animée, entière et fondue dans un fond studio ;
+ * 3. deux lignes de navigation numérotées, noir sur gris clair, avec filet et flèche.
  */
 @media (max-width: 599px), (max-height: 599px) and (hover: none) and (pointer: coarse) {
+  :root:has(.immersive-hero), body:has(.immersive-hero) { background: #efefef; }
+  body:has(.immersive-hero) { overflow-x: hidden; overflow-y: auto; }
+
   .immersive-hero {
+    --ink: #111;
+    --muted: rgba(17, 17, 17, .56);
+    --line: rgba(17, 17, 17, .16);
     display: grid;
     box-sizing: border-box;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: .75rem;
-    padding: 1rem;
+    height: auto;
+    min-height: 100svh;
+    padding: max(1.1rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    grid-template-areas: 'intro' 'stage' 'links';
+    grid-template-rows: auto minmax(13rem, 1fr) auto;
+    background: radial-gradient(120% 60% at 50% 42%, #fafafa 0%, #efefef 62%, #e6e6e6 100%);
+    color: var(--ink);
   }
+  .immersive-hero::before { display: none; }
 
-  /*
-   * Carte 1 — présentation
-   */
+  /* 1. Identité */
   .hero-seo {
     position: relative;
-    top: auto;
-    right: auto;
-    left: auto;
-    width: 100%;
+    top: auto; right: auto; left: auto;
+    grid-area: intro;
     max-width: none;
-    box-sizing: border-box;
     margin: 0;
-    padding: 1.25rem;
-
-    border: 1px solid rgba(255, 255, 255, .95);
-    border-radius: 1.25rem;
-
-    background: rgba(255, 255, 255, .85);
+    padding: 0;
+    color: var(--ink);
   }
+  .hero-seo__name { font-size: 1.32rem; font-weight: 600; letter-spacing: -.035em; }
+  .hero-seo__role { margin-top: .2rem; color: var(--muted); font-size: .92rem; font-weight: 500; letter-spacing: -.01em; }
+  .hero-seo p { display: none; }
 
-  /*
-   * Les cartes restent au-dessus du canvas animé.
-   */
+  /* 2. Scène : la boucle canvas reste entière, fondue en haut et en bas dans le fond. */
+  .immersive-hero__scene {
+    position: relative;
+    inset: auto;
+    grid-area: stage;
+    width: calc(100% + 2.5rem);
+    height: 100%;
+    min-height: 13rem;
+    margin: 0 -1.25rem;
+    transform: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 80%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 80%, transparent 100%);
+  }
+  .immersive-hero__image, .immersive-hero__canvas { background: transparent; }
+  .immersive-hero__image { object-fit: cover; object-position: 42% 50%; }
+
+  /* 3. Navigation */
   .immersive-hero__links,
   .immersive-hero.is-intro .immersive-hero__links {
     position: relative;
     display: grid;
-
+    grid-area: links;
     width: 100%;
     min-height: 0;
-
     grid-template-columns: 1fr;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: .75rem;
-
+    gap: 0;
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     transform: none;
   }
 
-  /*
-   * Cartes 2 et 3 — CRÉA / DEV
-   */
-  .immersive-hero__link {
-    min-height: 0;
-    box-sizing: border-box;
-
-    padding: 1.25rem;
-
-    justify-content: flex-end;
-    align-items: flex-start;
-
-    border: 1px solid rgba(255, 255, 255, .95);
-    border-radius: 1.25rem;
-
-    text-align: left;
-    opacity: 1;
-  }
-
-  .immersive-hero__link--creative {
-    background: rgba(255, 106, 0, .20);
-  }
-
-  .immersive-hero__link--dev {
-    background: rgba(0, 0, 255, .20);
-  }
-
+  .immersive-hero__link,
   .immersive-hero__link--creative,
   .immersive-hero__link--dev {
-    align-items: flex-start;
+    display: grid;
+    min-height: 0;
+    padding: .85rem 0 1.05rem;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'index arrow' 'copy copy' 'tags tags';
+    align-items: end;
+    gap: .15rem 1rem;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    color: var(--ink);
     text-align: left;
     opacity: 1;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .immersive-hero__link:hover { background: none; }
+
+  .immersive-hero__index {
+    display: block;
+    grid-area: index;
+    color: var(--muted);
+    font: 600 .72rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: .08em;
+  }
+  .immersive-hero__arrow {
+    display: block;
+    grid-area: arrow;
+    font: 500 1.35rem/1 Inter, 'Helvetica Neue', Arial, sans-serif;
+    transition: transform 260ms cubic-bezier(.16, 1, .3, 1), color 200ms ease;
   }
 
+  .immersive-hero__copy,
   .immersive-hero__link--creative .immersive-hero__copy,
   .immersive-hero__link--dev .immersive-hero__copy {
-    align-items: flex-start;
+    grid-area: copy;
+    width: 100%;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
     text-align: left;
   }
+  .immersive-hero__copy::after { display: none; }
 
-  .immersive-hero__word {
-    font-size: clamp(2.65rem, 15vw, 4.25rem);
+  .immersive-hero__word,
+  .immersive-hero__link--creative .immersive-hero__word,
+  .immersive-hero__link--dev .immersive-hero__word {
+    font-size: clamp(4.4rem, 25vw, 7.5rem);
+    line-height: .8;
+    letter-spacing: -.075em;
+    transition: color 200ms ease;
   }
-
-  .immersive-hero__label {
-    max-width: none;
-    font-size: .68rem;
-    letter-spacing: .12em;
-    white-space: nowrap;
-  }
-
-  /*
-   * Suppression des anciens décalages optiques :
-   * dans les cartes mobiles, les textes sont alignés proprement.
-   */
   .immersive-hero__label,
   .immersive-hero__link--creative .immersive-hero__label,
   .immersive-hero__link--dev .immersive-hero__label {
+    max-width: 7.5rem;
+    color: var(--muted);
+    font-size: .64rem;
+    letter-spacing: .14em;
+    line-height: 1.35;
+    text-align: right;
+    white-space: normal;
     transform: none;
   }
+  .immersive-hero__tags {
+    display: block;
+    grid-area: tags;
+    margin-top: .55rem;
+    color: var(--muted);
+    font: 500 .78rem/1.3 Inter, 'Helvetica Neue', Arial, sans-serif;
+    letter-spacing: .01em;
+  }
 
-  .immersive-hero__copy::after {
-    display: none;
+  /* Toucher : le mot prend la couleur de son univers et la flèche part vers sa destination. */
+  .immersive-hero__link--creative:is(:active, :focus-visible) .immersive-hero__word,
+  .immersive-hero__link--creative:is(:active, :focus-visible) .immersive-hero__arrow { color: #ff6a00; }
+  .immersive-hero__link--dev:is(:active, :focus-visible) .immersive-hero__word,
+  .immersive-hero__link--dev:is(:active, :focus-visible) .immersive-hero__arrow { color: #0000ff; }
+  .immersive-hero__link:is(:active, :focus-visible) .immersive-hero__arrow { transform: translate3d(4px, -4px, 0); }
+  .immersive-hero__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; background: none; }
+
+  .immersive-hero.is-leaving[data-selected-universe='creative'] .immersive-hero__link--creative .immersive-hero__word { color: #ff6a00; }
+  .immersive-hero.is-leaving[data-selected-universe='dev'] .immersive-hero__link--dev .immersive-hero__word { color: #0000ff; }
+
+  /* Entrée : la scène apparaît, puis les deux lignes montent l'une après l'autre. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-seo { animation: hero-rise 700ms cubic-bezier(.16, 1, .3, 1) both; }
+    .immersive-hero__scene { animation: hero-stage 1100ms cubic-bezier(.16, 1, .3, 1) both; }
+    .immersive-hero__link--creative { animation: hero-rise 800ms 160ms cubic-bezier(.16, 1, .3, 1) both; }
+    .immersive-hero__link--dev { animation: hero-rise 800ms 280ms cubic-bezier(.16, 1, .3, 1) both; }
   }
 }
 
-
-/* MOBILE — contenu des cartes CRÉA / DEV agrandi de 50 % */
-@media (max-width: 599px), (max-height: 599px) and (hover: none) and (pointer: coarse) {
-  .immersive-hero__link--creative .immersive-hero__word,
-  .immersive-hero__link--dev .immersive-hero__word {
-    font-size: clamp(3.975rem, 22.5vw, 6.375rem);
-  }
-
-  .immersive-hero__link--creative .immersive-hero__label,
-  .immersive-hero__link--dev .immersive-hero__label {
-    font-size: 1.02rem;
-  }
+/* Écrans très bas (paysage) : la scène se réduit, la navigation reste entière. */
+@media (max-height: 599px) and (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  .immersive-hero { grid-template-areas: 'intro links' 'stage links'; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 1.5rem; }
+  .immersive-hero__scene { width: 100%; margin: 0; }
+  .immersive-hero__word, .immersive-hero__link--creative .immersive-hero__word, .immersive-hero__link--dev .immersive-hero__word { font-size: clamp(3rem, 11vw, 4.5rem); }
 }
 
-/* ===== END HOMEPAGE TABLET + MOBILE CARDS ===== */
+@keyframes hero-rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+@keyframes hero-stage { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+
+/* ===== END HOMEPAGE MOBILE ===== */
