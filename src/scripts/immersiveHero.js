@@ -131,7 +131,10 @@ const setupImmersiveHero = () => {
 
     // Convertit la progression temporelle en boucle continue 00 → 36 → 00 à cinq images par seconde.
     const getMobileClickFrameIndex = (timestamp) => {
-      return Math.floor(timestamp / MOBILE_CLICK_FRAME_DURATION) % (MOBILE_CLICK_LAST_FRAME + 1);
+      // Aller-retour (ping-pong) : 0 → dernière frame → 0, sans saut visible au bouclage.
+      const cycleLength = MOBILE_CLICK_LAST_FRAME * 2;
+      const step = Math.floor(timestamp / MOBILE_CLICK_FRAME_DURATION) % cycleLength;
+      return step <= MOBILE_CLICK_LAST_FRAME ? step : cycleLength - step;
     };
 
     // Une seule RAF mobile sélectionne et dessine une frame déjà décodée de la boucle de clic.
