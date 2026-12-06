@@ -31,11 +31,11 @@ const devStructuredData = {
   ogImageAlt="Projet Noon du portfolio développement web d’Arnaud Piette"
   structuredData={devStructuredData}
 >
-    <PortfolioHeader mode="dev" headingLevel="p" />
+    <PortfolioHeader mode="dev" headingLevel="h1" />
 
     <!-- Racine propre à DEV : les scripts de filtre restent isolés après un swap Astro. -->
     <main id="projects" data-projects-page="dev">
-      <PortfolioSignature theme="dark" />
+      <PortfolioSignature theme="dark" as="p" />
       <div class="filter-toolbar">
         <div class="filter-controls">
           <ModeSwitch mode="dev" preserveScroll />

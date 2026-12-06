@@ -36,11 +36,11 @@ const creativeStructuredData = {
 	structuredData={creativeStructuredData}
 >
 		<!-- En-tête principal du portfolio. -->
-		<PortfolioHeader mode="creative" headingLevel="p" />
+		<PortfolioHeader mode="creative" headingLevel="h1" />
 
 		<!-- Racine propre à CRÉA : les scripts de filtre restent isolés après un swap Astro. -->
 		<main id="projects" data-projects-page="creative">
-			<PortfolioSignature theme="light" />
+			<PortfolioSignature theme="light" as="p" />
 			<!-- Contrôles permettant de filtrer les cartes par expertise. -->
 			<div class="filter-toolbar">
 				<div class="filter-controls">

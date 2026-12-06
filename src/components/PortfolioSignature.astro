@@ -2,17 +2,19 @@
 // Décrit le thème utilisé pour colorer la signature éditoriale.
 interface Props {
   theme?: 'light' | 'dark';
+  // Le H1 SEO des pages liste est porté par le header ; la signature reste un slogan visuel.
+  as?: 'h1' | 'p';
 }
 
-const { theme = 'light' } = Astro.props;
+const { theme = 'light', as: Tag = 'h1' } = Astro.props;
 ---
 
 <!-- Signature éditoriale affichée avant la grille de projets. -->
-<h1 class:list={['portfolio-signature', `signature-${theme}`]}>
+<Tag class:list={['portfolio-signature', `signature-${theme}`]}>
   <span class="signature-intro"><span class="signature-intro-part">Think it.</span>{' '}<span class="signature-intro-part">Design it.</span></span>
   {' '}
   <span class="signature-build">Build it.</span>
-</h1>
+</Tag>
 
 <style>
   /* Typographie, dégradés et adaptation mobile de la signature. */
@@ -22,6 +24,7 @@ const { theme = 'light' } = Astro.props;
     margin: calc(clamp(2rem, 4vw, 3rem) + 20px) auto calc(clamp(.5rem, 1.5vw, 1rem) + 20px);
     color: var(--signature-color);
     font-size: clamp(3.15rem, 9vw, 100px);
+    font-weight: 700;
     line-height: .95;
     letter-spacing: -.055em;
     text-align: center;

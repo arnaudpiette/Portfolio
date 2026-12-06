@@ -21,14 +21,24 @@ const title = isDev
 
 <!-- Header commun : identité, accès aux overlays et lecteur musical. -->
 <header class:list={['portfolio-header', { 'is-dev': isDev }]}>
-  <div class="portfolio-brand-block">
-    <Heading class="portfolio-brand-title">
+  <!-- Le bloc d'identité porte le niveau de titre : discipline + nom (texte alternatif du logo) forment le H1 des pages liste. -->
+  <Heading class="portfolio-brand-block">
+    <span class="portfolio-brand-subtitle">
+      <img
+        class="portfolio-brand-logo"
+        src={isDev ? '/brand/logo-arnaud-piette-dark.png' : '/brand/logo-arnaud-piette-light.png'}
+        alt="Arnaud Piette"
+        width="488"
+        height="66"
+        decoding="async"
+      />
+    </span>
+    <span class="portfolio-brand-title">
       <a href="/" data-astro-reload>
         {title}
       </a>
-    </Heading>
-    <p class="portfolio-brand-subtitle">Arnaud Piette</p>
-  </div>
+    </span>
+  </Heading>
   <div class="portfolio-menu" aria-label="Menu rapide">
     <a class="portfolio-menu-button portfolio-menu-link" href="/" aria-label="Accueil">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -64,11 +74,15 @@ const title = isDev
   .portfolio-brand-block {
     display: flex;
     min-height: 42px;
+    margin: 0;
     flex-direction: column;
     justify-content: center;
+    font-size: inherit;
+    font-weight: 400;
   }
   .portfolio-brand-title {
-    margin: 0 0 .35rem;
+    display: block;
+    margin: 0;
     font-size: 15px;
     font-weight: 300;
     line-height: .95;
@@ -86,13 +100,21 @@ const title = isDev
     letter-spacing: inherit;
     text-decoration: none !important;
   }
+  /* Le logo passe au-dessus de la ligne de disciplines : écart d'origine (.35rem) + 4px. */
   .portfolio-brand-subtitle {
-    margin: 0;
+    display: block;
+    margin: 0 0 calc(.35rem + 4px);
     color: #ff8a5b;
     font-size: 14px;
     line-height: 1.35;
     text-transform: uppercase;
     letter-spacing: .24em;
+  }
+  /* Logo discret : même encombrement que l'ancien nom en capitales (≈ 1,5 fois la taille du sous-titre). */
+  .portfolio-brand-logo {
+    display: block;
+    width: auto;
+    height: 1.5em;
   }
   .portfolio-header.is-dev {
     border-color: transparent;
@@ -158,7 +180,6 @@ const title = isDev
     .portfolio-brand-subtitle {
       font-size: 14px;
       line-height: 1.35;
-      min-height: 2.7em;
     }
     .portfolio-menu {
       position: static;
