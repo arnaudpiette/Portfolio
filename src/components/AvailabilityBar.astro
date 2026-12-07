@@ -1,0 +1,117 @@
+---
+// Bandeau de disponibilité affiché sous la signature des pages CRÉA et DEV :
+// ce que je cherche, la preuve en une ligne et les trois actions utiles à un recruteur.
+import { profile } from '../data/profile';
+
+interface Props {
+  theme?: 'light' | 'dark';
+}
+
+const { theme = 'light' } = Astro.props;
+---
+
+<section class:list={['availability', `availability-${theme}`]} aria-label="Disponibilité et contact">
+  <p class="availability-status"><span class="availability-dot" aria-hidden="true"></span>{profile.availability}</p>
+  <p class="availability-proof">{profile.proof}</p>
+  <div class="availability-actions">
+    <!-- Ouvre le dialogue de contact déjà présent sur la page (PortfolioOverlays). -->
+    <button class="availability-action availability-action-primary" type="button" data-overlay-open="portfolio-contact-dialog">Me contacter</button>
+    {profile.cvUrl && <a class="availability-action" href={profile.cvUrl} download>Télécharger mon CV</a>}
+    <a class="availability-action" href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+  </div>
+</section>
+
+<style>
+  .availability {
+    box-sizing: border-box;
+    width: min(100% - 2rem, 46rem);
+    margin: 0 auto clamp(1.75rem, 4vw, 2.75rem);
+    text-align: center;
+  }
+  .availability-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0;
+    padding: .45rem .9rem;
+    border: 1px solid var(--availability-line);
+    border-radius: 999px;
+    color: var(--availability-accent);
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .availability-dot {
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: var(--availability-accent);
+    box-shadow: 0 0 0 0 var(--availability-accent);
+  }
+  .availability-proof {
+    margin: 1rem auto 0;
+    max-width: 40rem;
+    color: var(--availability-text);
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+    line-height: 1.5;
+  }
+  .availability-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .6rem;
+    margin-top: 1.25rem;
+  }
+  .availability-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.15rem;
+    border: 1px solid var(--availability-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--availability-text);
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease, color .2s ease;
+  }
+  .availability-action:hover,
+  .availability-action:focus-visible { border-color: var(--availability-accent); color: var(--availability-accent); }
+  .availability-action-primary {
+    border-color: var(--availability-accent);
+    background: var(--availability-accent);
+    color: var(--availability-on-accent);
+  }
+  .availability-action-primary:hover,
+  .availability-action-primary:focus-visible { background: transparent; color: var(--availability-accent); }
+
+  .availability-light {
+    --availability-accent: #0000ff;
+    --availability-on-accent: #fff;
+    --availability-text: #1b1b1b;
+    --availability-line: rgba(0, 0, 255, .28);
+  }
+  .availability-dark {
+    --availability-accent: #9af57f;
+    --availability-on-accent: #04110a;
+    --availability-text: #e9ece9;
+    --availability-line: rgba(154, 245, 127, .35);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .availability-dot { animation: availability-pulse 2.4s ease-out infinite; }
+    @keyframes availability-pulse {
+      0% { box-shadow: 0 0 0 0 var(--availability-accent); }
+      70%, 100% { box-shadow: 0 0 0 .5rem transparent; }
+    }
+  }
+
+  @media (max-width: 560px) {
+    .availability-action { flex: 1 1 calc(50% - .6rem); justify-content: center; }
+    .availability-action-primary { flex-basis: 100%; }
+  }
+</style>

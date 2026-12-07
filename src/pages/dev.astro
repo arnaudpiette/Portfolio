@@ -10,6 +10,7 @@ import PortfolioFooter from '../components/PortfolioFooter.astro';
 import PortfolioHeader from '../components/PortfolioHeader.astro';
 import PortfolioOverlays from '../components/PortfolioOverlays.astro';
 import PortfolioSignature from '../components/PortfolioSignature.astro';
+import AvailabilityBar from '../components/AvailabilityBar.astro';
 
 const devStructuredData = {
   '@context': 'https://schema.org',
@@ -36,6 +37,7 @@ const devStructuredData = {
     <!-- Racine propre à DEV : les scripts de filtre restent isolés après un swap Astro. -->
     <main id="projects" data-projects-page="dev">
       <PortfolioSignature theme="dark" as="p" />
+      <AvailabilityBar theme="dark" />
       <div class="filter-toolbar">
         <div class="filter-controls">
           <ModeSwitch mode="dev" preserveScroll />

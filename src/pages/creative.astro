@@ -8,6 +8,7 @@ import PortfolioFooter from '../components/PortfolioFooter.astro';
 import PortfolioHeader from '../components/PortfolioHeader.astro';
 import PortfolioOverlays from '../components/PortfolioOverlays.astro';
 import PortfolioSignature from '../components/PortfolioSignature.astro';
+import AvailabilityBar from '../components/AvailabilityBar.astro';
 import { creativeLogos } from '../data/creativeSkills';
 
 // Prépare les projets, leurs routes et les logos affichés dans l'overlay CRÉA.
@@ -41,6 +42,7 @@ const creativeStructuredData = {
 		<!-- Racine propre à CRÉA : les scripts de filtre restent isolés après un swap Astro. -->
 		<main id="projects" data-projects-page="creative">
 			<PortfolioSignature theme="light" as="p" />
+			<AvailabilityBar theme="light" />
 			<!-- Contrôles permettant de filtrer les cartes par expertise. -->
 			<div class="filter-toolbar">
 				<div class="filter-controls">
