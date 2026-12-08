@@ -83,6 +83,8 @@ const DEV_TOKENS = [
   '<div>', '</p>', '<h1>', '<ul>', '<li>', '<form>', '<input>', '<button>', '<svg>', '/>', '<>', '`${}`', 'if', 'else', 'for', 'new', 'this', 'props', 'useEffect', 'async ()', '.then()', 'try', 'catch', 'JSON', 'GET', 'POST', '200', '404', 'px', '%', 'vh', 'color:', 'margin:', ':root', '--var', '!important', '1', '0', '{ ... }', '[]', '()', '=', '+=', '?', ':', '/', '*', '#',
 ];
 
+const SHORT_TOKENS = DEV_TOKENS.filter((token) => token.length <= 4);
+
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 // Pré-rend chaque picto une seule fois dans un petit canvas : l'animation ne fait ensuite que des drawImage.
@@ -217,7 +219,7 @@ export function initMosaicHero(root) {
 
     // Placement par tirage avec rejet sur rectangles orientés : très serré, sans aucun chevauchement.
     items = [];
-    const gap = small ? 2.5 : 2.5;
+    const gap = small ? 1.5 : 2.5;
     const bucket = 40;
     const buckets = new Map();
     const boxes = [];
@@ -235,7 +237,7 @@ export function initMosaicHero(root) {
       }
       return true;
     };
-    const target = Math.round((width * height) / (small ? 230 : 240));
+    const target = Math.round((width * height) / (small ? 150 : 240));
     const attempts = target * 60;
     for (let n = 0; n < attempts && items.length < target; n += 1) {
       const hx = Math.random() * width;
@@ -243,9 +245,11 @@ export function initMosaicHero(root) {
       if (holes.some((h) => hx > h.left && hx < h.right && hy > h.top && hy < h.bottom)) continue;
       const crea = vertical ? hy < height / 2 : hx < width / 2;
       const roll = Math.random();
+      // Seconde moitié des tirages : pictos plus petits et fragments courts, qui comblent les trous restants.
+      const k = n > attempts * 0.45 ? 0.72 : 1;
       let s;
       if (crea) {
-        const size = Math.round((small ? 15 : 18) + Math.random() * (small ? 8 : 11));
+        const size = Math.round(k * ((small ? 14 : 18) + Math.random() * (small ? 7 : 11)));
         if (roll < 0.13) {
           const label = pick(CREA_BADGES);
           s = sprite(`b${label}${size}`, () => badgeSprite(label, size + 2, INK, dpr));
@@ -255,16 +259,16 @@ export function initMosaicHero(root) {
           s = sprite(`c${name}${size}`, () => iconSprite(CREA_ICONS[name], size, INK, dpr));
         }
       } else if (roll < 0.12) {
-        const size = Math.round((small ? 16 : 19) + Math.random() * 7);
+        const size = Math.round(k * ((small ? 16 : 19) + Math.random() * 7));
         const label = pick(DEV_BADGES);
         s = sprite(`d${label}${size}`, () => badgeSprite(label, size, BLUE, dpr));
       } else if (roll < 0.3) {
-        const size = Math.round((small ? 15 : 18) + Math.random() * 9);
+        const size = Math.round(k * ((small ? 15 : 18) + Math.random() * 9));
         const name = pick(Object.keys(DEV_ICONS));
         s = sprite(`i${name}${size}`, () => iconSprite(DEV_ICONS[name], size, BLUE, dpr));
       } else {
-        const fontSize = Math.round((small ? 10 : 12) + Math.random() * (small ? 5 : 6));
-        const token = pick(DEV_TOKENS);
+        const fontSize = Math.round(Math.max(9, k * ((small ? 10 : 12) + Math.random() * (small ? 5 : 6))));
+        const token = pick(k < 1 ? SHORT_TOKENS : DEV_TOKENS);
         s = sprite(`t${token}${fontSize}`, () => textSprite(token, fontSize, BLUE, dpr));
       }
       // Les fragments de code restent lisibles (inclinaison limitée) ; les outils partent dans tous les sens.
