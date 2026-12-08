@@ -1,44 +1,49 @@
 ---
-// Page de test (non liée) : nouvelle page d'accueil en mosaïque interactive CRÉA / DEV.
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Arrow from '../components/Arrow.astro';
-import { profile } from '../data/profile';
+// Page d'accueil : écran partagé en mosaïque interactive.
+// À gauche les outils de création (CRÉA), à droite des fragments de code (DEV) ; la souris ou le doigt les mélange.
+import Arrow from '../Arrow.astro';
+import { profile } from '../../data/profile';
 ---
 
-<BaseLayout title="Test accueil — Arnaud Piette" description="Test de la page d'accueil en mosaïque.">
-  <meta slot="head" name="robots" content="noindex, nofollow" />
+<section class="mosaic" data-mosaic aria-labelledby="mosaic-title">
+  <!-- Les pictos sont dessinés dans le canvas ; il est décoratif pour les lecteurs d'écran. -->
+  <canvas class="mosaic__canvas" aria-hidden="true"></canvas>
+  <span class="mosaic__divider" aria-hidden="true"></span>
 
-  <main class="mosaic" data-mosaic>
-    <!-- Les pictos sont dessinés dans le canvas ; il est décoratif pour les lecteurs d'écran. -->
-    <canvas class="mosaic__canvas" aria-hidden="true"></canvas>
-    <span class="mosaic__divider" aria-hidden="true"></span>
+  <header class="mosaic__header">
+    <h1 id="mosaic-title" class="mosaic__brand">
+      <img src="/brand/logo-arnaud-piette-light.png" alt="Arnaud Piette" width="488" height="66" decoding="async" fetchpriority="high" />
+      <span class="mosaic__role">Directeur artistique &amp; développeur web</span>
+    </h1>
+    <p class="mosaic__status"><span aria-hidden="true"></span>{profile.availability}</p>
+  </header>
 
-    <header class="mosaic__header">
-      <h1 class="mosaic__brand">
-        <img src="/brand/logo-arnaud-piette-light.png" alt="Arnaud Piette" width="488" height="66" decoding="async" fetchpriority="high" />
-        <span class="mosaic__role">Directeur artistique &amp; développeur web</span>
-      </h1>
-      <p class="mosaic__status"><span aria-hidden="true"></span>{profile.availability}</p>
-    </header>
-
-    <nav class="mosaic__entries" aria-label="Choisir un univers">
-      <a class="mosaic__card mosaic__card--crea" href="/creative" data-mosaic-card data-astro-reload>
-        <span class="mosaic__word">CRÉA</span><Arrow class="mosaic__arrow" />
-        <span class="mosaic__label">Direction artistique</span>
-      </a>
-      <a class="mosaic__card mosaic__card--dev" href="/dev" data-mosaic-card data-astro-reload>
-        <span class="mosaic__word">DEV</span><Arrow class="mosaic__arrow" />
-        <span class="mosaic__label">Développement web</span>
-      </a>
-    </nav>
-  </main>
-
-</BaseLayout>
+  <nav class="mosaic__entries" aria-label="Choisir un univers">
+    <a class="mosaic__card mosaic__card--crea" href="/creative" data-mosaic-card="crea" data-astro-reload>
+      <span class="mosaic__word">CRÉA</span><Arrow class="mosaic__arrow" />
+      <span class="mosaic__label">Direction artistique</span>
+    </a>
+    <a class="mosaic__card mosaic__card--dev" href="/dev" data-mosaic-card="dev" data-astro-reload>
+      <span class="mosaic__word">DEV</span><Arrow class="mosaic__arrow" />
+      <span class="mosaic__label">Développement web</span>
+    </a>
+  </nav>
+</section>
 
 <script>
-  import { initMosaicHero } from '../scripts/mosaicHero.js';
-  const root = document.querySelector<HTMLElement>('[data-mosaic]');
-  if (root) initMosaicHero(root);
+  import { initMosaicHero } from '../../scripts/mosaicHero.js';
+
+  // Avec les transitions Astro, la page d'accueil peut revenir sans rechargement : on relance la mosaïque à chaque affichage.
+  let dispose: (() => void) | undefined;
+  document.addEventListener('astro:page-load', () => {
+    dispose?.();
+    const root = document.querySelector<HTMLElement>('[data-mosaic]');
+    dispose = root ? initMosaicHero(root) : undefined;
+  });
+  document.addEventListener('astro:before-swap', () => {
+    dispose?.();
+    dispose = undefined;
+  });
 </script>
 
 <style>
@@ -138,15 +143,18 @@ import { profile } from '../data/profile';
   /* Mobile : l'écran se partage en haut (CRÉA) et bas (DEV). */
   @media (max-width: 759px) {
     .mosaic__divider { top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: 1.5px; transform: translateY(-50%); }
-    .mosaic__header { grid-template-columns: 1fr; justify-items: start; }
-    .mosaic__brand { padding: .55rem .7rem; }
+    /* Logo et pastille centrés sur la largeur. */
+    .mosaic__header { grid-template-columns: 1fr; justify-items: center; }
+    .mosaic__brand { align-items: center; padding: .55rem .7rem; }
     .mosaic__brand img { height: 1.35rem; }
     .mosaic__role { font-size: .78rem; }
-    .mosaic__status { justify-self: start; margin-top: 0; font-size: .62rem; }
+    .mosaic__status { justify-self: center; margin-top: 0; font-size: .62rem; }
     .mosaic__entries { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
     .mosaic__card { font-size: clamp(2.8rem, 15vw, 4.2rem); border-radius: 20px; }
     .mosaic__role { display: none; }
     /* La carte CRÉA descend sous l'en-tête pour ne pas le chevaucher. */
     .mosaic__card--crea { align-self: end; margin-bottom: clamp(1.25rem, 5vh, 2.5rem); }
+    /* La carte DEV remonte : même écart avec la ligne centrale que la carte CRÉA. */
+    .mosaic__card--dev { align-self: start; margin-top: clamp(1.25rem, 5vh, 2.5rem); }
   }
 </style>

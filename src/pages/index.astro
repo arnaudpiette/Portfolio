@@ -1,8 +1,8 @@
 ---
 // Réutilise le layout global afin de conserver les métadonnées et ClientRouter existants.
 import BaseLayout from '../layouts/BaseLayout.astro';
-// Isole l'expérience immersive de la page d'accueil du reste des routes du portfolio.
-import ImmersiveHero from '../components/home/ImmersiveHero.astro';
+// Mosaïque interactive CRÉA / DEV de la page d'accueil.
+import MosaicHero from '../components/home/MosaicHero.astro';
 
 const siteURL = 'https://arnaudpiette.com';
 const homepageStructuredData = [
@@ -49,7 +49,7 @@ const homepageStructuredData = [
 ];
 ---
 
-<!-- Page d'entrée immersive conservant les métadonnées SEO et la navigation Astro communes. -->
+<!-- Page d'entrée en mosaïque conservant les métadonnées SEO et la navigation Astro communes. -->
 <BaseLayout
   title="Arnaud Piette — Directeur artistique & développeur web"
   description="Portfolio d’Arnaud Piette, directeur artistique et développeur web : direction artistique, design digital et projets de développement web."
@@ -58,12 +58,8 @@ const homepageStructuredData = [
   ogImageAlt="Aperçu du portfolio d’Arnaud Piette"
   structuredData={homepageStructuredData}
 >
-  <!-- Le fallback sans JavaScript reste dans le head : style dans noscript est valide à cet emplacement. -->
-  <Fragment slot="head">
-    <noscript><style>.immersive-hero__links { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transform: none !important; }</style></noscript>
-  </Fragment>
-  <!-- Les deux accès du portfolio sont rendus par la hero, sans modifier leurs routes. -->
+  <!-- Les deux accès du portfolio (cartes CRÉA et DEV) sont rendus par la mosaïque, sans modifier leurs routes. -->
   <main>
-    <ImmersiveHero />
+    <MosaicHero />
   </main>
 </BaseLayout>
