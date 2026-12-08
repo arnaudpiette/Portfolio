@@ -146,6 +146,11 @@ export function initMosaicHero(root) {
   let vertical = false;
   let frame = 0;
   let idleFrames = 0;
+  // Mode ambiant (écrans tactiles, sans survol) : les pictos vibrent en continu et des ondes de choc les font s'entrechoquer.
+  // ?ambient=1 permet de le prévisualiser sur ordinateur.
+  const ambient = !reducedMotion && (window.matchMedia('(hover: none)').matches || new URLSearchParams(location.search).has('ambient'));
+  let nextWave = 0;
+  let waveSide = 0;
   const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
 
   // Construit la mosaïque : une grille irrégulière dont chaque case reçoit un picto, orienté au hasard.
@@ -204,10 +209,10 @@ export function initMosaicHero(root) {
       // Les fragments de code restent lisibles (inclinaison limitée) ; les outils partent dans tous les sens.
       const angle = crea ? Math.random() * Math.PI * 2 : (Math.random() - 0.5) * Math.PI * 0.55;
       // Encombrement : rectangle tourné ramené à un cercle, plus une marge d'air.
-      const r = Math.max(s.width, s.height) / 2 + (small ? 5 : 7);
+      const r = Math.max(s.width, s.height) / 2 + (small ? 3 : 7);
       if (placed.some((o) => Math.hypot(o.x - hx, o.y - hy) < o.r + r)) continue;
       placed.push({ x: hx, y: hy, r });
-      items.push({ s, x: hx, y: hy, hx, hy, ha: angle, a: angle, vx: 0, vy: 0, va: 0, rest: 0 });
+      items.push({ s, x: hx, y: hy, hx, hy, ha: angle, a: angle, vx: 0, vy: 0, va: 0, rest: 0, i: items.length, r: (r - (small ? 3 : 7)) * 0.8, m: r * r });
     }
     idleFrames = 0;
     draw();
@@ -227,11 +232,86 @@ export function initMosaicHero(root) {
   }
 
   // Physique : répulsion autour du pointeur, entraînement dans le sens du geste, frottement, puis retour lent.
-  function step() {
+  // Onde de choc : écarte les pictos autour d'un point, ils se percutent ensuite entre eux.
+  function shock(x, y, radius, strength) {
+    for (const item of items) {
+      const dx = item.x - x;
+      const dy = item.y - y;
+      const dist = Math.hypot(dx, dy);
+      if (dist >= radius) continue;
+      const force = (1 - dist / radius) ** 1.5 * strength;
+      const angle = Math.atan2(dy, dx);
+      item.vx += Math.cos(angle) * force;
+      item.vy += Math.sin(angle) * force;
+      item.va += (Math.random() - 0.5) * force * 0.06;
+      item.rest = 0;
+    }
+  }
+
+  // Collisions entre pictos : une grille de cases ne compare que les voisins proches.
+  function collide() {
+    const size = vertical ? 48 : 64;
+    const grid = new Map();
+    for (const item of items) {
+      const key = `${Math.floor(item.x / size)},${Math.floor(item.y / size)}`;
+      if (!grid.has(key)) grid.set(key, []);
+      grid.get(key).push(item);
+    }
+    for (const a of items) {
+      const cx = Math.floor(a.x / size);
+      const cy = Math.floor(a.y / size);
+      for (let gx = cx - 1; gx <= cx + 1; gx += 1) {
+        for (let gy = cy - 1; gy <= cy + 1; gy += 1) {
+          const cell = grid.get(`${gx},${gy}`);
+          if (!cell) continue;
+          for (const b of cell) {
+            if (b.i <= a.i) continue;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.01;
+            const min = a.r + b.r;
+            if (dist >= min) continue;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = (min - dist) / 2;
+            a.x -= nx * overlap; a.y -= ny * overlap;
+            b.x += nx * overlap; b.y += ny * overlap;
+            // Choc élastique amorti selon la masse (taille) de chaque picto, avec une petite rotation.
+            const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (rel < 0) {
+              const impulse = (-1.7 * rel) / (1 / a.m + 1 / b.m);
+              a.vx -= (impulse / a.m) * nx; a.vy -= (impulse / a.m) * ny;
+              b.vx += (impulse / b.m) * nx; b.vy += (impulse / b.m) * ny;
+              const spin = Math.min(Math.abs(rel), 4) * 0.012;
+              a.va += (Math.random() - 0.5) * spin;
+              b.va += (Math.random() - 0.5) * spin;
+              a.rest = b.rest = Math.min(a.rest, b.rest, 30);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function step(now = performance.now()) {
     frame = 0;
     const radius = vertical ? 78 : 120;
     let moving = false;
+    if (ambient && now > nextWave) {
+      // Une onde par moitié, en alternance, à un endroit différent à chaque fois.
+      waveSide = 1 - waveSide;
+      const x = vertical ? Math.random() * width : (waveSide + Math.random()) * (width / 2);
+      const y = vertical ? (waveSide + Math.random()) * (height / 2) : Math.random() * height;
+      shock(x, y, vertical ? 120 : 170, vertical ? 6 : 8);
+      nextWave = now + 1400 + Math.random() * 1400;
+    }
     for (const item of items) {
+      if (ambient) {
+        // Vibration permanente, légère, comme des pictos posés sur une table qui tremble.
+        item.vx += (Math.random() - 0.5) * 0.35;
+        item.vy += (Math.random() - 0.5) * 0.35;
+        item.va += (Math.random() - 0.5) * 0.006;
+      }
       if (pointer.active) {
         const dx = item.x - pointer.x;
         const dy = item.y - pointer.y;
@@ -248,7 +328,7 @@ export function initMosaicHero(root) {
       }
       item.rest += 1;
       // Après environ quatre secondes sans être touché, le picto regagne doucement sa place.
-      if (item.rest > 240) {
+      if (item.rest > (ambient ? 50 : 240)) {
         item.vx += (item.hx - item.x) * 0.0025;
         item.vy += (item.hy - item.y) * 0.0025;
         let da = (item.ha - item.a) % (Math.PI * 2);
@@ -258,6 +338,9 @@ export function initMosaicHero(root) {
       }
       item.vx *= 0.9;
       item.vy *= 0.9;
+    }
+    collide();
+    for (const item of items) {
       item.va *= 0.9;
       item.x += item.vx;
       item.y += item.vy;
@@ -271,7 +354,7 @@ export function initMosaicHero(root) {
     draw();
     // La boucle s'arrête quand tout est revenu au calme : aucun calcul inutile au repos.
     idleFrames = moving ? 0 : idleFrames + 1;
-    if (idleFrames < 30) frame = requestAnimationFrame(step);
+    if (ambient || idleFrames < 30) frame = requestAnimationFrame(step);
   }
 
   function wake() {
@@ -299,7 +382,11 @@ export function initMosaicHero(root) {
   }
 
   root.addEventListener('pointermove', move, { passive: true });
-  root.addEventListener('pointerdown', move, { passive: true });
+  root.addEventListener('pointerdown', (event) => {
+    move(event);
+    // Au toucher, une onde part du doigt : les pictos voisins s'écartent et se cognent.
+    if (event.pointerType !== 'mouse') shock(pointer.x, pointer.y, vertical ? 150 : 190, vertical ? 9 : 11);
+  }, { passive: true });
   root.addEventListener('pointerleave', leave);
   root.addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') leave(); });
   root.addEventListener('pointercancel', leave);
