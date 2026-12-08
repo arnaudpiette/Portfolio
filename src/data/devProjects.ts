@@ -721,7 +721,7 @@ export const devProjects = ([
     results: ['Le projet aboutit à une feuille de route technique exploitable pour lancer le développement de Menu Maker, avec une vision claire des fonctionnalités, des dépendances, de l’architecture et des critères de validation.'],
     improvements: ['Implémenter l’application.', 'Confronter les estimations aux temps réels.', 'Compléter les tests.', 'Ajouter un environnement de staging.', 'Enrichir la documentation API.', 'Suivre les métriques de production.', 'Ajuster le backlog à partir des retours utilisateurs.'],
     resources: [
-      { label: 'Consulter le Kanban et les spécifications sur Notion ↗', href: 'https://app.notion.com/p/3c63fe5aa75980cd86a0c63b0f3247bc?v=3c63fe5aa759804f904e000c9378247d&source=copy_link' },
+      { label: 'Consulter le Kanban et les spécifications sur Notion', href: 'https://app.notion.com/p/3c63fe5aa75980cd86a0c63b0f3247bc?v=3c63fe5aa759804f904e000c9378247d&source=copy_link' },
       { label: 'Télécharger les spécifications techniques (PDF)', href: '/documents/qwenta/Piette_Arnaud_1_specifications_techniques_08-2026.pdf', download: true },
       { label: 'Télécharger la veille Inoreader (PDF)', href: '/documents/qwenta/Piette_Arnaud_3_veille_Inoreader_082026.pdf', download: true },
       { label: 'Télécharger la présentation du projet (PDF)', href: '/documents/qwenta/Piette_Arnaud_4_presentation_08-2026.pdf', download: true },

@@ -388,7 +388,7 @@ const creativeStructuredData = {
 	}
 
 	.project-cta { margin-top: auto; padding-top: 1rem; color: #fff; font-size: .943rem; }
-	.project-cta::after { display: inline-block; margin-left: .35em; opacity: 0; transform: translate3d(-5px, 0, 0); transition: opacity 220ms ease, transform 220ms cubic-bezier(.16, 1, .3, 1); content: '↗'; }
+	.project-cta::after { display: inline-block; margin-left: .35em; content: ''; width: .85em; height: .85em; vertical-align: -.05em; background-color: currentColor; -webkit-mask: var(--arrow-up-right) center / contain no-repeat; mask: var(--arrow-up-right) center / contain no-repeat; opacity: 0; transform: translate3d(-5px, 0, 0); transition: opacity 220ms ease, transform 220ms cubic-bezier(.16, 1, .3, 1); }
 	.project-card:hover .project-cta::after,
 	.project-link:focus-visible .project-cta::after { opacity: .85; transform: translate3d(0, 0, 0); }
 

@@ -1,4 +1,5 @@
 ---
+import Arrow from '../../components/Arrow.astro';
 // Charge les données et composants nécessaires aux pages détail de projets.
 import { fallbackProjects } from '../../data/creativeProjects';
 import { creativeLogos } from '../../data/creativeSkills';
@@ -47,7 +48,7 @@ const projectStructuredData = {
     <!-- Choisit la mosaïque, le lecteur vidéo ou leur combinaison selon le projet. -->
     <main>
       <nav class="project-navigation" aria-label="Navigation du projet">
-        <a class="back-link" href="/creative">← Retour aux projets CRÉA</a>
+        <a class="back-link" href="/creative"><Arrow direction="left" />Retour aux projets CRÉA</a>
       </nav>
       {isIbm ? (
         <>
@@ -72,7 +73,7 @@ const projectStructuredData = {
     
       <!-- Navigation de retour répétée en bas de fiche pour éviter de remonter en haut de page. -->
       <nav class="project-navigation project-navigation-bottom" aria-label="Retour aux projets CRÉA">
-        <a class="back-link" href="/creative">← Retour aux projets CRÉA</a>
+        <a class="back-link" href="/creative"><Arrow direction="left" />Retour aux projets CRÉA</a>
       </nav>
 </main>
 

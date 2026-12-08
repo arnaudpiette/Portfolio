@@ -1,4 +1,5 @@
 ---
+import Arrow from '../Arrow.astro';
 // Charge la feuille globale dédiée à l'expérience immersive de la page d'accueil.
 import '../../styles/immersive-hero.css';
 ---
@@ -41,7 +42,7 @@ import '../../styles/immersive-hero.css';
       </span>
       <!-- Mots-clés et flèche affichés seulement dans la composition mobile. -->
       <span class="immersive-hero__tags">Branding · Webdesign · UX/UI · Vidéo</span>
-      <span class="immersive-hero__arrow" aria-hidden="true">↗</span>
+      <span class="immersive-hero__arrow" aria-hidden="true"><Arrow /></span>
     </a>
     <a class="immersive-hero__link immersive-hero__link--dev" href="/dev" data-astro-reload>
       <!-- Le groupe aligne le sous-titre sur les lettres du mot principal, indépendamment de la largeur de la zone cliquable. -->
@@ -51,7 +52,7 @@ import '../../styles/immersive-hero.css';
         <span class="immersive-hero__label">Développement web</span>
       </span>
       <span class="immersive-hero__tags">IA · React · Node.js · Astro</span>
-      <span class="immersive-hero__arrow" aria-hidden="true">↗</span>
+      <span class="immersive-hero__arrow" aria-hidden="true"><Arrow /></span>
     </a>
   </nav>
 </section>

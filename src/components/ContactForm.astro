@@ -1,4 +1,5 @@
 ---
+import Arrow from './Arrow.astro';
 // Décrit les options de thème, d'ancrage et de footer du formulaire.
 interface Props {
   theme?: 'light' | 'dark';
@@ -39,7 +40,7 @@ const { theme = 'light', sectionId = 'contact', showFooter = true } = Astro.prop
 
     <div class="contact-submit-row">
       <p class="form-status" aria-live="polite" data-form-status></p>
-      <button type="submit">Envoyer <span aria-hidden="true">↗</span></button>
+      <button type="submit">Envoyer&nbsp;<Arrow /></button>
     </div>
   </form>
 </section>
