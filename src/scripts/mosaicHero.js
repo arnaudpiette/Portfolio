@@ -1,0 +1,315 @@
+// Mosaïque interactive de la page d'accueil (test) :
+// à gauche les outils de création en noir, à droite des fragments de code en bleu.
+// Le pointeur écarte, fait tourner et mélange les pictos ; ils reviennent lentement à leur place après un temps de repos.
+
+const INK = '#111111';
+const BLUE = '#0000ff';
+const PAPER = '#f7f6f2';
+
+// Pictos en trait, grille 24 × 24 (même dessin que les icônes du site : trait arrondi).
+const CREA_ICONS = {
+  cursor: { d: 'M5 3l14 7-6.5 1.8L10.5 18z', fill: true },
+  pen: { d: 'M12 2l6 10-4 8h-4l-4-8zM12 2v8M10 20h4' },
+  bezier: { d: 'M4 18C8 7 16 7 20 18M4 18 9 6M20 18 15 6M2.5 16.5h3v3h-3zM18.5 16.5h3v3h-3z' },
+  crop: { d: 'M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2' },
+  move: { d: 'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3' },
+  type: { d: 'M4 7V4h16v3M9 20h6M12 4v16' },
+  pencil: { d: 'M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5zM15 5l4 4' },
+  pipette: { d: 'M2 22l1-1h3l9-9M3 21v-3l9-9M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4z' },
+  zoom: { d: 'M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM21 21l-5-5' },
+  hand: { d: 'M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15' },
+  layers: { d: 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5' },
+  marquee: { d: 'M3 3h3M9 3h3M15 3h3M21 3v3M21 9v3M21 15v3M21 21h-3M15 21h-3M9 21H6M3 21v-3M3 15v-3M3 9V6' },
+  lasso: { d: 'M7 22a5 5 0 0 1-2-4M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1M7 16a2 2 0 1 1-4 0 2 2 0 0 1 4 0z' },
+  scissors: { d: 'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12' },
+  eraser: { d: 'M7 21l-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21M22 21H7M5 11l9 9' },
+  bucket: { d: 'M19 11 11 3l-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0zM5 2l5 5M2 13h15M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4z' },
+  vector: { d: 'M7 5h10M7 19h10M5 7v10M19 7v10M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z' },
+  star: { d: 'M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6l-6.3 3.5 1.5-7L2 9.3l7-.8z' },
+  align: { d: 'M12 2v20M8 6H4v4h4zM20 14h-4v4h4zM8 6h8v4H8zM4 14h12v4H4z' },
+  ruler: { d: 'M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0zM14.5 12.5l2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2' },
+  wand: { d: 'M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5' },
+  anchor: { d: 'M4 19 11 6l9 9M2.5 17.5h3v3h-3zM9.5 4.5h3v3h-3zM18.5 13.5h3v3h-3z' },
+  shapes: { d: 'M8.3 10a.7.7 0 0 1-.6-1L11.4 3a.7.7 0 0 1 1.2 0L16.3 9a.7.7 0 0 1-.6 1zM3 14h7v7H3zM21 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z' },
+  grid: { d: 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18' },
+  frame: { d: 'M22 6H2M22 18H2M6 2v20M18 2v20' },
+};
+
+// Raccourcis vers les logiciels : pastille noire pleine et lettres blanches.
+const CREA_BADGES = ['Ps', 'Ai', 'Id', 'Ae', 'Pr', 'Lr'];
+
+const DEV_ICONS = {
+  code: { d: 'M16 18l6-6-6-6M8 6l-6 6 6 6' },
+  braces: { d: 'M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1' },
+  terminal: { d: 'M4 17l6-6-6-6M12 19h8' },
+  branch: { d: 'M6 3v12M21 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM18 9a9 9 0 0 1-9 9' },
+  hexagon: { d: 'M12 2l9 5v10l-9 5-9-5V7z' },
+  database: { d: 'M21 5c0 1.7-4 3-9 3S3 6.7 3 5s4-3 9-3 9 1.3 9 3zM3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3' },
+  bug: { d: 'M8 2l1.9 1.9M14.1 3.9 16 2M9 7.1V6a3 3 0 1 1 6 0v1.1M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6zM12 20v-9M6.5 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4' },
+  atom: { atom: true },
+};
+
+const DEV_BADGES = ['JS', 'TS', 'npm', 'CSS', 'HTML', 'API'];
+
+const DEV_TOKENS = [
+  '<html>', '</div>', '<body>', '<section>', '<main>', '<a>', '<p>', '</>', '<nav>', '<img />', '<style>', '<script>', '<!-- -->',
+  '{ }', '( )', '[ ]', '=>', '===', '!==', '&&', '||', '?.', '...', ';',
+  'const', 'let', 'async', 'await', 'import', 'export', 'return', 'null', 'true', 'false', 'fetch()', '.map()', 'useState',
+  '.class', '#id', ':hover', '::before', '@media', 'flex', 'grid', 'rem', 'z-index', '/* */', '// TODO', '010101', 'git push', 'npm run dev', '$_', '0xff',
+];
+
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+// Pré-rend chaque picto une seule fois dans un petit canvas : l'animation ne fait ensuite que des drawImage.
+function makeSprite(draw, width, height, dpr) {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(width * dpr);
+  canvas.height = Math.ceil(height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  draw(ctx);
+  return { canvas, width, height };
+}
+
+function iconSprite(icon, size, color, dpr) {
+  const pad = 2;
+  return makeSprite((ctx) => {
+    ctx.translate(pad, pad);
+    ctx.scale(size / 24, size / 24);
+    ctx.lineWidth = 1.75;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    if (icon.atom) {
+      ctx.beginPath(); ctx.arc(12, 12, 1.6, 0, Math.PI * 2); ctx.fill();
+      for (const angle of [0, Math.PI / 3, -Math.PI / 3]) {
+        ctx.beginPath(); ctx.ellipse(12, 12, 10.5, 4.2, angle, 0, Math.PI * 2); ctx.stroke();
+      }
+      return;
+    }
+    const path = new Path2D(icon.d);
+    if (icon.fill) ctx.fill(path);
+    ctx.stroke(path);
+  }, size + pad * 2, size + pad * 2, dpr);
+}
+
+function badgeSprite(label, size, color, dpr) {
+  const fontSize = size * (label.length > 2 ? 0.36 : 0.46);
+  const width = label.length > 2 ? size * 1.45 : size;
+  return makeSprite((ctx) => {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.roundRect(0, 0, width, size, size * 0.22); ctx.fill();
+    ctx.fillStyle = PAPER;
+    ctx.font = `700 ${fontSize}px Inter, 'Helvetica Neue', Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, width / 2, size / 2 + fontSize * 0.04);
+  }, width, size, dpr);
+}
+
+function figmaSprite(size, dpr) {
+  return makeSprite((ctx) => {
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.roundRect(0, 0, size, size, size * 0.22); ctx.fill();
+    ctx.fillStyle = PAPER;
+    const u = size / 24;
+    ctx.scale(u, u);
+    ctx.fill(new Path2D('M12 4H9.5a2.5 2.5 0 0 0 0 5H12zM12 4h2.5a2.5 2.5 0 0 1 0 5H12zM12 9.5H9.5a2.5 2.5 0 0 0 0 5H12zM12 20a2.5 2.5 0 0 1-2.5 2.5h0A2.5 2.5 0 0 1 7 20a2.5 2.5 0 0 1 2.5-2.5H12z'));
+    ctx.beginPath(); ctx.arc(14.5, 12, 2.5, 0, Math.PI * 2); ctx.fill();
+  }, size, size, dpr);
+}
+
+function textSprite(text, fontSize, color, dpr) {
+  const font = `500 ${fontSize}px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace`;
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = font;
+  const width = Math.ceil(probe.measureText(text).width) + 2;
+  const height = Math.ceil(fontSize * 1.3);
+  return makeSprite((ctx) => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 1, height / 2);
+  }, width, height, dpr);
+}
+
+export function initMosaicHero(root) {
+  const canvas = root.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const cards = [...root.querySelectorAll('[data-mosaic-card]')];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let items = [];
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let vertical = false;
+  let frame = 0;
+  let idleFrames = 0;
+  const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
+
+  // Construit la mosaïque : une grille irrégulière dont chaque case reçoit un picto, orienté au hasard.
+  function build() {
+    const rect = root.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    vertical = width < 760;
+    const small = width < 760;
+    const cell = small ? 34 : 44;
+    const cache = new Map();
+    const sprite = (key, factory) => {
+      if (!cache.has(key)) cache.set(key, factory());
+      return cache.get(key);
+    };
+    const holes = cards.map((card) => {
+      const r = card.getBoundingClientRect();
+      return { left: r.left - rect.left - 6, right: r.right - rect.left + 6, top: r.top - rect.top - 6, bottom: r.bottom - rect.top + 6 };
+    });
+
+    // Placement par tirage avec rejet : chaque picto garde sa zone, aucun ne se chevauche au départ.
+    items = [];
+    const placed = [];
+    const attempts = Math.round((width * height) / (cell * cell)) * 8;
+    for (let n = 0; n < attempts; n += 1) {
+      const hx = Math.random() * width;
+      const hy = Math.random() * height;
+      if (holes.some((h) => hx > h.left && hx < h.right && hy > h.top && hy < h.bottom)) continue;
+      const crea = vertical ? hy < height / 2 : hx < width / 2;
+      const roll = Math.random();
+      let s;
+      if (crea) {
+        const size = Math.round((small ? 17 : 21) + Math.random() * (small ? 7 : 10));
+        if (roll < 0.1) s = sprite(`b${size}${roll}`, () => badgeSprite(pick(CREA_BADGES), size + 2, INK, dpr));
+        else if (roll < 0.14) s = sprite(`f${size}`, () => figmaSprite(size + 4, dpr));
+        else {
+          const name = pick(Object.keys(CREA_ICONS));
+          s = sprite(`c${name}${size}`, () => iconSprite(CREA_ICONS[name], size, INK, dpr));
+        }
+      } else if (roll < 0.1) {
+        const size = Math.round((small ? 18 : 22) + Math.random() * 6);
+        const label = pick(DEV_BADGES);
+        s = sprite(`d${label}${size}`, () => badgeSprite(label, size, BLUE, dpr));
+      } else if (roll < 0.24) {
+        const size = Math.round((small ? 18 : 22) + Math.random() * 8);
+        const name = pick(Object.keys(DEV_ICONS));
+        s = sprite(`i${name}${size}`, () => iconSprite(DEV_ICONS[name], size, BLUE, dpr));
+      } else {
+        const fontSize = Math.round((small ? 11 : 13) + Math.random() * (small ? 4 : 5));
+        const token = pick(DEV_TOKENS);
+        s = sprite(`t${token}${fontSize}`, () => textSprite(token, fontSize, BLUE, dpr));
+      }
+      // Les fragments de code restent lisibles (inclinaison limitée) ; les outils partent dans tous les sens.
+      const angle = crea ? Math.random() * Math.PI * 2 : (Math.random() - 0.5) * Math.PI * 0.55;
+      // Encombrement : rectangle tourné ramené à un cercle, plus une marge d'air.
+      const r = Math.max(s.width, s.height) / 2 + (small ? 5 : 7);
+      if (placed.some((o) => Math.hypot(o.x - hx, o.y - hy) < o.r + r)) continue;
+      placed.push({ x: hx, y: hy, r });
+      items.push({ s, x: hx, y: hy, hx, hy, ha: angle, a: angle, vx: 0, vy: 0, va: 0, rest: 0 });
+    }
+    idleFrames = 0;
+    draw();
+    wake();
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    for (const item of items) {
+      const { canvas: img, width: w, height: h } = item.s;
+      const cos = Math.cos(item.a);
+      const sin = Math.sin(item.a);
+      ctx.setTransform(cos * dpr, sin * dpr, -sin * dpr, cos * dpr, item.x * dpr, item.y * dpr);
+      ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    }
+  }
+
+  // Physique : répulsion autour du pointeur, entraînement dans le sens du geste, frottement, puis retour lent.
+  function step() {
+    frame = 0;
+    const radius = vertical ? 78 : 120;
+    let moving = false;
+    for (const item of items) {
+      if (pointer.active) {
+        const dx = item.x - pointer.x;
+        const dy = item.y - pointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < radius) {
+          const force = (1 - dist / radius) ** 2;
+          const nx = dist > 0.01 ? dx / dist : Math.random() - 0.5;
+          const ny = dist > 0.01 ? dy / dist : Math.random() - 0.5;
+          item.vx += nx * force * 7 + pointer.vx * force * 0.35;
+          item.vy += ny * force * 7 + pointer.vy * force * 0.35;
+          item.va += (nx * pointer.vy - ny * pointer.vx) * force * 0.004 + (Math.random() - 0.5) * force * 0.2;
+          item.rest = 0;
+        }
+      }
+      item.rest += 1;
+      // Après environ quatre secondes sans être touché, le picto regagne doucement sa place.
+      if (item.rest > 240) {
+        item.vx += (item.hx - item.x) * 0.0025;
+        item.vy += (item.hy - item.y) * 0.0025;
+        let da = (item.ha - item.a) % (Math.PI * 2);
+        if (da > Math.PI) da -= Math.PI * 2;
+        if (da < -Math.PI) da += Math.PI * 2;
+        item.va += da * 0.002;
+      }
+      item.vx *= 0.9;
+      item.vy *= 0.9;
+      item.va *= 0.9;
+      item.x += item.vx;
+      item.y += item.vy;
+      item.a += item.va;
+      if (item.x < 0 || item.x > width) { item.vx *= -0.6; item.x = Math.max(0, Math.min(width, item.x)); }
+      if (item.y < 0 || item.y > height) { item.vy *= -0.6; item.y = Math.max(0, Math.min(height, item.y)); }
+      if (Math.abs(item.vx) + Math.abs(item.vy) + Math.abs(item.va) > 0.01 || Math.abs(item.x - item.hx) + Math.abs(item.y - item.hy) > 0.5) moving = true;
+    }
+    pointer.vx *= 0.5;
+    pointer.vy *= 0.5;
+    draw();
+    // La boucle s'arrête quand tout est revenu au calme : aucun calcul inutile au repos.
+    idleFrames = moving ? 0 : idleFrames + 1;
+    if (idleFrames < 30) frame = requestAnimationFrame(step);
+  }
+
+  function wake() {
+    if (!frame && !reducedMotion) frame = requestAnimationFrame(step);
+  }
+
+  function move(event) {
+    const rect = root.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (pointer.active) {
+      pointer.vx = x - pointer.x;
+      pointer.vy = y - pointer.y;
+    }
+    pointer.x = x;
+    pointer.y = y;
+    pointer.active = true;
+    idleFrames = 0;
+    wake();
+  }
+
+  function leave() {
+    pointer.active = false;
+    pointer.x = pointer.y = -9999;
+  }
+
+  root.addEventListener('pointermove', move, { passive: true });
+  root.addEventListener('pointerdown', move, { passive: true });
+  root.addEventListener('pointerleave', leave);
+  root.addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') leave(); });
+  root.addEventListener('pointercancel', leave);
+
+  let resizeTimer = 0;
+  const observer = new ResizeObserver(() => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(build, 150);
+  });
+  observer.observe(root);
+  if (document.fonts?.ready) document.fonts.ready.then(build);
+  else build();
+}
