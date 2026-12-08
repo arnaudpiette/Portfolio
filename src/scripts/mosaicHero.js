@@ -5,8 +5,12 @@
 const INK = '#111111';
 const BLUE = '#0000ff';
 const PAPER = '#f7f6f2';
-// Orange du site : couleur que prennent les pictos CRÉA au survol de la carte CRÉA.
+// Couleurs de survol, reprises des deux univers du site :
+// CRÉA passe à l'orange, DEV passe au vert sur le fond sombre des pages DEV.
 const ORANGE = '#ff6a00';
+const DEV_GREEN = '#9af57f';
+const DEV_NIGHT = '7, 16, 13';
+const HOT = { crea: ORANGE, dev: DEV_GREEN };
 
 // Pictos en trait, grille 24 × 24 (même dessin que les icônes du site : trait arrondi).
 const CREA_ICONS = {
@@ -89,15 +93,48 @@ const SHORT_TOKENS = DEV_TOKENS.filter((token) => token.length <= 4);
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-// Pré-rend chaque picto une seule fois dans un petit canvas : l'animation ne fait ensuite que des drawImage.
-function makeSprite(draw, width, height, dpr) {
+// Pré-rend chaque picto une seule fois : l'animation ne fait ensuite que des drawImage.
+// Tous les pictos sont pré-rendus dans quelques grandes planches partagées (atlas) plutôt que dans un canvas chacun :
+// créer des centaines de petits canvas coûtait l'essentiel du temps de chargement sur téléphone.
+const ATLAS_SIZE = 1024;
+const ATLAS_GAP = 2;
+const atlas = { pages: [], ctx: null, x: 0, y: 0, row: 0 };
+
+function atlasPage() {
   const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(width * dpr);
-  canvas.height = Math.ceil(height * dpr);
-  const ctx = canvas.getContext('2d');
+  canvas.width = ATLAS_SIZE;
+  canvas.height = ATLAS_SIZE;
+  atlas.pages.push(canvas);
+  atlas.ctx = canvas.getContext('2d');
+  atlas.x = 0;
+  atlas.y = 0;
+  atlas.row = 0;
+}
+
+function makeSprite(draw, width, height, dpr) {
+  const sw = Math.min(ATLAS_SIZE, Math.ceil(width * dpr));
+  const sh = Math.min(ATLAS_SIZE, Math.ceil(height * dpr));
+  if (!atlas.ctx) atlasPage();
+  if (atlas.x + sw > ATLAS_SIZE) {
+    atlas.x = 0;
+    atlas.y += atlas.row + ATLAS_GAP;
+    atlas.row = 0;
+  }
+  if (atlas.y + sh > ATLAS_SIZE) atlasPage();
+  const sx = atlas.x;
+  const sy = atlas.y;
+  atlas.x += sw + ATLAS_GAP;
+  atlas.row = Math.max(atlas.row, sh);
+  const ctx = atlas.ctx;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(sx, sy, sw, sh);
+  ctx.clip();
+  ctx.translate(sx, sy);
   ctx.scale(dpr, dpr);
   draw(ctx);
-  return { canvas, width, height };
+  ctx.restore();
+  return { canvas: atlas.pages[atlas.pages.length - 1], sx, sy, sw, sh, width, height };
 }
 
 function iconSprite(icon, size, color, dpr) {
@@ -129,7 +166,8 @@ function badgeSprite(label, size, color, dpr) {
   return makeSprite((ctx) => {
     ctx.fillStyle = color;
     ctx.beginPath(); ctx.roundRect(0, 0, width, size, size * 0.22); ctx.fill();
-    ctx.fillStyle = PAPER;
+    // Sur la pastille verte (survol DEV), le sigle passe en sombre pour rester lisible.
+    ctx.fillStyle = color === DEV_GREEN ? `rgb(${DEV_NIGHT})` : PAPER;
     ctx.font = `700 ${fontSize}px Inter, 'Helvetica Neue', Arial, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -166,9 +204,11 @@ function figmaSprite(size, dpr, color = INK) {
   }, size, size, dpr);
 }
 
+let probe = null;
+
 function textSprite(text, fontSize, color, dpr) {
   const font = `500 ${fontSize}px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace`;
-  const probe = document.createElement('canvas').getContext('2d');
+  probe ||= document.createElement('canvas').getContext('2d');
   probe.font = font;
   const width = Math.ceil(probe.measureText(text).width) + 2;
   const height = Math.ceil(fontSize * 1.3);
@@ -179,6 +219,30 @@ function textSprite(text, fontSize, color, dpr) {
     ctx.fillText(text, 1, height / 2);
   }, width, height, dpr);
 }
+
+// Chaque forme n'est dessinée qu'une fois par taille de référence et par couleur, puis réduite à l'affichage.
+// Avant : un canvas par taille réelle, soit plus de 3 000 dessins au chargement.
+const spriteCache = new Map();
+const REF = { hi: 30, lo: 17 };
+const TEXT_REF = { hi: 18, lo: 11 };
+
+function getSprite(shape, tier, color, dpr) {
+  const key = `${shape.type}|${shape.id}|${tier}|${color}|${dpr}`;
+  let sprite = spriteCache.get(key);
+  if (!sprite) {
+    if (shape.type === 'icon') sprite = iconSprite(shape.icon, REF[tier], color, dpr);
+    else if (shape.type === 'badge') sprite = badgeSprite(shape.id, REF[tier], color, dpr);
+    else if (shape.type === 'figma') sprite = figmaSprite(REF[tier], dpr, color);
+    else sprite = textSprite(shape.id, TEXT_REF[tier], color, dpr);
+    spriteCache.set(key, sprite);
+  }
+  return sprite;
+}
+
+const CREA_SHAPES = [
+  ...Object.entries(CREA_ICONS).map(([id, icon]) => ({ type: 'icon', id, icon })),
+];
+const DEV_ICON_SHAPES = Object.entries(DEV_ICONS).map(([id, icon]) => ({ type: 'icon', id, icon }));
 
 export function initMosaicHero(root) {
   const canvas = root.querySelector('canvas');
@@ -193,8 +257,8 @@ export function initMosaicHero(root) {
   let frame = 0;
   let idleFrames = 0;
   let disposed = false;
-  let heat = 0;
-  let heatTarget = 0;
+  const heat = { crea: 0, dev: 0 };
+  const heatTarget = { crea: 0, dev: 0 };
   // Mode ambiant (écrans tactiles, sans survol) : les pictos vibrent en continu et des ondes de choc les font s'entrechoquer.
   // ?ambient=1 permet de le prévisualiser sur ordinateur.
   const ambient = !reducedMotion && (window.matchMedia('(hover: none)').matches || new URLSearchParams(location.search).has('ambient'));
@@ -203,6 +267,25 @@ export function initMosaicHero(root) {
   const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
 
   // Construit la mosaïque : une grille irrégulière dont chaque case reçoit un picto, orienté au hasard.
+  // Prépare les versions colorées (survol) quand le navigateur est libre, pour que le premier survol ne saccade pas.
+  let warmHandle = 0;
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 50));
+  const cancelIdle = window.cancelIdleCallback || clearTimeout;
+  function warmHotSprites() {
+    cancelIdle(warmHandle);
+    let index = 0;
+    const work = (deadline) => {
+      if (disposed) return;
+      while (index < items.length && deadline.timeRemaining() > 2) {
+        const item = items[index];
+        getSprite(item.shape, item.tier, HOT[item.side], dpr);
+        index += 1;
+      }
+      if (index < items.length) warmHandle = idle(work);
+    };
+    warmHandle = idle(work);
+  }
+
   function build() {
     const rect = root.getBoundingClientRect();
     width = rect.width;
@@ -212,135 +295,153 @@ export function initMosaicHero(root) {
     canvas.height = Math.round(height * dpr);
     vertical = width < 760;
     const small = width < 760;
-    const cache = new Map();
-    const sprite = (key, factory) => {
-      if (!cache.has(key)) cache.set(key, factory());
-      return cache.get(key);
-    };
     const holes = cards.map((card) => {
       const r = card.getBoundingClientRect();
       return { left: r.left - rect.left - 6, right: r.right - rect.left + 6, top: r.top - rect.top - 6, bottom: r.bottom - rect.top + 6 };
     });
 
-    // Placement par tirage avec rejet sur rectangles orientés : très serré, sans aucun chevauchement.
+    // Choisit un picto pour un côté et un facteur de taille k : renvoie sa forme, sa taille de référence et ses dimensions affichées.
+    const choose = (crea, k) => {
+      const roll = Math.random();
+      let shape;
+      let size;
+      if (crea) {
+        size = k * ((small ? 14 : 18) + Math.random() * (small ? 7 : 11));
+        if (roll < 0.13) {
+          shape = { type: 'badge', id: pick(CREA_BADGES) };
+          size += 2;
+        } else if (roll < 0.17) {
+          shape = { type: 'figma', id: 'figma' };
+          size += 3;
+        } else shape = pick(CREA_SHAPES);
+      } else if (roll < 0.12) {
+        shape = { type: 'badge', id: pick(DEV_BADGES) };
+        size = k * ((small ? 16 : 19) + Math.random() * 7);
+      } else if (roll < 0.3) {
+        shape = pick(DEV_ICON_SHAPES);
+        size = k * ((small ? 15 : 18) + Math.random() * 9);
+      } else {
+        shape = { type: 'text', id: pick(k < 1 ? SHORT_TOKENS : DEV_TOKENS) };
+        size = Math.max(9, k * ((small ? 10 : 12) + Math.random() * (small ? 5 : 6)));
+      }
+      const text = shape.type === 'text';
+      const tier = size > (text ? 12.5 : 19) ? 'hi' : 'lo';
+      const sprite = getSprite(shape, tier, crea ? INK : BLUE, dpr);
+      const scale = size / (text ? TEXT_REF[tier] : REF[tier]);
+      return { shape, tier, sprite, w: sprite.width * scale, h: sprite.height * scale };
+    };
+
+    // Placement sans chevauchement sur rectangles orientés, en trois passages de grilles irrégulières :
+    // grands pictos, puis plus petits, puis minuscules fragments qui comblent les trous. Environ 20 fois moins de calculs
+    // qu'un tirage au hasard pur, pour une densité équivalente.
     items = [];
     const gap = small ? 1 : 1.5;
     const bucket = 40;
     const buckets = new Map();
-    const boxes = [];
     const overlaps = (p, q) => {
-      if (Math.hypot(p.x - q.x, p.y - q.y) > p.r + q.r) return false;
-      for (const axis of [p.ax, p.ay, q.ax, q.ay]) {
-        const project = (o) => {
-          const c = o.x * axis[0] + o.y * axis[1];
-          const e = Math.abs(o.ax[0] * axis[0] + o.ax[1] * axis[1]) * o.hw + Math.abs(o.ay[0] * axis[0] + o.ay[1] * axis[1]) * o.hh;
-          return [c - e, c + e];
-        };
-        const [p0, p1] = project(p);
-        const [q0, q1] = project(q);
-        if (p1 < q0 || q1 < p0) return false;
+      const dx = p.x - q.x;
+      const dy = p.y - q.y;
+      if (dx * dx + dy * dy > (p.r + q.r) ** 2) return false;
+      const axes = [p.ax, p.ay, q.ax, q.ay];
+      for (let i = 0; i < 4; i += 1) {
+        const ux = axes[i][0];
+        const uy = axes[i][1];
+        const pc = p.x * ux + p.y * uy;
+        const pe = Math.abs(p.ax[0] * ux + p.ax[1] * uy) * p.hw + Math.abs(p.ay[0] * ux + p.ay[1] * uy) * p.hh;
+        const qc = q.x * ux + q.y * uy;
+        const qe = Math.abs(q.ax[0] * ux + q.ax[1] * uy) * q.hw + Math.abs(q.ay[0] * ux + q.ay[1] * uy) * q.hh;
+        if (pc + pe < qc - qe || qc + qe < pc - pe) return false;
       }
       return true;
     };
-    const target = Math.round((width * height) / (small ? 90 : 120));
-    const attempts = Math.round((width * height) / (small ? 3.5 : 4.5));
-    for (let n = 0; n < attempts && items.length < target; n += 1) {
-      const hx = Math.random() * width;
-      const hy = Math.random() * height;
-      if (holes.some((h) => hx > h.left && hx < h.right && hy > h.top && hy < h.bottom)) continue;
+    const tryPlace = (hx, hy, k) => {
+      if (hx < -8 || hx > width + 8 || hy < -8 || hy > height + 8) return;
+      if (holes.some((h) => hx > h.left && hx < h.right && hy > h.top && hy < h.bottom)) return;
       const crea = vertical ? hy < height / 2 : hx < width / 2;
-      const roll = Math.random();
-      // Trois passages : grands pictos, puis plus petits, puis minuscules fragments qui comblent les derniers trous.
-      const k = n < attempts * 0.35 ? 1 : n < attempts * 0.7 ? 0.75 : 0.58;
-      let s;
-      let hot = null;
-      if (crea) {
-        const size = Math.round(k * ((small ? 14 : 18) + Math.random() * (small ? 7 : 11)));
-        let key;
-        let make;
-        if (roll < 0.13) {
-          const label = pick(CREA_BADGES);
-          key = `b${label}${size}`;
-          make = (color) => badgeSprite(label, size + 2, color, dpr);
-        } else if (roll < 0.17) {
-          key = `f${size}`;
-          make = (color) => figmaSprite(size + 3, dpr, color);
-        } else {
-          const name = pick(Object.keys(CREA_ICONS));
-          key = `c${name}${size}`;
-          make = (color) => iconSprite(CREA_ICONS[name], size, color, dpr);
-        }
-        s = sprite(key, () => make(INK));
-        // Variante orange, affichée au survol de la carte CRÉA.
-        hot = sprite(`${key}o`, () => make(ORANGE));
-      } else if (roll < 0.12) {
-        const size = Math.round(k * ((small ? 16 : 19) + Math.random() * 7));
-        const label = pick(DEV_BADGES);
-        s = sprite(`d${label}${size}`, () => badgeSprite(label, size, BLUE, dpr));
-      } else if (roll < 0.3) {
-        const size = Math.round(k * ((small ? 15 : 18) + Math.random() * 9));
-        const name = pick(Object.keys(DEV_ICONS));
-        s = sprite(`i${name}${size}`, () => iconSprite(DEV_ICONS[name], size, BLUE, dpr));
-      } else {
-        const fontSize = Math.round(Math.max(9, k * ((small ? 10 : 12) + Math.random() * (small ? 5 : 6))));
-        const token = pick(k < 1 ? SHORT_TOKENS : DEV_TOKENS);
-        s = sprite(`t${token}${fontSize}`, () => textSprite(token, fontSize, BLUE, dpr));
-      }
+      const pickd = choose(crea, k);
       // Les fragments de code restent lisibles (inclinaison limitée) ; les outils partent dans tous les sens.
       const angle = crea ? Math.random() * Math.PI * 2 : (Math.random() - 0.5) * Math.PI * 0.6;
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
-      const hw = s.width / 2 + gap / 2;
-      const hh = s.height / 2 + gap / 2;
+      const hw = pickd.w / 2 + gap / 2;
+      const hh = pickd.h / 2 + gap / 2;
       const box = { x: hx, y: hy, hw, hh, ax: [cos, sin], ay: [-sin, cos], r: Math.hypot(hw, hh) };
       const x0 = Math.floor((hx - box.r) / bucket);
       const x1 = Math.floor((hx + box.r) / bucket);
       const y0 = Math.floor((hy - box.r) / bucket);
       const y1 = Math.floor((hy + box.r) / bucket);
-      let blocked = false;
-      for (let gx = x0; gx <= x1 && !blocked; gx += 1) {
-        for (let gy = y0; gy <= y1 && !blocked; gy += 1) {
+      for (let gx = x0; gx <= x1; gx += 1) {
+        for (let gy = y0; gy <= y1; gy += 1) {
           const list = buckets.get(gx * 10000 + gy);
-          if (list && list.some((other) => overlaps(box, other))) blocked = true;
+          if (list) for (const other of list) if (overlaps(box, other)) return;
         }
       }
-      if (blocked) continue;
       for (let gx = x0; gx <= x1; gx += 1) {
         for (let gy = y0; gy <= y1; gy += 1) {
           const key = gx * 10000 + gy;
-          if (!buckets.has(key)) buckets.set(key, []);
-          buckets.get(key).push(box);
+          let list = buckets.get(key);
+          if (!list) buckets.set(key, (list = []));
+          list.push(box);
         }
       }
-      boxes.push(box);
       // Rayon de choc : cercle inscrit dans le rectangle. Deux rectangles disjoints ont des cercles inscrits disjoints,
       // donc rien ne se repousse au repos ; la masse suit la surface du picto.
-      items.push({ s, hot, x: hx, y: hy, hx, hy, ha: angle, a: angle, vx: 0, vy: 0, va: 0, rest: 0, i: items.length, r: Math.min(s.width, s.height) / 2, m: s.width * s.height });
+      items.push({
+        ...pickd, side: crea ? 'crea' : 'dev', x: hx, y: hy, hx, hy, ha: angle, a: angle, vx: 0, vy: 0, va: 0, rest: 0,
+        i: items.length, r: Math.min(pickd.w, pickd.h) / 2, m: pickd.w * pickd.h,
+      });
+    };
+    const passes = small
+      ? [{ cell: 26, k: 1, tries: 2 }, { cell: 17, k: 0.75, tries: 2 }, { cell: 11, k: 0.58, tries: 2 }]
+      : [{ cell: 30, k: 1, tries: 2 }, { cell: 20, k: 0.75, tries: 2 }, { cell: 13, k: 0.58, tries: 2 }];
+    for (const pass of passes) {
+      const cells = [];
+      for (let y = 0; y < height; y += pass.cell) for (let x = 0; x < width; x += pass.cell) cells.push([x, y]);
+      // Ordre mélangé : évite que la grille se devine.
+      for (let i = cells.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cells[i], cells[j]] = [cells[j], cells[i]];
+      }
+      for (const [x, y] of cells) {
+        for (let t = 0; t < pass.tries; t += 1) tryPlace(x + Math.random() * pass.cell, y + Math.random() * pass.cell, pass.k);
+      }
     }
+    canvas.classList.add('is-ready');
     idleFrames = 0;
     draw();
+    warmHotSprites();
     wake();
   }
+
+  const blit = (sprite, w, h) => ctx.drawImage(sprite.canvas, sprite.sx, sprite.sy, sprite.sw, sprite.sh, -w / 2, -h / 2, w, h);
 
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
+    // Survol DEV : la moitié DEV prend le fond sombre des pages DEV, sur lequel le vert ressort.
+    if (heat.dev > 0.01) {
+      ctx.fillStyle = `rgba(${DEV_NIGHT}, ${Math.min(1, heat.dev)})`;
+      if (vertical) ctx.fillRect(0, height / 2, width, height / 2);
+      else ctx.fillRect(width / 2, 0, width / 2, height);
+    }
     for (const item of items) {
-      const { width: w, height: h } = item.s;
+      const { w, h } = item;
       const cos = Math.cos(item.a);
       const sin = Math.sin(item.a);
       ctx.setTransform(cos * dpr, sin * dpr, -sin * dpr, cos * dpr, item.x * dpr, item.y * dpr);
-      // Fondu entre le noir et l'orange pendant le survol de la carte CRÉA.
-      if (item.hot && heat > 0.01) {
-        if (heat < 0.99) {
-          ctx.globalAlpha = 1 - heat;
-          ctx.drawImage(item.s.canvas, -w / 2, -h / 2, w, h);
+      const level = heat[item.side];
+      // Fondu entre la couleur de base et la couleur de survol de l'univers.
+      if (level > 0.01) {
+        const hot = getSprite(item.shape, item.tier, HOT[item.side], dpr);
+        if (level < 0.99) {
+          ctx.globalAlpha = 1 - level;
+          blit(item.sprite, w, h);
         }
-        ctx.globalAlpha = Math.min(1, heat);
-        ctx.drawImage(item.hot.canvas, -w / 2, -h / 2, w, h);
+        ctx.globalAlpha = Math.min(1, level);
+        blit(hot, w, h);
         ctx.globalAlpha = 1;
       } else {
-        ctx.drawImage(item.s.canvas, -w / 2, -h / 2, w, h);
+        blit(item.sprite, w, h);
       }
     }
   }
@@ -411,10 +512,12 @@ export function initMosaicHero(root) {
     frame = 0;
     const radius = vertical ? 78 : 120;
     let moving = false;
-    if (Math.abs(heatTarget - heat) > 0.005) {
-      heat += (heatTarget - heat) * 0.2;
-      moving = true;
-    } else heat = heatTarget;
+    for (const side of ['crea', 'dev']) {
+      if (Math.abs(heatTarget[side] - heat[side]) > 0.005) {
+        heat[side] += (heatTarget[side] - heat[side]) * 0.2;
+        moving = true;
+      } else heat[side] = heatTarget[side];
+    }
     if (ambient && now > nextWave) {
       // Une onde par moitié, en alternance, à un endroit différent à chaque fois.
       waveSide = 1 - waveSide;
@@ -499,21 +602,22 @@ export function initMosaicHero(root) {
     pointer.x = pointer.y = -9999;
   }
 
-  // Survol (ou toucher) de la carte CRÉA : les pictos CRÉA passent à l'orange du site.
-  const creaCard = root.querySelector('[data-mosaic-card="crea"]');
-  const setHeat = (value) => {
-    heatTarget = value;
+  // Survol (ou toucher) d'une carte : les pictos de son univers prennent sa couleur de survol.
+  const setHeat = (side, value) => {
+    heatTarget[side] = value;
     idleFrames = 0;
     if (reducedMotion) {
-      heat = value;
+      heat[side] = value;
       draw();
     } else wake();
   };
-  if (creaCard) {
-    creaCard.addEventListener('pointerenter', () => setHeat(1));
-    creaCard.addEventListener('pointerleave', () => setHeat(0));
-    creaCard.addEventListener('focus', () => setHeat(1));
-    creaCard.addEventListener('blur', () => setHeat(0));
+  for (const card of cards) {
+    const side = card.dataset.mosaicCard;
+    if (side !== 'crea' && side !== 'dev') continue;
+    card.addEventListener('pointerenter', () => setHeat(side, 1));
+    card.addEventListener('pointerleave', () => setHeat(side, 0));
+    card.addEventListener('focus', () => setHeat(side, 1));
+    card.addEventListener('blur', () => setHeat(side, 0));
   }
 
   root.addEventListener('pointermove', move, { passive: true });
@@ -526,20 +630,25 @@ export function initMosaicHero(root) {
   root.addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') leave(); });
   root.addEventListener('pointercancel', leave);
 
+  // Reconstruit seulement si la taille change vraiment : l'observateur se déclenche aussi une fois au démarrage.
   let resizeTimer = 0;
   const observer = new ResizeObserver(() => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(start, 150);
+    resizeTimer = setTimeout(() => {
+      const rect = root.getBoundingClientRect();
+      if (Math.round(rect.width) !== Math.round(width) || Math.round(rect.height) !== Math.round(height)) start();
+    }, 150);
   });
-  observer.observe(root);
   const start = () => { if (!disposed) build(); };
-  if (document.fonts?.ready) document.fonts.ready.then(start);
-  else start();
+  // Pas d'attente des polices : le site n'utilise que des polices système, la mosaïque se dessine tout de suite.
+  start();
+  observer.observe(root);
 
   // Nettoyage avant un changement de page (transitions Astro) : plus d'animation ni d'observateur en arrière-plan.
   return () => {
     disposed = true;
     cancelAnimationFrame(frame);
+    cancelIdle(warmHandle);
     frame = 0;
     clearTimeout(resizeTimer);
     observer.disconnect();
