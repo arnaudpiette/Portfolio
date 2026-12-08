@@ -499,7 +499,7 @@ export const devProjects = ([
     // Projet final OpenClassrooms : portfolio professionnel responsive.
     slug: 'portfolio',
     name: 'Portfolio',
-    description: 'Portfolio professionnel responsive réunissant mes univers Direction Artistique et Développement Web, construit avec Astro.',
+    description: 'Portfolio Astro réunissant direction artistique et développement web, avec une mosaïque interactive en Canvas.',
     url: 'https://github.com/arnaudpiette/Portfolio',
     stack: ['Astro', 'JavaScript', 'CSS', 'HTML5', 'Canvas API', 'Vite', 'SEO', 'Accessibilité', 'Git'],
     filters: ['front-end', 'javascript', 'css', 'vite'],
@@ -508,7 +508,7 @@ export const devProjects = ([
     cover: {
       src: '/projets/dev/portfolio/portfolio-homepage-crea-desktop.webp',
       mobileSrc: '/projets/dev/portfolio/portfolio-homepage-crea-mobile.webp',
-      alt: 'Homepage du portfolio avec l’entrée CRÉA active',
+      alt: 'Page d’accueil du portfolio : mosaïque de pictos CRÉA passée en orange au survol de la carte CRÉA, fragments de code bleus côté DEV',
       type: 'cover',
     },
 
@@ -516,19 +516,19 @@ export const devProjects = ([
       {
         src: '/projets/dev/portfolio/portfolio-homepage-dev-desktop.webp',
         mobileSrc: '/projets/dev/portfolio/portfolio-homepage-dev-mobile.webp',
-        alt: 'Homepage du portfolio avec l’entrée DEV active',
+        alt: 'Page d’accueil du portfolio au survol de la carte DEV : moitié DEV sur fond sombre avec les pictos de code en vert',
         type: 'desktop',
       },
       {
         src: '/projets/dev/portfolio/portfolio-creative-page-desktop.webp',
         mobileSrc: '/projets/dev/portfolio/portfolio-creative-page-mobile.webp',
-        alt: 'Page principale du portfolio Creative',
+        alt: 'Page CRÉA du portfolio : accroche, sélecteur CRÉA / DEV et premiers projets de direction artistique',
         type: 'desktop',
       },
       {
         src: '/projets/dev/portfolio/portfolio-dev-page-desktop.webp',
         mobileSrc: '/projets/dev/portfolio/portfolio-dev-page-mobile.webp',
-        alt: 'Page principale du portfolio Développement Web',
+        alt: 'Page DEV du portfolio sur fond sombre : accroche, sélecteur CRÉA / DEV et premiers projets de développement web',
         type: 'desktop',
       },
       {
@@ -540,7 +540,7 @@ export const devProjects = ([
       {
         src: '/projets/dev/portfolio/portfolio-project-lavie-desktop.webp',
         mobileSrc: '/projets/dev/portfolio/portfolio-project-lavie-mobile.webp',
-        alt: 'Fiche projet Creative LaVIE dans le portfolio',
+        alt: 'Fiche projet CRÉA LaVIE dans le portfolio',
         type: 'desktop',
       },
     ],
@@ -558,41 +558,41 @@ export const devProjects = ([
     ],
 
     architecture: [
-      'Homepage immersive',
-      'Portfolio Creative',
+      'Page d’accueil mosaïque (Canvas)',
+      'Portfolio CRÉA',
       'Portfolio DEV',
       'Routes projets dynamiques',
       'Composants Astro réutilisables',
       'Données projets centralisées',
     ],
 
-    architectureDescription: 'L’architecture repose sur Astro et trois espaces principaux : la homepage immersive à la racine, /creative pour mon travail de direction artistique et /dev pour mes projets de développement web. Les projets DEV sont centralisés dans un fichier de données TypeScript puis leurs fiches sont générées automatiquement par une route dynamique Astro avec getStaticPaths(). Les éléments communs du site sont isolés dans des composants réutilisables afin de faciliter leur maintenance.',
+    architectureDescription: 'L’architecture repose sur Astro et trois espaces principaux : la page d’accueil à la racine, /creative pour mon travail de direction artistique et /dev pour mes projets de développement web. La page d’accueil est un composant Astro accompagné d’un module JavaScript autonome qui dessine et anime la mosaïque dans un canvas ; les deux cartes d’entrée restent de vrais liens HTML posés au-dessus. Les projets DEV sont centralisés dans un fichier de données TypeScript puis leurs fiches sont générées automatiquement par une route dynamique Astro avec getStaticPaths(). Les éléments communs du site sont isolés dans des composants réutilisables afin de faciliter leur maintenance.',
 
     features: [
-      'Homepage immersive reliant les univers CRÉA et DEV.',
-      'Séquence de 19 images animée dans un canvas.',
-      'Interaction desktop pilotée par le pointeur.',
-      'Animation automatique adaptée aux tablettes et smartphones.',
-      'Interface mobile spécifique en trois blocs superposés au hero.',
-      'Pages Creative et DEV visuellement distinctes mais cohérentes.',
+      'Page d’accueil en écran partagé : CRÉA d’un côté, DEV de l’autre.',
+      'Mosaïque d’environ 1 100 pictos sur ordinateur : outils Adobe, Figma et Illustrator côté CRÉA, fragments de code, balises et badges côté DEV.',
+      'La souris écarte et mélange les pictos, qui reprennent ensuite doucement leur place.',
+      'Sur mobile et tablette, les pictos vibrent et s’entrechoquent en ondes de choc ; un toucher déclenche sa propre onde.',
+      'Survol de la carte CRÉA : les pictos passent en orange. Survol de la carte DEV : la moitié DEV prend le fond sombre des pages DEV et ses pictos passent en vert.',
+      'Disposition adaptée à l’orientation : haut / bas en portrait, gauche / droite en paysage et sur ordinateur.',
+      'Pages CRÉA et DEV visuellement distinctes mais cohérentes, avec un sélecteur pour passer de l’une à l’autre.',
       'Fiches projets DEV générées à partir de données centralisées.',
       'Navigation responsive.',
       'Gestion de prefers-reduced-motion.',
       'Métadonnées SEO et structure HTML sémantique.',
     ],
 
-    challenge: 'Le principal défi était de concevoir une homepage suffisamment forte graphiquement pour représenter mon métier de directeur artistique sans sacrifier les exigences d’un projet de développement web : performances, responsive, accessibilité, référencement et maintenabilité. Il fallait également faire fonctionner une animation immersive sur desktop, tablette et mobile malgré des modes d’interaction différents.',
+    challenge: 'Le principal défi était de concevoir une page d’accueil assez forte graphiquement pour représenter mon métier de directeur artistique sans sacrifier les exigences d’un projet de développement web : performances, responsive, accessibilité, référencement et maintenabilité. Il fallait placer plus d’un millier de pictos serrés sans qu’aucun ne se chevauche, les animer de façon fluide à la souris comme au doigt, et que l’ensemble apparaisse presque instantanément, y compris sur un téléphone modeste.',
 
-    solution: 'J’ai choisi Astro afin de générer principalement du HTML statique et de limiter le JavaScript aux interactions nécessaires. Le hero utilise une séquence de 19 frames rendues dans un canvas. Sur desktop, l’animation répond à l’interaction du pointeur ; sur tablette et mobile, elle fonctionne automatiquement. Une image de fallback est affichée avant le premier rendu valide du canvas afin d’éviter les flashs de chargement. Les projets sont centralisés dans des données TypeScript et les pages sont générées automatiquement afin de conserver une architecture cohérente et extensible.',
+    solution: 'J’ai choisi Astro afin de générer principalement du HTML statique et de limiter le JavaScript aux interactions nécessaires. La mosaïque est dessinée en Canvas 2D : chaque picto est pré-rendu une seule fois dans un atlas partagé, puis simplement copié à l’écran à chaque image. Le placement se fait en trois passages de grilles irrégulières, avec un test de collision entre rectangles orientés et une grille spatiale pour ne comparer que les voisins. Une petite simulation physique (répulsion du pointeur, frottement, collisions, retour à la position d’origine) anime les pictos, et la boucle d’animation s’arrête d’elle-même quand tout est au repos. Les projets sont centralisés dans des données TypeScript et les pages sont générées automatiquement afin de conserver une architecture cohérente et extensible.',
 
     performance: [
       'Génération statique des pages avec Astro.',
       'JavaScript limité aux interactions nécessitant réellement un comportement client.',
-      'Préchargement des ressources critiques du hero.',
-      'Fallback immédiat avant affichage du canvas.',
-      'Premier dessin valide avant révélation de l’animation.',
-      'Pause de l’animation lorsque le hero sort du viewport.',
-      'Pause lorsque l’onglet du navigateur est masqué.',
+      'Pictos pré-rendus une seule fois dans un atlas partagé plutôt que dans des milliers de petits canvas.',
+      'Mosaïque affichée en environ 0,2 s sur ordinateur et moins d’une seconde sur un téléphone d’entrée de gamme simulé, contre plusieurs secondes dans la première version.',
+      'Boucle d’animation arrêtée au repos : aucun calcul lorsque rien ne bouge.',
+      'Couleurs de survol préparées pendant les temps morts du navigateur pour éviter tout à-coup.',
       'Optimisation progressive des images et des ressources.',
     ],
 
@@ -611,15 +611,15 @@ export const devProjects = ([
       'Navigation basée sur de vrais liens HTML.',
       'Navigation clavier.',
       'États focus visibles.',
+      'Canvas décoratif masqué aux lecteurs d’écran ; les cartes CRÉA et DEV portent l’information.',
       'Textes alternatifs associés aux images.',
-      'Gestion de prefers-reduced-motion.',
+      'Gestion de prefers-reduced-motion : mosaïque fixe, sans animation.',
       'Contrôle des contrastes avec des outils comme WAVE.',
-      'Contenu utilisable même lorsque l’animation est désactivée.',
     ],
 
     results: [
       'Un portfolio professionnel réunissant Direction Artistique et Développement Web dans une seule architecture.',
-      'Une homepage immersive adaptée aux différents types d’écrans et d’interactions.',
+      'Une page d’accueil interactive adaptée aux différents types d’écrans, d’orientations et d’interactions.',
       'Un système de données permettant de créer et maintenir facilement les fiches projets DEV.',
       'Un site statique performant et adapté au référencement naturel.',
       'Une base évolutive pouvant accueillir progressivement de nouveaux projets et contenus.',
@@ -627,7 +627,7 @@ export const devProjects = ([
 
     improvements: [
       'Ajouter une CI GitHub exécutant automatiquement le build et les contrôles qualité.',
-      'Ajouter davantage de tests automatisés sur les interactions du hero.',
+      'Ajouter des tests automatisés sur le placement et la physique de la mosaïque.',
       'Continuer les audits Lighthouse et WAVE.',
       'Poursuivre l’optimisation du poids des médias.',
       'Automatiser davantage la création des fiches projet.',
