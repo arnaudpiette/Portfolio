@@ -33,10 +33,26 @@ const CREA_ICONS = {
   shapes: { d: 'M8.3 10a.7.7 0 0 1-.6-1L11.4 3a.7.7 0 0 1 1.2 0L16.3 9a.7.7 0 0 1-.6 1zM3 14h7v7H3zM21 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z' },
   grid: { d: 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18' },
   frame: { d: 'M22 6H2M22 18H2M6 2v20M18 2v20' },
+  // Outils Illustrator.
+  directSelect: { d: 'M5 3l14 7-6.5 1.8L10.5 18z' },
+  penPlus: { d: 'M10 2l5 9-3.5 7h-3L5 11zM10 2v7M19 15v6M16 18h6' },
+  penMinus: { d: 'M10 2l5 9-3.5 7h-3L5 11zM10 2v7M16 18h6' },
+  curvature: { d: 'M4 18c3-11 7-11 9-5s5 6 7-5M5.5 18a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM21.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z' },
+  pathfinder: { d: 'M3 3h11v11H3zM10 10h11v11H10z' },
+  artboard: { d: 'M6 2v3M18 2v3M6 19v3M18 19v3M2 6h3M19 6h3M2 18h3M19 18h3M6 6h12v12H6z' },
+  rotate: { d: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5' },
+  reflect: { d: 'M12 2v20M9 6 3 18h6zM15 6l6 12h-6z' },
+  ellipse: { d: 'M21 12c0 3.9-4 7-9 7s-9-3.1-9-7 4-7 9-7 9 3.1 9 7z' },
+  line: { d: 'M4 20 20 4M2.5 18.5h3v3h-3zM18.5 2.5h3v3h-3z' },
+  shapeBuilder: { d: 'M4 3l12 6-5.5 1.5L9 16zM18 15v6M15 18h6' },
+  widthTool: { d: 'M3 12c4-6 14-6 18 0-4 6-14 6-18 0zM12 7v10M10 9l2-2 2 2M10 15l2 2 2-2' },
+  blend: { d: 'M9 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 12h6' },
+  gradient: { d: 'M3 3h18v18H3zM7 3v18M11 3v18M15 3v18' },
+  polygon: { d: 'M12 2l9.5 7-3.6 11H6.1L2.5 9z' },
 };
 
 // Raccourcis vers les logiciels : pastille noire pleine et lettres blanches.
-const CREA_BADGES = ['Ps', 'Ai', 'Id', 'Ae', 'Pr', 'Lr'];
+const CREA_BADGES = ['Ai', 'Ai', 'Ai', 'Ps', 'Ps', 'Id', 'Ae', 'Pr', 'Lr'];
 
 const DEV_ICONS = {
   code: { d: 'M16 18l6-6-6-6M8 6l-6 6 6 6' },
@@ -47,15 +63,24 @@ const DEV_ICONS = {
   database: { d: 'M21 5c0 1.7-4 3-9 3S3 6.7 3 5s4-3 9-3 9 1.3 9 3zM3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3' },
   bug: { d: 'M8 2l1.9 1.9M14.1 3.9 16 2M9 7.1V6a3 3 0 1 1 6 0v1.1M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6zM12 20v-9M6.5 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4' },
   atom: { atom: true },
+  slash: { d: 'M15 3 9 21M7 7l-5 5 5 5M17 7l5 5-5 5' },
+  server: { d: 'M3 3h18v7H3zM3 14h18v7H3zM7 6.5h.01M7 17.5h.01' },
+  cloud: { d: 'M17.5 19H8a6 6 0 1 1 5.7-7.9A4.5 4.5 0 1 1 17.5 19z' },
+  cpu: { d: 'M6 6h12v12H6zM10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4' },
+  window: { d: 'M2 4h20v16H2zM2 9h20M5.5 6.5h.01M8.5 6.5h.01' },
+  hash: { d: 'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18' },
+  merge: { d: 'M6 3v18M18 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 9a9 9 0 0 0 9 6M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
+  plug: { d: 'M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8z' },
 };
 
-const DEV_BADGES = ['JS', 'TS', 'npm', 'CSS', 'HTML', 'API'];
+const DEV_BADGES = ['JS', 'TS', 'npm', 'CSS', 'HTML', 'API', 'JS', 'git', 'SQL', 'JSON'];
 
 const DEV_TOKENS = [
   '<html>', '</div>', '<body>', '<section>', '<main>', '<a>', '<p>', '</>', '<nav>', '<img />', '<style>', '<script>', '<!-- -->',
   '{ }', '( )', '[ ]', '=>', '===', '!==', '&&', '||', '?.', '...', ';',
   'const', 'let', 'async', 'await', 'import', 'export', 'return', 'null', 'true', 'false', 'fetch()', '.map()', 'useState',
   '.class', '#id', ':hover', '::before', '@media', 'flex', 'grid', 'rem', 'z-index', '/* */', '// TODO', '010101', 'git push', 'npm run dev', '$_', '0xff',
+  '<div>', '</p>', '<h1>', '<ul>', '<li>', '<form>', '<input>', '<button>', '<svg>', '/>', '<>', '`${}`', 'if', 'else', 'for', 'new', 'this', 'props', 'useEffect', 'async ()', '.then()', 'try', 'catch', 'JSON', 'GET', 'POST', '200', '404', 'px', '%', 'vh', 'color:', 'margin:', ':root', '--var', '!important', '1', '0', '{ ... }', '[]', '()', '=', '+=', '?', ':', '/', '*', '#',
 ];
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -112,11 +137,28 @@ function figmaSprite(size, dpr) {
   return makeSprite((ctx) => {
     ctx.fillStyle = INK;
     ctx.beginPath(); ctx.roundRect(0, 0, size, size, size * 0.22); ctx.fill();
-    ctx.fillStyle = PAPER;
     const u = size / 24;
     ctx.scale(u, u);
-    ctx.fill(new Path2D('M12 4H9.5a2.5 2.5 0 0 0 0 5H12zM12 4h2.5a2.5 2.5 0 0 1 0 5H12zM12 9.5H9.5a2.5 2.5 0 0 0 0 5H12zM12 20a2.5 2.5 0 0 1-2.5 2.5h0A2.5 2.5 0 0 1 7 20a2.5 2.5 0 0 1 2.5-2.5H12z'));
-    ctx.beginPath(); ctx.arc(14.5, 12, 2.5, 0, Math.PI * 2); ctx.fill();
+    // Logo Figma : deux colonnes, trois rangées (feuille, feuille / feuille, cercle / goutte), centré dans la pastille.
+    ctx.translate(12, 12);
+    ctx.scale(0.84, 0.84);
+    ctx.translate(-12, -12);
+    const pieces = [
+      'M12 3v6H9a3 3 0 0 1 0-6z',
+      'M12 3h3a3 3 0 0 1 0 6h-3z',
+      'M12 9v6H9a3 3 0 0 1 0-6z',
+      'M18 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+      'M12 15v3a3 3 0 1 1-3-3z',
+    ];
+    ctx.fillStyle = PAPER;
+    ctx.strokeStyle = INK;
+    // Fin liseré noir entre les cinq formes, comme les séparations du logo d'origine.
+    ctx.lineWidth = 1.1;
+    for (const piece of pieces) {
+      const path = new Path2D(piece);
+      ctx.fill(path);
+      ctx.stroke(path);
+    }
   }, size, size, dpr);
 }
 
@@ -163,7 +205,6 @@ export function initMosaicHero(root) {
     canvas.height = Math.round(height * dpr);
     vertical = width < 760;
     const small = width < 760;
-    const cell = small ? 34 : 44;
     const cache = new Map();
     const sprite = (key, factory) => {
       if (!cache.has(key)) cache.set(key, factory());
@@ -174,11 +215,29 @@ export function initMosaicHero(root) {
       return { left: r.left - rect.left - 6, right: r.right - rect.left + 6, top: r.top - rect.top - 6, bottom: r.bottom - rect.top + 6 };
     });
 
-    // Placement par tirage avec rejet : chaque picto garde sa zone, aucun ne se chevauche au départ.
+    // Placement par tirage avec rejet sur rectangles orientés : très serré, sans aucun chevauchement.
     items = [];
-    const placed = [];
-    const attempts = Math.round((width * height) / (cell * cell)) * 8;
-    for (let n = 0; n < attempts; n += 1) {
+    const gap = small ? 2.5 : 2.5;
+    const bucket = 40;
+    const buckets = new Map();
+    const boxes = [];
+    const overlaps = (p, q) => {
+      if (Math.hypot(p.x - q.x, p.y - q.y) > p.r + q.r) return false;
+      for (const axis of [p.ax, p.ay, q.ax, q.ay]) {
+        const project = (o) => {
+          const c = o.x * axis[0] + o.y * axis[1];
+          const e = Math.abs(o.ax[0] * axis[0] + o.ax[1] * axis[1]) * o.hw + Math.abs(o.ay[0] * axis[0] + o.ay[1] * axis[1]) * o.hh;
+          return [c - e, c + e];
+        };
+        const [p0, p1] = project(p);
+        const [q0, q1] = project(q);
+        if (p1 < q0 || q1 < p0) return false;
+      }
+      return true;
+    };
+    const target = Math.round((width * height) / (small ? 230 : 240));
+    const attempts = target * 60;
+    for (let n = 0; n < attempts && items.length < target; n += 1) {
       const hx = Math.random() * width;
       const hy = Math.random() * height;
       if (holes.some((h) => hx > h.left && hx < h.right && hy > h.top && hy < h.bottom)) continue;
@@ -186,33 +245,58 @@ export function initMosaicHero(root) {
       const roll = Math.random();
       let s;
       if (crea) {
-        const size = Math.round((small ? 17 : 21) + Math.random() * (small ? 7 : 10));
-        if (roll < 0.1) s = sprite(`b${size}${roll}`, () => badgeSprite(pick(CREA_BADGES), size + 2, INK, dpr));
-        else if (roll < 0.14) s = sprite(`f${size}`, () => figmaSprite(size + 4, dpr));
+        const size = Math.round((small ? 15 : 18) + Math.random() * (small ? 8 : 11));
+        if (roll < 0.13) {
+          const label = pick(CREA_BADGES);
+          s = sprite(`b${label}${size}`, () => badgeSprite(label, size + 2, INK, dpr));
+        } else if (roll < 0.17) s = sprite(`f${size}`, () => figmaSprite(size + 3, dpr));
         else {
           const name = pick(Object.keys(CREA_ICONS));
           s = sprite(`c${name}${size}`, () => iconSprite(CREA_ICONS[name], size, INK, dpr));
         }
-      } else if (roll < 0.1) {
-        const size = Math.round((small ? 18 : 22) + Math.random() * 6);
+      } else if (roll < 0.12) {
+        const size = Math.round((small ? 16 : 19) + Math.random() * 7);
         const label = pick(DEV_BADGES);
         s = sprite(`d${label}${size}`, () => badgeSprite(label, size, BLUE, dpr));
-      } else if (roll < 0.24) {
-        const size = Math.round((small ? 18 : 22) + Math.random() * 8);
+      } else if (roll < 0.3) {
+        const size = Math.round((small ? 15 : 18) + Math.random() * 9);
         const name = pick(Object.keys(DEV_ICONS));
         s = sprite(`i${name}${size}`, () => iconSprite(DEV_ICONS[name], size, BLUE, dpr));
       } else {
-        const fontSize = Math.round((small ? 11 : 13) + Math.random() * (small ? 4 : 5));
+        const fontSize = Math.round((small ? 10 : 12) + Math.random() * (small ? 5 : 6));
         const token = pick(DEV_TOKENS);
         s = sprite(`t${token}${fontSize}`, () => textSprite(token, fontSize, BLUE, dpr));
       }
       // Les fragments de code restent lisibles (inclinaison limitée) ; les outils partent dans tous les sens.
-      const angle = crea ? Math.random() * Math.PI * 2 : (Math.random() - 0.5) * Math.PI * 0.55;
-      // Encombrement : rectangle tourné ramené à un cercle, plus une marge d'air.
-      const r = Math.max(s.width, s.height) / 2 + (small ? 3 : 7);
-      if (placed.some((o) => Math.hypot(o.x - hx, o.y - hy) < o.r + r)) continue;
-      placed.push({ x: hx, y: hy, r });
-      items.push({ s, x: hx, y: hy, hx, hy, ha: angle, a: angle, vx: 0, vy: 0, va: 0, rest: 0, i: items.length, r: (r - (small ? 3 : 7)) * 0.8, m: r * r });
+      const angle = crea ? Math.random() * Math.PI * 2 : (Math.random() - 0.5) * Math.PI * 0.6;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const hw = s.width / 2 + gap / 2;
+      const hh = s.height / 2 + gap / 2;
+      const box = { x: hx, y: hy, hw, hh, ax: [cos, sin], ay: [-sin, cos], r: Math.hypot(hw, hh) };
+      const x0 = Math.floor((hx - box.r) / bucket);
+      const x1 = Math.floor((hx + box.r) / bucket);
+      const y0 = Math.floor((hy - box.r) / bucket);
+      const y1 = Math.floor((hy + box.r) / bucket);
+      let blocked = false;
+      for (let gx = x0; gx <= x1 && !blocked; gx += 1) {
+        for (let gy = y0; gy <= y1 && !blocked; gy += 1) {
+          const list = buckets.get(gx * 10000 + gy);
+          if (list && list.some((other) => overlaps(box, other))) blocked = true;
+        }
+      }
+      if (blocked) continue;
+      for (let gx = x0; gx <= x1; gx += 1) {
+        for (let gy = y0; gy <= y1; gy += 1) {
+          const key = gx * 10000 + gy;
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(box);
+        }
+      }
+      boxes.push(box);
+      // Rayon de choc : cercle inscrit dans le rectangle. Deux rectangles disjoints ont des cercles inscrits disjoints,
+      // donc rien ne se repousse au repos ; la masse suit la surface du picto.
+      items.push({ s, x: hx, y: hy, hx, hy, ha: angle, a: angle, vx: 0, vy: 0, va: 0, rest: 0, i: items.length, r: Math.min(s.width, s.height) / 2, m: s.width * s.height });
     }
     idleFrames = 0;
     draw();

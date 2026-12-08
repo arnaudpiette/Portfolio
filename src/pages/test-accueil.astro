@@ -2,7 +2,6 @@
 // Page de test (non liée) : nouvelle page d'accueil en mosaïque interactive CRÉA / DEV.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Arrow from '../components/Arrow.astro';
-import PortfolioOverlays from '../components/PortfolioOverlays.astro';
 import { profile } from '../data/profile';
 ---
 
@@ -20,7 +19,6 @@ import { profile } from '../data/profile';
         <span class="mosaic__role">Directeur artistique &amp; développeur web</span>
       </h1>
       <p class="mosaic__status"><span aria-hidden="true"></span>{profile.availability}</p>
-      <button class="mosaic__contact" type="button" data-overlay-open="portfolio-contact-dialog">Contact</button>
     </header>
 
     <nav class="mosaic__entries" aria-label="Choisir un univers">
@@ -35,7 +33,6 @@ import { profile } from '../data/profile';
     </nav>
   </main>
 
-  <PortfolioOverlays theme="light" />
 </BaseLayout>
 
 <script>
@@ -69,7 +66,8 @@ import { profile } from '../data/profile';
     left: clamp(1rem, 2.5vw, 2rem);
     right: clamp(1rem, 2.5vw, 2rem);
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
     align-items: start;
     gap: .5rem 1.25rem;
     pointer-events: none;
@@ -77,6 +75,8 @@ import { profile } from '../data/profile';
   .mosaic__brand {
     display: flex;
     flex-direction: column;
+    /* Sans ça, la colonne flex étire le logo sur toute la largeur et le déforme. */
+    align-items: flex-start;
     gap: .35rem;
     margin: 0;
     padding: .7rem .9rem;
@@ -84,16 +84,17 @@ import { profile } from '../data/profile';
     border-radius: 14px;
     pointer-events: auto;
   }
-  .mosaic__brand img { display: block; width: auto; height: clamp(1.45rem, 1.9vw, 2rem); }
+  .mosaic__brand img { display: block; width: auto; max-width: 100%; height: clamp(1.45rem, 1.9vw, 2rem); aspect-ratio: 488 / 66; object-fit: contain; }
   .mosaic__role { font-size: .9rem; font-weight: 500; color: #444; }
   .mosaic__status {
-    align-self: center;
-    justify-self: start;
+    align-self: start;
+    justify-self: end;
+    margin-top: .7rem;
     display: inline-flex;
     align-items: center;
     gap: .5rem;
-    margin: 0;
-    padding: .4rem .8rem;
+    margin-bottom: 0;
+    padding: .45rem .85rem;
     border: 1px solid rgba(0, 0, 255, .35);
     border-radius: 999px;
     background: #f7f6f2;
@@ -106,22 +107,6 @@ import { profile } from '../data/profile';
     pointer-events: auto;
   }
   .mosaic__status span { width: .5rem; height: .5rem; border-radius: 50%; background: #0000ff; }
-  .mosaic__contact {
-    align-self: center;
-    padding: .6rem 1.1rem;
-    border: 1.5px solid #111;
-    border-radius: 999px;
-    background: #f7f6f2;
-    color: #111;
-    font: 700 .85rem/1 Inter, 'Helvetica Neue', Arial, sans-serif;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    pointer-events: auto;
-    transition: background-color .2s ease, color .2s ease;
-  }
-  .mosaic__contact:hover, .mosaic__contact:focus-visible { background: #111; color: #f7f6f2; }
-
   .mosaic__entries { position: absolute; inset: 0; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; place-items: center; pointer-events: none; }
   .mosaic__card {
     display: grid;
@@ -130,6 +115,8 @@ import { profile } from '../data/profile';
     column-gap: .25em;
     padding: .35em .5em .4em;
     border: 3px solid currentColor;
+    /* Même arrondi que les cartes projets des pages CRÉA et DEV. */
+    border-radius: 24px;
     background: #f7f6f2;
     font-size: clamp(3.5rem, 7.5vw, 7.5rem);
     line-height: 1;
@@ -151,14 +138,13 @@ import { profile } from '../data/profile';
   /* Mobile : l'écran se partage en haut (CRÉA) et bas (DEV). */
   @media (max-width: 759px) {
     .mosaic__divider { top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: 1.5px; transform: translateY(-50%); }
-    .mosaic__header { grid-template-columns: 1fr auto; }
-    .mosaic__brand { grid-column: 1; padding: .55rem .7rem; }
+    .mosaic__header { grid-template-columns: 1fr; justify-items: start; }
+    .mosaic__brand { padding: .55rem .7rem; }
     .mosaic__brand img { height: 1.35rem; }
     .mosaic__role { font-size: .78rem; }
-    .mosaic__status { grid-column: 1 / -1; grid-row: 2; font-size: .62rem; }
-    .mosaic__contact { grid-column: 2; grid-row: 1; padding: .5rem .85rem; font-size: .75rem; }
+    .mosaic__status { justify-self: start; margin-top: 0; font-size: .62rem; }
     .mosaic__entries { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
-    .mosaic__card { font-size: clamp(2.8rem, 15vw, 4.2rem); }
+    .mosaic__card { font-size: clamp(2.8rem, 15vw, 4.2rem); border-radius: 20px; }
     .mosaic__role { display: none; }
     /* La carte CRÉA descend sous l'en-tête pour ne pas le chevaucher. */
     .mosaic__card--crea { align-self: end; margin-bottom: clamp(1.25rem, 5vh, 2.5rem); }
