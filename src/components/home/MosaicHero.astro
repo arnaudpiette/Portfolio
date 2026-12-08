@@ -143,8 +143,8 @@ import { profile } from '../../data/profile';
   .mosaic__card:hover :global(.mosaic__arrow), .mosaic__card:focus-visible :global(.mosaic__arrow) { transform: translate3d(.06em, -.06em, 0); }
   .mosaic__card:focus-visible { outline: 3px solid #ff6a00; outline-offset: 4px; }
 
-  /* Mobile : l'écran se partage en haut (CRÉA) et bas (DEV). */
-  @media (max-width: 759px) {
+  /* Mobile en portrait : l'écran se partage en haut (CRÉA) et bas (DEV). */
+  @media (max-width: 759px) and (orientation: portrait) {
     .mosaic__divider { top: 50%; bottom: auto; left: 0; right: 0; width: auto; height: 1.5px; transform: translateY(-50%); }
     /* Logo et pastille centrés sur la largeur. */
     .mosaic__header { grid-template-columns: 1fr; justify-items: center; }
@@ -159,5 +159,19 @@ import { profile } from '../../data/profile';
     .mosaic__card--crea { align-self: end; margin-bottom: clamp(1.25rem, 5vh, 2.5rem); }
     /* La carte DEV remonte : même écart avec la ligne centrale que la carte CRÉA. */
     .mosaic__card--dev { align-self: start; margin-top: clamp(1.25rem, 5vh, 2.5rem); }
+  }
+
+  /* Téléphone en paysage : gauche (CRÉA) / droite (DEV), comme sur ordinateur, en version compacte. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .mosaic { min-height: 0; }
+    .mosaic__header { top: .6rem; left: .75rem; right: .75rem; align-items: center; }
+    .mosaic__brand { padding: .4rem .6rem; border-radius: 12px; }
+    .mosaic__brand img { height: 1.1rem; }
+    .mosaic__role { display: none; }
+    .mosaic__status { margin-top: 0; padding: .35rem .7rem; font-size: .58rem; }
+    /* Les cartes se centrent dans l'espace laissé sous l'en-tête. */
+    .mosaic__entries { padding-top: 2.75rem; box-sizing: border-box; }
+    .mosaic__card { font-size: clamp(2.2rem, min(13vh, 7vw), 4rem); border-radius: 20px; }
+    .mosaic__label { margin-top: .35rem; font-size: .62rem; letter-spacing: .12em; }
   }
 </style>

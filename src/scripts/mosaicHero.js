@@ -254,6 +254,7 @@ export function initMosaicHero(root) {
   let height = 0;
   let dpr = 1;
   let vertical = false;
+  let small = false;
   let frame = 0;
   let idleFrames = 0;
   let disposed = false;
@@ -293,8 +294,10 @@ export function initMosaicHero(root) {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    vertical = width < 760;
-    const small = width < 760;
+    // Téléphone en portrait : CRÉA en haut, DEV en bas. En paysage (et sur ordinateur) : gauche / droite.
+    vertical = width < 760 && height > width;
+    // Pictos plus petits sur tout écran de téléphone, quelle que soit l'orientation.
+    small = width < 760 || height < 500;
     const holes = cards.map((card) => {
       const r = card.getBoundingClientRect();
       return { left: r.left - rect.left - 6, right: r.right - rect.left + 6, top: r.top - rect.top - 6, bottom: r.bottom - rect.top + 6 };
@@ -465,7 +468,7 @@ export function initMosaicHero(root) {
 
   // Collisions entre pictos : une grille de cases ne compare que les voisins proches.
   function collide() {
-    const size = vertical ? 48 : 64;
+    const size = small ? 48 : 64;
     const grid = new Map();
     for (const item of items) {
       const key = `${Math.floor(item.x / size)},${Math.floor(item.y / size)}`;
@@ -510,7 +513,7 @@ export function initMosaicHero(root) {
 
   function step(now = performance.now()) {
     frame = 0;
-    const radius = vertical ? 78 : 120;
+    const radius = small ? 78 : 120;
     let moving = false;
     for (const side of ['crea', 'dev']) {
       if (Math.abs(heatTarget[side] - heat[side]) > 0.005) {
@@ -523,7 +526,7 @@ export function initMosaicHero(root) {
       waveSide = 1 - waveSide;
       const x = vertical ? Math.random() * width : (waveSide + Math.random()) * (width / 2);
       const y = vertical ? (waveSide + Math.random()) * (height / 2) : Math.random() * height;
-      shock(x, y, vertical ? 120 : 170, vertical ? 6 : 8);
+      shock(x, y, small ? 120 : 170, small ? 6 : 8);
       nextWave = now + 1400 + Math.random() * 1400;
     }
     for (const item of items) {
@@ -624,7 +627,7 @@ export function initMosaicHero(root) {
   root.addEventListener('pointerdown', (event) => {
     move(event);
     // Au toucher, une onde part du doigt : les pictos voisins s'écartent et se cognent.
-    if (event.pointerType !== 'mouse') shock(pointer.x, pointer.y, vertical ? 150 : 190, vertical ? 9 : 11);
+    if (event.pointerType !== 'mouse') shock(pointer.x, pointer.y, small ? 150 : 190, small ? 9 : 11);
   }, { passive: true });
   root.addEventListener('pointerleave', leave);
   root.addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') leave(); });
