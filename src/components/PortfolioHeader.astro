@@ -24,6 +24,8 @@ const title = isDev
   <!-- Le bloc d'identité porte le niveau de titre : discipline + nom (texte alternatif du logo) forment le H1 des pages liste. -->
   <Heading class="portfolio-brand-block">
     <span class="portfolio-brand-subtitle">
+      <!-- Le logo ramène à la page d'accueil (rechargement complet, comme les cartes de l'accueil). -->
+      <a class="portfolio-brand-home" href="/" data-astro-reload title="Retour à l’accueil">
       <img
         class="portfolio-brand-logo"
         src={isDev ? '/brand/logo-arnaud-piette-dark.png' : '/brand/logo-arnaud-piette-light.png'}
@@ -32,6 +34,7 @@ const title = isDev
         height="66"
         decoding="async"
       />
+      </a>
     </span>
     <span class="portfolio-brand-title">
       <a href="/" data-astro-reload>
@@ -111,6 +114,13 @@ const title = isDev
     letter-spacing: .24em;
   }
   /* Logo discret : même encombrement que l'ancien nom en capitales (≈ 1,5 fois la taille du sous-titre). */
+  .portfolio-brand-home {
+    display: inline-block;
+    border-radius: 4px;
+    transition: opacity .2s ease;
+  }
+  .portfolio-brand-home:hover { opacity: .75; }
+  .portfolio-brand-home:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
   .portfolio-brand-logo {
     display: block;
     width: auto;
