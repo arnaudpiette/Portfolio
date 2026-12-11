@@ -1,0 +1,43 @@
+---
+// Petits groupes d'icônes animés en fond des pages CRÉA et DEV (pictos de la page d'accueil, version minimaliste).
+interface Props {
+  side: 'crea' | 'dev';
+}
+
+const { side } = Astro.props;
+---
+
+<!-- Décor : invisible pour les lecteurs d'écran, ne capte aucun clic. -->
+<canvas class="page-icons" data-page-icons={side} aria-hidden="true"></canvas>
+
+<script>
+  import { initPageIcons } from '../scripts/pageIcons.js';
+
+  let dispose: (() => void) | undefined;
+  document.addEventListener('astro:page-load', () => {
+    dispose?.();
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-page-icons]');
+    dispose = canvas ? initPageIcons(canvas) : undefined;
+  });
+  document.addEventListener('astro:before-swap', () => {
+    dispose?.();
+    dispose = undefined;
+  });
+</script>
+
+<style is:global>
+  .page-icons {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .4s ease;
+  }
+  .page-icons.is-ready { opacity: 1; }
+  /* Le contenu passe au-dessus du canvas fixe. */
+  body:has(.page-icons) main,
+  body:has(.page-icons) .portfolio-footer { position: relative; }
+</style>

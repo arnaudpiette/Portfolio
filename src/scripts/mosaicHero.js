@@ -294,11 +294,15 @@ export function initMosaicHero(root) {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    // Téléphone en portrait : CRÉA en haut, DEV en bas. En paysage (et sur ordinateur) : gauche / droite.
-    vertical = width < 760 && height > width;
+    // CRÉA en haut, DEV en bas, sur tous les écrans : la ligne centrale coupe le cercle d'entrée en deux.
+    vertical = true;
     // Pictos plus petits sur tout écran de téléphone, quelle que soit l'orientation.
     small = width < 760 || height < 500;
-    const holes = cards.map((card) => {
+    // Zone laissée libre autour du cercle d'entrée (ou, à défaut, des cartes).
+    const orbEl = root.querySelector('[data-mosaic-orb]');
+    const orbRect = orbEl?.getBoundingClientRect();
+    const orb = orbRect && { x: orbRect.left - rect.left + orbRect.width / 2, y: orbRect.top - rect.top + orbRect.height / 2, r: orbRect.width / 2 + 10 };
+    const holes = orb ? [] : cards.map((card) => {
       const r = card.getBoundingClientRect();
       return { left: r.left - rect.left - 6, right: r.right - rect.left + 6, top: r.top - rect.top - 6, bottom: r.bottom - rect.top + 6 };
     });
@@ -360,6 +364,7 @@ export function initMosaicHero(root) {
     const tryPlace = (hx, hy, k) => {
       if (hx < -8 || hx > width + 8 || hy < -8 || hy > height + 8) return;
       if (holes.some((h) => hx > h.left && hx < h.right && hy > h.top && hy < h.bottom)) return;
+      if (orb && (hx - orb.x) ** 2 + (hy - orb.y) ** 2 < orb.r ** 2) return;
       const crea = vertical ? hy < height / 2 : hx < width / 2;
       const pickd = choose(crea, k);
       // Les fragments de code restent lisibles (inclinaison limitée) ; les outils partent dans tous les sens.
@@ -657,3 +662,6 @@ export function initMosaicHero(root) {
     observer.disconnect();
   };
 }
+
+// Pictos, couleurs et sprites partagés avec les petits groupes d'icônes des pages CRÉA et DEV.
+export { INK, BLUE, DEV_GREEN, CREA_SHAPES, DEV_ICON_SHAPES, CREA_BADGES, DEV_BADGES, SHORT_TOKENS, REF, TEXT_REF, getSprite };

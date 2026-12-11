@@ -6,12 +6,14 @@ import { profile } from '../data/profile';
 
 interface Props {
   theme?: 'light' | 'dark';
+  // En bas de page (sous les projets) : espacement adapté à une conclusion de page.
+  placement?: 'top' | 'bottom';
 }
 
-const { theme = 'light' } = Astro.props;
+const { theme = 'light', placement = 'top' } = Astro.props;
 ---
 
-<section class:list={['availability', `availability-${theme}`]} aria-label="Disponibilité et contact">
+<section class:list={['availability', `availability-${theme}`, `availability-${placement}`]} aria-label="Disponibilité et contact">
   <p class="availability-status"><span class="availability-dot" aria-hidden="true"></span>{profile.availability}</p>
   <p class="availability-proof">{profile.proof}</p>
   <div class="availability-actions">
@@ -29,6 +31,7 @@ const { theme = 'light' } = Astro.props;
     margin: 0 auto clamp(1.75rem, 4vw, 2.75rem);
     text-align: center;
   }
+  .availability-bottom { margin: clamp(2.5rem, 6vw, 4.5rem) auto clamp(1.5rem, 3vw, 2.5rem); }
   .availability-status {
     display: inline-flex;
     align-items: center;
