@@ -4,6 +4,7 @@ import Arrow from '../../../components/Arrow.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PortfolioFooter from '../../../components/PortfolioFooter.astro';
 import PortfolioHeader from '../../../components/PortfolioHeader.astro';
+import PageIcons from '../../../components/PageIcons.astro';
 import PortfolioOverlays from '../../../components/PortfolioOverlays.astro';
 import { devProjects, type DevProject } from '../../../data/devProjects';
 import { devSkillGroups } from '../../../data/devSkills';
@@ -42,6 +43,7 @@ const projectStructuredData = {
   structuredData={projectStructuredData}
 >
   <!-- Le libellé de marque n'est pas un titre afin de conserver un seul H1 de page. -->
+  <PageIcons side="dev" density="sparse" />
   <PortfolioHeader mode="dev" headingLevel="p" />
 
   <main class="project-detail">

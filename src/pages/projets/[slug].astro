@@ -6,6 +6,7 @@ import { creativeLogos } from '../../data/creativeSkills';
 import ProjectMosaic from '../../components/ProjectMosaic.astro';
 import ExternalVideoPlayer from '../../components/ExternalVideoPlayer.astro';
 import PortfolioHeader from '../../components/PortfolioHeader.astro';
+import PageIcons from '../../components/PageIcons.astro';
 import PortfolioOverlays from '../../components/PortfolioOverlays.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
@@ -43,6 +44,7 @@ const projectStructuredData = {
   ogType="article"
   structuredData={projectStructuredData}
 >
+    <PageIcons side="crea" density="sparse" />
     <PortfolioHeader mode="creative" headingLevel="p" />
 
     <!-- Choisit la mosaïque, le lecteur vidéo ou leur combinaison selon le projet. -->

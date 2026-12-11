@@ -43,6 +43,8 @@ function collectObstacles(canvas) {
 export function initPageIcons(canvas) {
   const side = canvas.dataset.pageIcons === 'dev' ? 'dev' : 'crea';
   const color = side === 'dev' ? DEV_GREEN : INK;
+  // « sparse » : juste une poignée de petites grappes (pages projet), au lieu du semis des pages liste.
+  const sparse = canvas.dataset.density === 'sparse';
   const ctx = canvas.getContext('2d');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -167,7 +169,7 @@ export function initPageIcons(canvas) {
   function buildCluster(x, y) {
     const kind = clusterKind();
     const size = kind === 'token' ? (small ? 11 : 13) : kind === 'badge' ? (small ? 15 : 18) : (small ? 15 : 19);
-    const count = 3 + Math.floor(Math.random() * (kind === 'token' ? 3 : 4));
+    const count = 3 + Math.floor(Math.random() * (sparse ? 2 : kind === 'token' ? 3 : 4));
     // Les fragments de code restent droits (lisibles), les outils partagent un angle discret.
     const angle = kind === 'token' ? 0 : pick([0, 0, 0, 0.18, -0.18, Math.PI / 4, -Math.PI / 4]);
     const cos = Math.cos(angle);
@@ -204,8 +206,10 @@ export function initPageIcons(canvas) {
   // Répartit les grappes « par-ci par-là » : parmi plusieurs emplacements libres tirés au hasard,
   // on garde à chaque fois le plus éloigné des grappes existantes.
   function fillClusters() {
-    const target = Math.round(Math.min(small ? 12 : 26, Math.max(small ? 5 : 8, (pageW * pageH) / (small ? 110000 : 140000))));
-    const minGap = small ? 110 : 170;
+    const target = sparse
+      ? Math.round(Math.min(small ? 4 : 7, Math.max(3, (pageW * pageH) / (small ? 500000 : 700000))))
+      : Math.round(Math.min(small ? 12 : 26, Math.max(small ? 5 : 8, (pageW * pageH) / (small ? 110000 : 140000))));
+    const minGap = sparse ? (small ? 260 : 380) : (small ? 110 : 170);
     let guard = 0;
     while (clusters.length < target && guard < target * 6) {
       guard += 1;

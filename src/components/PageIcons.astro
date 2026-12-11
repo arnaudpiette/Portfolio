@@ -2,13 +2,15 @@
 // Petits groupes d'icônes animés en fond des pages CRÉA et DEV (pictos de la page d'accueil, version minimaliste).
 interface Props {
   side: 'crea' | 'dev';
+  /** « sparse » : une poignée de grappes seulement, pour les pages projet. */
+  density?: 'page' | 'sparse';
 }
 
-const { side } = Astro.props;
+const { side, density = 'page' } = Astro.props;
 ---
 
 <!-- Décor : invisible pour les lecteurs d'écran, ne capte aucun clic. -->
-<canvas class="page-icons" data-page-icons={side} aria-hidden="true"></canvas>
+<canvas class="page-icons" data-page-icons={side} data-density={density} aria-hidden="true"></canvas>
 
 <script>
   import { initPageIcons } from '../scripts/pageIcons.js';
