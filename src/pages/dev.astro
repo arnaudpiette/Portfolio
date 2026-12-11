@@ -11,7 +11,6 @@ import PortfolioHeader from '../components/PortfolioHeader.astro';
 import PortfolioOverlays from '../components/PortfolioOverlays.astro';
 import PortfolioSignature from '../components/PortfolioSignature.astro';
 import AvailabilityBar from '../components/AvailabilityBar.astro';
-import PageIcons from '../components/PageIcons.astro';
 
 const devStructuredData = {
   '@context': 'https://schema.org',
@@ -33,7 +32,6 @@ const devStructuredData = {
   ogImageAlt="Projet Noon du portfolio développement web d’Arnaud Piette"
   structuredData={devStructuredData}
 >
-    <PageIcons side="dev" />
     <PortfolioHeader mode="dev" headingLevel="h1" />
 
     <!-- Racine propre à DEV : les scripts de filtre restent isolés après un swap Astro. -->

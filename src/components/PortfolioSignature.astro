@@ -10,13 +10,58 @@ const { theme = 'light', as: Tag = 'h1' } = Astro.props;
 ---
 
 <!-- Signature éditoriale affichée avant la grille de projets. -->
-<Tag class:list={['portfolio-signature', `signature-${theme}`]}>
+<Tag class:list={['portfolio-signature', `signature-${theme}`]} data-signature-scatter={theme === 'dark' ? 'dev' : 'crea'}>
   <span class="signature-intro"><span class="signature-intro-part">Think it.</span>{' '}<span class="signature-intro-part">Design it.</span></span>
   {' '}
   <span class="signature-build">Build it.</span>
 </Tag>
 
+<script>
+  // Lettres du titre dispersables au survol ou au doigt, avec quelques pictos cachés derrière.
+  import { initTitleScatter } from '../scripts/titleScatter.js';
+
+  let dispose: (() => void) | undefined;
+  document.addEventListener('astro:page-load', () => {
+    dispose?.();
+    const title = document.querySelector<HTMLElement>('[data-signature-scatter]');
+    dispose = title ? initTitleScatter(title) : undefined;
+  });
+  document.addEventListener('astro:before-swap', () => {
+    dispose?.();
+    dispose = undefined;
+  });
+</script>
+
 <style>
+  /* Lettres découpées par le script : chaque mot reste insécable, chaque lettre peut bouger seule. */
+  .portfolio-signature { position: relative; }
+  .portfolio-signature :global(.sig-word) { display: inline-block; white-space: nowrap; }
+  .portfolio-signature :global(.sig-letter) {
+    display: inline-block;
+    position: relative;
+    background-clip: text;
+    -webkit-background-clip: text;
+    background-repeat: no-repeat;
+    /* Marge intérieure pour que le dégradé couvre aussi les jambages (g) et les accents. */
+    padding: .12em 0 .2em;
+    margin: -.12em 0 -.2em;
+    pointer-events: none;
+    will-change: transform;
+  }
+  /* Une fois découpé, le dégradé est porté par chaque lettre, plus par le groupe. */
+  .portfolio-signature:global(.is-scatter) .signature-intro,
+  .portfolio-signature:global(.is-scatter) .signature-build { background-image: none !important; }
+  /* Pictos cachés derrière les lettres, dessinés sous elles. */
+  .portfolio-signature :global(.sig-canvas) { position: absolute; left: 0; width: 100%; pointer-events: none; }
+  .portfolio-signature :global(.sig-sr) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   /* Typographie, dégradés et adaptation mobile de la signature. */
   .portfolio-signature {
     box-sizing: border-box;

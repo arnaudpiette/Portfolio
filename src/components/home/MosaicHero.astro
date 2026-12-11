@@ -122,7 +122,7 @@ import { profile } from '../../data/profile';
   .mosaic__entries { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }
   /* Cercle d'entrée : son rayon suit l'écran, la typo suit le rayon (même taille que les anciennes cartes, ~108 px sur ordinateur). */
   .mosaic__orb {
-    --r: min(310px, 40svh, 46vw);
+    --r: min(240px, 31svh, 36vw); /* environ 22 % plus petit que la première version */
     position: relative;
     width: calc(var(--r) * 2);
     height: calc(var(--r) * 2);
