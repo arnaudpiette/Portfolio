@@ -154,7 +154,7 @@ export function initTitleScatter(title) {
     ctx.globalAlpha = 1;
   }
 
-  // Même mécanique que la mosaïque de l'accueil : répulsion, inertie, retour après environ quatre secondes.
+  // Même mécanique que la mosaïque de l'accueil : répulsion, inertie, chocs, puis retour en place.
   function push(item, radius) {
     if (!pointer.active) return;
     const dx = item.x - pointer.x;
@@ -172,14 +172,15 @@ export function initTitleScatter(title) {
 
   function integrate(item, halfW, halfH) {
     item.rest += 1;
-    if (item.rest > 240) {
-      item.vx += (item.hx - item.x) * 0.0025;
-      item.vy += (item.hy - item.y) * 0.0025;
+    // Retour plus rapide que sur l'accueil : le titre se recompose moins d’une seconde après le dernier contact.
+    if (item.rest > 40) {
+      item.vx += (item.hx - item.x) * 0.016;
+      item.vy += (item.hy - item.y) * 0.016;
       let da = (item.ha ?? 0) - item.a;
       da %= TAU;
       if (da > Math.PI) da -= TAU;
       if (da < -Math.PI) da += TAU;
-      item.va += da * 0.002;
+      item.va += da * 0.01;
     }
     item.vx *= 0.9;
     item.vy *= 0.9;
