@@ -99,6 +99,125 @@ export const devFilters = [
 // Liste ordonnée des repositories affichés dans la grille DEV.
 export const devProjects = ([
   {
+    // Média satirique sur la santé des femmes : site statique, newsletter et administration sur mesure.
+    slug: 'venere',
+    name: 'VÉNÈRE.',
+    description: 'Média satirique et sourcé sur la santé des femmes : un site animé sans framework, une newsletter à double confirmation et une administration sur mesure.',
+    url: 'https://github.com/arnaudpiette/venere-media',
+    siteUrl: 'https://venere-media.fr',
+    stack: ['JavaScript', 'HTML', 'CSS', 'GSAP', 'Node.js', 'Vercel Functions', 'Supabase', 'PostgreSQL', 'Resend'],
+    filters: ['front-end', 'back-end', 'javascript', 'css', 'node'],
+    featured: true,
+    cover: { src: '/projets/dev/venere/accueil.webp', alt: 'Page d’accueil du média VÉNÈRE. sur ordinateur', type: 'desktop' },
+    cardCover: { src: '/projets/dev/venere/carte.webp', alt: 'Page d’accueil du média VÉNÈRE. et son appel à témoignages', type: 'desktop' },
+    gallery: [
+      { src: '/projets/dev/venere/endometriose.webp', alt: 'Ouverture du N°1 de VÉNÈRE., consacré à l’endométriose et à l’adénomyose', type: 'desktop' },
+      { src: '/projets/dev/venere/tdah.webp', alt: 'Ouverture du N°2 de VÉNÈRE., consacré au TDA/H chez les femmes', type: 'desktop' },
+      { src: '/projets/dev/venere/admin-tableau-de-bord.webp', alt: 'Tableau de bord de l’administration VÉNÈRE. avec des données fictives de démonstration', type: 'desktop' },
+      { src: '/projets/dev/venere/admin-abonnees.webp', alt: 'Liste des abonnées dans l’administration VÉNÈRE., avec des adresses fictives', type: 'desktop' },
+      { src: '/projets/dev/venere/admin-campagne.webp', alt: 'Éditeur de campagne de l’administration VÉNÈRE., avec l’aperçu de l’e-mail', type: 'desktop' },
+      { src: '/projets/dev/venere/admin-file-envoi.webp', alt: 'Modèles d’e-mails et file d’envoi dans l’administration VÉNÈRE., avec des adresses fictives', type: 'desktop' },
+      { src: '/projets/dev/venere/admin-statistiques.webp', alt: 'Statistiques de la newsletter dans l’administration VÉNÈRE., avec des données fictives', type: 'desktop' },
+      { src: '/projets/dev/venere/admin-mediatheque.webp', alt: 'Médiathèque de l’administration VÉNÈRE. avec les illustrations du site', type: 'desktop' },
+      { src: '/projets/dev/venere/admin-contenus.webp', alt: 'Page Contenus de l’administration VÉNÈRE. : numéros parus et en préparation', type: 'desktop' },
+      { src: '/projets/dev/venere/newsletter-confirmation.webp', alt: 'Newsletter de confirmation d’inscription à VÉNÈRE. : « Encore un clic »', type: 'document' },
+      { src: '/projets/dev/venere/mobile-accueil.webp', alt: 'Page d’accueil de VÉNÈRE. sur téléphone', type: 'mobile' },
+      { src: '/projets/dev/venere/mobile-admin.webp', alt: 'Tableau de bord de l’administration VÉNÈRE. sur téléphone, avec des données fictives', type: 'mobile' },
+    ],
+    projectType: 'Projet personnel — média en ligne',
+    seoTitle: 'VÉNÈRE. — Média, newsletter et administration — Arnaud Piette',
+    context: 'VÉNÈRE. parle de santé des femmes avec l’humour noir de la presse satirique et des sources vérifiables. Deux numéros sont en ligne : l’endométriose et l’adénomyose, puis le TDA/H chez les femmes. Un troisième, sur la PMA, est en préparation et s’appuie sur un appel à témoignages. Derrière les pages, il faut gérer des inscriptions, des envois et des messages qui peuvent contenir des données de santé.',
+    objectives: [
+      'Publier de longs dossiers illustrés et animés, lisibles sur téléphone comme sur ordinateur.',
+      'Garder un site rapide, sans framework ni étape de compilation.',
+      'Recueillir les inscriptions avec une preuve de consentement et une double confirmation.',
+      'Donner à la rédaction un outil unique pour les abonnées, les campagnes et les messages.',
+      'Limiter au strict nécessaire les données personnelles conservées.',
+    ],
+    architectureFlow: ['Site statique', 'Fonctions Vercel (Paris)', 'Supabase / PostgreSQL', 'Resend'],
+    architectureTitle: 'Architecture',
+    architectureDescription: 'Le contenu éditorial vit dans Git : des scripts Node régénèrent les menus, la une, les compteurs de sources, les images et les e-mails. Trois fonctions serveur couvrent les formulaires, les liens des e-mails et l’administration. Supabase est la seule source de vérité pour les abonnées et les campagnes ; Resend se charge uniquement de l’envoi.',
+    features: [
+      'Dossiers animés au défilement : vue éclatée de l’utérus, calendrier de la douleur, labyrinthe de l’errance médicale.',
+      'Bande dessinée « Les aventures de Lou », avec transcriptions.',
+      'Appel à témoignages avec un formulaire dédié.',
+      'Inscription à la newsletter en double confirmation, puis e-mail de bienvenue programmé pour le lendemain.',
+      'Formulaire de contact et désinscription depuis le site ou depuis chaque e-mail.',
+      'Partage d’un numéro et pages 404 propres à chaque sujet.',
+    ],
+    sections: [
+      {
+        title: 'Administration',
+        description: 'Une interface sur mesure en JavaScript sans framework, aux couleurs du média, pensée pour une petite rédaction.',
+        items: [
+          'Tableau de bord : abonnées, confirmations, provenance des inscriptions et état de la file d’envoi.',
+          'Abonnées : recherche, filtres, ajout, import et export CSV, avec une preuve de consentement obligatoire pour tout ajout.',
+          'Campagnes : modèles, aperçu ordinateur et mobile, essai, envoi ou programmation, puis résultats.',
+          'Messages : boîte de réception du formulaire de contact et réponse par e-mail.',
+          'Contenus, médiathèque, statistiques, paramètres et journal des opérations.',
+          'Les captures de cette page montrent une version de démonstration, avec des données fictives.',
+        ],
+      },
+      {
+        title: 'Newsletter',
+        description: 'Les e-mails reprennent l’identité du site : bandes de feutre, titre du journal et illustrations.',
+        items: [
+          'Trois familles d’e-mails : confirmation d’inscription, bienvenue et envoi d’un numéro.',
+          'Chaque envoi passe par une file enregistrée en base : si le service d’envoi tombe en panne, rien n’est perdu.',
+          'Une campagne exige un essai de sa version exacte et la saisie du nombre de destinataires avant de partir.',
+          'Les livraisons, rebonds, plaintes et désinscriptions remontent par un webhook signé.',
+          'Les ouvertures ne sont volontairement pas mesurées.',
+        ],
+      },
+      {
+        title: 'Tests et qualité',
+        items: [
+          '93 tests automatisés, tous réussis au 16 décembre 2026.',
+          'Ils appellent les vraies fonctions du serveur sur une base PostgreSQL locale, avec un service d’e-mail simulé.',
+          'Un mode de démonstration lance le site et l’administration en local, sans toucher à la production.',
+          'Des scripts vérifient que les images, les numéros et les e-mails générés sont à jour avant chaque mise en ligne.',
+          'Chaque migration de la base ajoutée avec l’administration a son script de retour arrière.',
+        ],
+      },
+    ],
+    performance: [
+      'Contenu principal affiché entre 0,50 et 0,76 s sur téléphone, sans décalage visuel, lors de l’audit du 14 décembre 2026 (connexion rapide).',
+      'Images servies en plusieurs tailles avec srcset, au format WebP.',
+      'CSS et JavaScript numérotés par empreinte, gardés un an en cache.',
+      'Polices et GSAP hébergés avec le site.',
+    ],
+    seo: [
+      'Données structurées schema.org pour le média et ses articles.',
+      'Sitemap avec images, adresses canoniques et aperçus de partage propres à chaque numéro.',
+      'Administration et API exclues des moteurs de recherche.',
+    ],
+    accessibility: [
+      'Bouton « Couper les animations » sur chaque dossier et respect du réglage système de réduction des animations.',
+      'Focus visible au clavier et textes alternatifs sur les illustrations.',
+      'Transcriptions des bandes dessinées.',
+    ],
+    challenge: 'Concilier un univers graphique très chargé, de longs dossiers animés et des données sensibles, tout en gardant un site léger et un outil simple pour la rédaction.',
+    solution: 'Le site reste statique et le contenu versionné dans Git. Toute la partie sensible passe par des fonctions serveur : le navigateur ne lit jamais la base directement. L’administration a été livrée en huit lots successifs.',
+    security: [
+      'Connexion par Supabase Auth, rôles administratrice et éditrice, double authentification activable.',
+      'Droits vérifiés côté serveur à chaque appel ; les clés secrètes ne quittent jamais le serveur.',
+      'Tables fermées par Row Level Security et liens des e-mails signés.',
+      'Politique de sécurité du contenu (CSP) stricte sur l’administration et limites horaires sur les formulaires.',
+      'Purge quotidienne des inscriptions jamais confirmées et des adresses désinscrites arrivées en fin de conservation.',
+      'Mesure d’audience sans cookie.',
+    ],
+    results: [
+      'Deux numéros en ligne, illustrés et sourcés : 12 sources pour le premier, 8 pour le second.',
+      'Une chaîne complète, de l’inscription à l’envoi d’une campagne, gérée dans une seule administration.',
+      'Un appel à témoignages ouvert pour préparer le N°3 sur la PMA.',
+    ],
+    improvements: [
+      'Publier le N°3 sur la PMA, annoncé pour le 3 janvier 2027.',
+      'Créer un espace dédié à Lou, avec une adresse par bande dessinée.',
+      'Ajouter des tests d’accessibilité automatisés.',
+    ],
+  },
+  {
     // Application personnelle Expo destinée à rendre visibles les économies liées à l'arrêt du tabac.
     slug: 'convertsseur',
     // Nom éditorial de l'application ; le slug et le dépôt historique restent inchangés.
@@ -730,6 +849,6 @@ export const devProjects = ([
 ] satisfies DevProject[]).sort((firstProject, secondProject) => {
   // Maintient l'ordre éditorial défini pour la grille DEV et les routes générées.
   // Projets réels d'abord (produit personnel, site client en production), puis projets de formation.
-  const displayOrder = ['noon', 'la-cartonancienne', 'convertsseur', 'dev-web-livres', 'kasa', 'nina-carducci', 'openclassrooms-project', 'portfolio', 'sophie-bluel'];
+  const displayOrder = ['venere', 'noon', 'la-cartonancienne', 'convertsseur', 'dev-web-livres', 'kasa', 'nina-carducci', 'openclassrooms-project', 'portfolio', 'sophie-bluel'];
   return displayOrder.indexOf(firstProject.slug) - displayOrder.indexOf(secondProject.slug);
 });

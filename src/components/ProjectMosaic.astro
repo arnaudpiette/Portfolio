@@ -12,6 +12,7 @@ const isCostermans = project.slug === 'costermans';
 const isIbm = project.slug === 'ibm';
 const isLogosProject = project.slug === 'logos';
 const isMessieurs = project.slug === 'messieurs';
+const isVenere = project.slug === 'venere';
 const usesSinglePrintLayout = ['costermans', 'loterie', 'harley', 'messieurs'].includes(project.slug);
 // Sélection volontairement irrégulière de sept visuels mis en avant sur deux colonnes.
 const featuredIllustrationIndexes = new Set([2, 7, 13, 20, 28, 36, 43]);
@@ -37,7 +38,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 ---
 
 <!-- Mosaïque principale, dont les variantes dépendent du slug et des médias du projet. -->
-<section class:list={['mosaic', { 'single-media': project.media.length === 1, 'illustrations-grid': isIllustrationsProject, 'drmilou-grid': isDrMilouApp, 'calloflight-grid': isCallOfLight, 'costermans-grid': usesSinglePrintLayout, 'messieurs-grid': isMessieurs, 'ibm-grid': isIbm, 'logos-grid': isLogosProject }]} style={`--project-background:${project.accent};`} aria-label={`Médias du projet ${project.title}`}>
+<section class:list={['mosaic', { 'single-media': project.media.length === 1, 'illustrations-grid': isIllustrationsProject, 'drmilou-grid': isDrMilouApp, 'calloflight-grid': isCallOfLight, 'costermans-grid': usesSinglePrintLayout, 'messieurs-grid': isMessieurs, 'ibm-grid': isIbm, 'logos-grid': isLogosProject, 'venere-grid': isVenere }]} style={`--project-background:${project.accent};`} aria-label={`Médias du projet ${project.title}`}>
   {isLogosProject && <h1 class="visually-hidden">{project.title}</h1>}
   {showIntro && !isLogosProject && (
     <article class="intro-tile">
@@ -65,6 +66,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
       <figure class:list={[
         'media-tile',
         `layout-${layout}`,
+        media.format && `format-${media.format}`,
         {
           contained: media.fit === 'contain',
           'illustration-featured': isIllustrationsProject && featuredIllustrationIndexes.has(index),
@@ -123,7 +125,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 
 <!-- Dialogue de galerie rendu seulement lorsqu'au moins une image est ouvrable. -->
 {imageGallery.length > 0 && (
-  <div class="project-gallery" data-project-gallery data-images={JSON.stringify(imageGallery.map(({ src, alt }) => ({ src, alt })))}>
+  <div class="project-gallery" data-project-gallery data-images={JSON.stringify(imageGallery.map(({ src, alt, format }) => ({ src, alt, tall: format === 'newsletter' || undefined })))}>
     <dialog class="gallery-dialog" aria-label={`Galerie du projet ${project.title}`}>
       <div class="gallery-stage" data-gallery-stage>
         <button class="gallery-close" type="button" data-gallery-close aria-label="Fermer le slideshow">
@@ -148,7 +150,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     const dialog = gallery.querySelector<HTMLDialogElement>('.gallery-dialog');
     const image = gallery.querySelector<HTMLImageElement>('[data-gallery-image]');
     const count = gallery.querySelector<HTMLElement>('[data-gallery-count]');
-    const images = JSON.parse(gallery.dataset.images ?? '[]') as Array<{ src: string; alt: string }>;
+    const images = JSON.parse(gallery.dataset.images ?? '[]') as Array<{ src: string; alt: string; tall?: boolean }>;
     const mosaic = gallery.previousElementSibling;
     let currentIndex = 0;
     let touchStartX = 0;
@@ -160,6 +162,9 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
       currentIndex = (index + images.length) % images.length;
       image.src = images[currentIndex].src;
       image.alt = images[currentIndex].alt;
+      // Les newsletters, très hautes, s'affichent en pleine largeur avec défilement.
+      dialog.classList.toggle('is-tall', Boolean(images[currentIndex].tall));
+      dialog.scrollTop = 0;
       if (count) count.textContent = `${currentIndex + 1} / ${images.length}`;
     };
 
@@ -324,6 +329,42 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     object-fit: cover;
   }
 
+  /* Grille VÉNÈRE : douze colonnes, chaque visuel garde ses proportions d'origine. */
+  .mosaic.venere-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: auto; grid-auto-flow: row; }
+  .mosaic.venere-grid .intro-tile { grid-column: span 6; grid-row: auto; }
+  .mosaic.venere-grid .media-tile { grid-row: auto; background: #fff; }
+  .mosaic.venere-grid .format-ecran { grid-column: span 6; aspect-ratio: 16 / 10; }
+  .mosaic.venere-grid .format-illustration { grid-column: span 4; aspect-ratio: 4 / 5; }
+  .mosaic.venere-grid .format-affiche { grid-column: span 3; aspect-ratio: 4 / 5; }
+  .mosaic.venere-grid .format-bd { grid-column: span 4; aspect-ratio: 2 / 3; }
+  .mosaic.venere-grid .format-story { grid-column: span 3; aspect-ratio: 9 / 16; }
+  .mosaic.venere-grid .format-mobile { grid-column: span 3; aspect-ratio: 390 / 844; }
+  .mosaic.venere-grid .format-newsletter { grid-column: span 4; background: #f4f1ea; }
+  .mosaic.venere-grid .format-illustration img { box-sizing: border-box; padding: clamp(10px, 1.4vw, 22px); object-fit: contain; }
+  .mosaic.venere-grid .format-newsletter .media-open,
+  .mosaic.venere-grid .format-newsletter img { height: auto; }
+  .mosaic.venere-grid .media-tile::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    border: 1px solid rgba(0, 0, 0, .14);
+    border-radius: inherit;
+    pointer-events: none;
+    content: '';
+  }
+
+  /* Visuel très haut dans le dialogue : largeur lisible et défilement vertical. */
+  .gallery-dialog.is-tall { overflow-y: auto; }
+  .gallery-dialog.is-tall .gallery-stage { height: auto; min-height: 100%; }
+  .gallery-dialog.is-tall .gallery-image { width: min(86vw, 680px); max-height: none; }
+  .gallery-dialog.is-tall .gallery-close,
+  .gallery-dialog.is-tall .gallery-arrow,
+  .gallery-dialog.is-tall .gallery-count { position: fixed; }
+  .gallery-dialog.is-tall .gallery-close { top: clamp(16px, 3vw, 40px); right: clamp(16px, 3vw, 40px); }
+  .gallery-dialog.is-tall .gallery-previous { left: clamp(16px, 3vw, 40px); }
+  .gallery-dialog.is-tall .gallery-next { right: clamp(16px, 3vw, 40px); }
+  .gallery-dialog.is-tall .gallery-count { bottom: clamp(16px, 3vw, 40px); }
+
   @media (min-width: 901px) {
     .mosaic.messieurs-grid .intro-tile h1 {
       font-size: clamp(2.2rem, 3vw, 3.6rem);
@@ -377,6 +418,20 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     .mosaic.calloflight-grid [data-media-number='1'],
     .mosaic.calloflight-grid [data-media-number='14'],
     .mosaic.calloflight-grid [data-media-number='27'] { grid-column: auto; grid-row: auto; aspect-ratio: 1; }
+  }
+
+  @media (max-width: 900px) {
+    .mosaic.venere-grid .intro-tile,
+    .mosaic.venere-grid .format-ecran { grid-column: span 12; }
+    .mosaic.venere-grid .format-affiche,
+    .mosaic.venere-grid .format-story,
+    .mosaic.venere-grid .format-mobile { grid-column: span 6; }
+  }
+
+  @media (max-width: 560px) {
+    .mosaic.venere-grid .format-illustration,
+    .mosaic.venere-grid .format-bd,
+    .mosaic.venere-grid .format-newsletter { grid-column: span 12; }
   }
 
   @media (prefers-reduced-motion: reduce) { .media-tile img { transition: none; } }

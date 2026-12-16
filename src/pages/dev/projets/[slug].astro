@@ -320,6 +320,8 @@ const projectStructuredData = {
             trigger = button;
             image.src = item.src;
             image.alt = item.alt;
+            // Un document vertical (newsletter) s'affiche en largeur lisible, avec défilement.
+            image.onload = () => dialog.classList.toggle('is-tall', image.naturalHeight > image.naturalWidth * 2.3);
             dialog.showModal();
             close.focus();
           });
@@ -444,6 +446,9 @@ const projectStructuredData = {
     max-height: 100%;
     object-fit: contain;
   }
+
+  .dev-image-dialog.is-tall .dev-image-dialog-stage { display: block; overflow-y: auto; }
+  .dev-image-dialog.is-tall .dev-image-dialog-stage img { width: min(100%, 680px); max-height: none; margin: 0 auto; }
 
   @media (max-width: 560px) {
     .dev-image-dialog {

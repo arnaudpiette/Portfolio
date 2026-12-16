@@ -44,6 +44,8 @@ export interface ProjectMedia {
   fit?: 'cover' | 'contain';
   layout?: 'portrait' | 'landscape' | 'square' | 'wide' | 'large' | 'hero' | 'three-columns';
   position?: string;
+  // Format d'origine du visuel, utilisé par la grille VÉNÈRE pour ne rien rogner.
+  format?: 'ecran' | 'illustration' | 'affiche' | 'bd' | 'story' | 'newsletter' | 'mobile';
   title?: string;
   text?: string;
 }
@@ -130,12 +132,65 @@ const logoFiles = Array.from({ length: 16 }, (_, index) =>
 // Pour ajouter un projet, duplique un bloc complet entre { et }.
 // Le slug doit être unique, sans espace ni accent.
 export const fallbackProjects: ProjectItem[] = [
+  {
+    // Adresse de la page : /projets/venere/
+    slug: 'venere',
+    title: 'VÉNÈRE.',
+    isNew: true,
+    tags: [{ id: 'last-work', label: 'Last work' }, { id: 'da', label: 'DA' }, { id: 'brand-id', label: 'Brand ID' }, { id: 'illustration', label: 'Illustration' }, { id: 'digital', label: 'Digital' }],
+    subtitle: 'Identité, illustrations et UI d’un média',
+    description: 'VÉNÈRE. est un média satirique et sourcé sur la santé des femmes. La direction artistique reprend les codes de la presse satirique : encre noire, aplats rouge, jaune et rose, ratures au feutre et papier déchiré. Elle se décline sur le site, la BD, le lancement Instagram et les newsletters.',
+    detailTitle: 'On nous a dit de nous calmer. On a lancé un média.',
+    detailText: 'Direction artistique, identité visuelle et interface du média VÉNÈRE. : site, illustrations, bande dessinée, kit de lancement Instagram et newsletters.',
+    year: '2026',
+    accent: 'linear-gradient(135deg, #0d0d0d 0%, #2a0a0a 55%, #ee2a24 100%)',
+    cover: '/projets/venere/cover.jpg',
+    // Chaque média garde ses vraies proportions grâce à son format (grille dédiée dans ProjectMosaic).
+    media: [
+      { src: '/projets/venere/site-accueil.webp', format: 'ecran', alt: "Page d’accueil du média VÉNÈRE. : logo noir au point rouge et portrait à l’encre d’une femme tatouée de ronces" },
+      { src: '/projets/venere/illu-une.webp', format: 'illustration', alt: "Illustration de la page d’accueil : portrait à l’encre d’une femme aux cheveux bouclés, bouche rouge et ronces sur la poitrine" },
+      { src: '/projets/venere/illu-uterus-enrage.webp', format: 'illustration', alt: "Illustration du N°1 : une femme ouvre sa veste rose sur un utérus enragé, entourée d’éclairs" },
+      { src: '/projets/venere/illu-antenne.webp', format: 'illustration', alt: "Illustration du N°2 : une femme coiffée d’une antenne parabolique capte toutes les sollicitations à la fois" },
+      { src: '/projets/venere/site-endometriose.webp', format: 'ecran', alt: "Ouverture du N°1 Endométriose et adénomyose : « Ça me tord, ça me brûle, ça me couche »" },
+      { src: '/projets/venere/site-tdah.webp', format: 'ecran', alt: "Ouverture du N°2 TDA/H chez les femmes : « Dans la lune ? Mon cul. Son cerveau crame »" },
+      { src: '/projets/venere/insta-lancement.webp', format: 'affiche', alt: "Post Instagram de lancement : « On nous a dit de nous calmer. On a lancé un média »" },
+      { src: '/projets/venere/insta-endometriose.webp', format: 'affiche', alt: "Post Instagram du N°1 sur fond rouge : « Le numéro qui fait mal »" },
+      { src: '/projets/venere/insta-tdah.webp', format: 'affiche', alt: "Post Instagram du N°2 sur fond jaune : « Dans la lune ? Mon cul »" },
+      { src: '/projets/venere/insta-appel-pma.webp', format: 'affiche', alt: "Post Instagram sur fond violet, appel à témoignages PMA : « On a les chiffres. Il manque vos mots »" },
+      { src: '/projets/venere/site-huit-facons.webp', format: 'ecran', alt: "Rubrique du N°1 « Huit façons de dire j’ai mal », avec une illustration par douleur" },
+      { src: '/projets/venere/site-calendrier.webp', format: 'ecran', alt: "Calendrier animé du N°1 : un mois qui se remplit de jours de douleur" },
+      { src: '/projets/venere/illu-solidarite.webp', format: 'illustration', alt: "Illustration : cinq femmes portent à bout de bras un utérus pris dans des barbelés" },
+      { src: '/projets/venere/illu-megaphone.webp', format: 'illustration', alt: "Illustration : une femme au bandeau rose crie dans un mégaphone d’où sortent des ronces" },
+      { src: '/projets/venere/illu-montagnes-russes.webp', format: 'illustration', alt: "Illustration : une femme dans un wagon de montagnes russes, le cerveau en feu" },
+      { src: '/projets/venere/insta-colocataire.webp', format: 'affiche', alt: "Post Instagram sur fond rose : « Une coloc qu’on n’a pas choisie »" },
+      { src: '/projets/venere/insta-errance.webp', format: 'affiche', alt: "Post Instagram sur fond noir consacré à l’errance diagnostique : « Tout, sauf un diagnostic »" },
+      { src: '/projets/venere/insta-sourire.webp', format: 'affiche', alt: "Post Instagram sur fond rouge : « Sourire ne veut pas dire aller bien »" },
+      { src: '/projets/venere/insta-combat.webp', format: 'affiche', alt: "Post Instagram sur fond noir : une boxeuse face à un utérus, « C’est moi qui décide »" },
+      { src: '/projets/venere/bd-lou-concert.webp', format: 'bd', alt: "BD Les aventures de Lou en six cases : concert annulé, soirée à deux maintenue" },
+      { src: '/projets/venere/bd-lou-les-cles.webp', format: 'bd', alt: "BD Les aventures de Lou en six cases : la recherche des clés et des lunettes" },
+      { src: '/projets/venere/bd-et-si-c-etait-elle.webp', format: 'bd', alt: "BD du N°1 en six cases : « Et si c’était elle ? »" },
+      { src: '/projets/venere/site-errance.webp', format: 'ecran', alt: "Rubrique du N°1 sur l’errance médicale, avec un labyrinthe illustré" },
+      { src: '/projets/venere/site-hormones.webp', format: 'ecran', alt: "Rubrique du N°2 « Les hormones aussi », avec les montagnes russes illustrées" },
+      { src: '/projets/venere/story-calmer.webp', format: 'story', alt: "Story Instagram de lancement : « On nous a dit de nous calmer. Raté »" },
+      { src: '/projets/venere/story-lancement.webp', format: 'story', alt: "Story Instagram de lancement : logo VÉNÈRE. et portrait de la page d’accueil" },
+      { src: '/projets/venere/story-question.webp', format: 'story', alt: "Story Instagram : « Qu’est-ce qui te rend vénère ? »" },
+      { src: '/projets/venere/story-appel-pma.webp', format: 'story', alt: "Story Instagram de l’appel à témoignages PMA : « Il manque vos mots »" },
+      { src: '/projets/venere/site-temoigner.webp', format: 'ecran', alt: "Page d’appel à témoignages du site pour le futur numéro sur la PMA" },
+      { src: '/projets/venere/site-dernier-numero.webp', format: 'ecran', alt: "Accueil du site : bloc « Le dernier numéro » consacré au N°2" },
+      { src: '/projets/venere/newsletter-confirmation.webp', format: 'newsletter', alt: "Newsletter de confirmation d’inscription : « Encore un clic »" },
+      { src: '/projets/venere/newsletter-bienvenue.webp', format: 'newsletter', alt: "Newsletter de bienvenue : présentation du média et numéros déjà parus" },
+      { src: '/projets/venere/newsletter-tdah.webp', format: 'newsletter', alt: "Newsletter du N°2 TDA/H : « Dans la lune ? Mon cul. Son cerveau crame »" },
+      { src: '/projets/venere/mobile-accueil.webp', format: 'mobile', alt: "Page d’accueil de VÉNÈRE. sur téléphone" },
+      { src: '/projets/venere/mobile-endometriose.webp', format: 'mobile', alt: "Ouverture du N°1 Endométriose sur téléphone" },
+      { src: '/projets/venere/mobile-tdah.webp', format: 'mobile', alt: "Ouverture du N°2 TDA/H sur téléphone" },
+      { src: '/projets/venere/mobile-temoigner.webp', format: 'mobile', alt: "Page d’appel à témoignages PMA sur téléphone" },
+    ],
+  },
 
   {
     // Adresse de la page : /projets/studio-atlas/
     slug: 'call-of-light',
     title: 'Call of Light',
-    isNew: true,
     // Plusieurs tags peuvent être ajoutés dans ce tableau.
     tags: [{ id: 'last-work', label: 'Last work' }, { id: 'da', label: 'DA' }, { id: 'brand-id', label: 'Brand ID' }],
     subtitle: 'Identité visuelle et univers graphique',
