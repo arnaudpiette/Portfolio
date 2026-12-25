@@ -159,7 +159,8 @@ import { profile } from '../../data/profile';
   .mosaic__entries { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }
   /* Cercle d'entrée : son rayon suit l'écran, la typo suit le rayon (même taille que les anciennes cartes, ~108 px sur ordinateur). */
   .mosaic__orb {
-    --r: min(204px, 26.35svh, 30.6vw); /* réduit de 22 % puis de 15 % par rapport à la première version */
+    /* 112px au minimum en largeur : en dessous, les sous-titres sortent du cercle sur les écrans très étroits. */
+    --r: min(204px, 26.35svh, max(30.6vw, 112px));
     position: relative;
     width: calc(var(--r) * 2);
     height: calc(var(--r) * 2);
@@ -248,6 +249,8 @@ import { profile } from '../../data/profile';
   /* Téléphone en paysage : gauche (CRÉA) / droite (DEV), comme sur ordinateur, en version compacte. */
   @media (orientation: landscape) and (max-height: 500px) {
     .mosaic { min-height: 0; }
+    /* Cercle plus grand par rapport à l'écran : les sous-titres y tiennent en entier. */
+    .mosaic__orb { --r: min(36svh, 132px); }
     .mosaic__header { top: .6rem; left: .75rem; right: .75rem; align-items: center; }
     .mosaic__brand { padding: .4rem .6rem; border-radius: 12px; }
     .mosaic__brand img { height: 1.1rem; }

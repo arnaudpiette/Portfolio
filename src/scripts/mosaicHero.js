@@ -546,6 +546,9 @@ export function initMosaicHero(root) {
     return { shape, tier, w: sprite.width * scale, h: sprite.height * scale };
   }
 
+  // Téléphone en paysage : cinq lignes de code ne tiennent pas sous le cercle, seulement à côté.
+  const sideOnly = () => Boolean(orb) && small && height - orb.y - orb.r < 100;
+
   // Où placer le bloc pour qu'il soit près du pointeur, dans la moitié DEV et hors du cercle d'entrée.
   function codeTarget(px, py) {
     const w = code.columns * code.size * MONO_ADVANCE;
@@ -561,8 +564,12 @@ export function initMosaicHero(root) {
         const chord = Math.sqrt(reach ** 2 - dy ** 2);
         if (px < orb.x && orb.x - chord - w >= 16) x = Math.min(x, orb.x - chord - w);
         else if (px >= orb.x && orb.x + chord + w <= width - 16) x = Math.max(x, orb.x + chord);
-        // Pas la place sur le côté (téléphone) : le bloc passe sous le cercle.
-        else if (x < orb.x + chord && x + w > orb.x - chord) y = Math.min(height - h - 14, orb.y + reach);
+        else if (x < orb.x + chord && x + w > orb.x - chord) {
+          // Pas la place sur le côté (téléphone) : le bloc passe sous le cercle.
+          if (!sideOnly()) y = Math.min(height - h - 14, orb.y + reach);
+          // Ni en dessous (téléphone en paysage) : il se cale contre le bord de l'écran.
+          else x = px < orb.x ? 10 : width - w - 10;
+        }
       }
     }
     return { x, y };
@@ -572,7 +579,9 @@ export function initMosaicHero(root) {
   function writeCode(px, py, wanted, now) {
     if (!code) {
       if (!wanted) return;
-      const size = small ? 11 : 16;
+      let size = small ? 11 : 16;
+      // Très petit écran en paysage : la plus longue ligne (29 caractères) doit tenir entre le bord et le cercle.
+      if (sideOnly()) size = Math.max(9, Math.min(size, (orb.x - orb.r - 10) / (29 * MONO_ADVANCE)));
       code = { x: 0, y: 0, size, rowHeight: size * 1.5, columns: 10, rows: [], program: PROGRAMS[programIndex % PROGRAMS.length], next: 0, pause: 0, until: 0 };
       programIndex += 1;
       code.columns = Math.max(...code.program.map((text) => text.length)) + 1;
