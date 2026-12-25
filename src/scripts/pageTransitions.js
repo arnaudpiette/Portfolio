@@ -55,5 +55,6 @@ document.addEventListener('astro:after-swap', () => {
 setupPortfolioPageEntry();
 document.addEventListener('astro:page-load', setupPortfolioPageEntry);
 document.addEventListener('astro:page-load', () => requestAnimationFrame(() => requestAnimationFrame(() => {
-  restoreSwitchViewportPosition();
+  // Chargement complet seulement : sinon « after-swap » s'en est chargé, et une valeur en mémoire appartient déjà au clic suivant.
+  if (switchViewportTop === null) restoreSwitchViewportPosition();
 })));
