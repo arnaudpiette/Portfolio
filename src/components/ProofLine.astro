@@ -1,0 +1,20 @@
+---
+// La preuve en une phrase, sous le slogan des pages CRÉA et DEV.
+import { profile } from '../data/profile';
+---
+
+<p class="proof-line">{profile.proof}</p>
+
+<style>
+  .proof-line {
+    box-sizing: border-box;
+    position: relative;
+    width: min(100%, 43rem);
+    margin: 0 auto;
+    padding: 0 .5rem;
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
+  }
+</style>

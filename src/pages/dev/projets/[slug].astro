@@ -7,6 +7,7 @@ import PortfolioHeader from '../../../components/PortfolioHeader.astro';
 import PageIcons from '../../../components/PageIcons.astro';
 import PortfolioOverlays from '../../../components/PortfolioOverlays.astro';
 import { devProjects, type DevProject } from '../../../data/devProjects';
+import { fallbackProjects } from '../../../data/creativeProjects';
 import { devSkillGroups } from '../../../data/devSkills';
 
 // Génère uniquement les routes correspondant aux slugs déclarés dans les données DEV.
@@ -19,6 +20,8 @@ export function getStaticPaths() {
 
 // Récupère les données pré-générées de la fiche projet courante.
 const { project } = Astro.props as { project: DevProject };
+// Fiche CRÉA du même projet, si elle existe.
+const creativeProject = fallbackProjects.find((item) => item.devSlug === project.slug);
 const projectImages = [project.cover, ...(project.gallery ?? [])].filter((image): image is NonNullable<typeof image> => Boolean(image));
 const socialImage = project.cover?.src ?? '/projets/dev/noon/voix-jour-nuit.webp';
 const projectStructuredData = {
@@ -50,6 +53,7 @@ const projectStructuredData = {
     <!-- Navigation courte vers la liste DEV et le changement d'univers existant. -->
     <nav class="project-navigation" aria-label="Navigation du projet">
       <a class="back-link" href="/dev"><Arrow direction="left" />Retour aux projets DEV</a>
+      {creativeProject && <a class="cross-link" href={`/projets/${creativeProject.slug}`}>Voir la création<Arrow /></a>}
     </nav>
 
     <!-- Introduction toujours renseignée à partir des données déjà existantes. -->
@@ -345,6 +349,10 @@ const projectStructuredData = {
   .project-detail { width: min(920px, calc(100% - clamp(2rem, 5vw, 6rem))); margin: 0 auto; padding: 0 0 clamp(3rem, 8vw, 7rem); }
   .project-navigation { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 clamp(3rem, 7vw, 6rem); }
   .back-link, .project-action { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 46px; padding: .75rem 1rem; border: 1px solid rgba(154, 245, 127, .48); border-radius: 999px; color: #9af57f; font-weight: 650; text-align: center; text-decoration: none; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+  /* Passage vers l'univers CRÉA : son orange, texte encre. */
+  .cross-link { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 46px; padding: .75rem 1rem; border: 1px solid var(--orange); border-radius: 999px; background: var(--orange); color: var(--ink); font-weight: 650; text-decoration: none; transition: background-color .2s ease, color .2s ease; }
+  .cross-link:hover { background: transparent; color: var(--orange); }
+  .cross-link:focus-visible { outline: 3px solid #9af57f; outline-offset: 4px; }
   .back-link:hover, .project-action:hover { border-color: #0000FF; background: #0000FF; color: #9af57f; }
   .back-link:focus-visible, .project-action:focus-visible { outline: 3px solid #9af57f; outline-offset: 4px; }
   .project-intro { max-width: 760px; padding-bottom: clamp(2rem, 5vw, 4rem); border-bottom: 1px solid #213d32; }

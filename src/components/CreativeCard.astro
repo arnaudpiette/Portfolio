@@ -1,0 +1,93 @@
+---
+// Carte d'un projet CRÉA : image, nom toujours visible, détails au survol.
+import type { ProjectItem } from '../data/creativeProjects';
+import CoverImage from './CoverImage.astro';
+
+interface Props {
+  project: ProjectItem;
+  // Carte de la sélection : nom plus grand.
+  featured?: boolean;
+  // Images visibles dès l'arrivée : chargées sans attendre.
+  priority?: boolean;
+  desktopWidth?: number;
+  phoneWidth?: number;
+}
+
+const { project, featured = false, priority = false, desktopWidth, phoneWidth } = Astro.props;
+---
+
+<article class:list={['project-card', { 'is-featured': featured }]} data-project-card data-categories={project.tags.map((tag) => tag.id).join(' ')}>
+  <a class="project-link" href={`/projets/${project.slug}`}>
+    <div class="project-media" style={`background:${project.accent};`}>
+      {project.cover && <CoverImage src={project.cover} loading={priority ? 'eager' : 'lazy'} desktopWidth={desktopWidth} phoneWidth={phoneWidth} />}
+      {(project.isNew || project.devSlug) && (
+        <div class="project-badges">
+          {project.isNew && <span class="new-badge">New</span>}
+          {project.devSlug && <span class="hybrid-badge">CRÉA + DEV</span>}
+        </div>
+      )}
+    </div>
+    <div class="project-content">
+      <h3>{project.title}</h3>
+      <div class="project-tags">{project.tags.map((tag) => <span>{tag.label}</span>)}</div>
+      <span class="project-cta" aria-hidden="true">Voir le projet</span>
+    </div>
+  </a>
+</article>
+
+<style>
+  .project-card { position: relative; display: flex; min-width: 0; overflow: hidden; border: 1px solid var(--ink-line); border-radius: 24px; background: #fff; transition: transform .2s ease, border-color .2s ease; }
+  .project-card.is-hidden { display: none; }
+  .project-card:hover { transform: translateY(-4px); border-color: var(--orange); }
+  .project-link { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; color: var(--ink); text-decoration: none; }
+  .project-link:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; border-radius: 24px; }
+
+  /* L'image garde un format carré et s'étire si la carte est plus haute (projet principal). */
+  .project-media { position: relative; flex: 1 1 auto; aspect-ratio: 1 / 1; overflow: hidden; }
+  .project-media :global(img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .project-media::after { position: absolute; inset: 0; content: ''; background: var(--orange); opacity: 0; transition: opacity .25s ease; }
+
+  .project-badges { position: absolute; z-index: 1; bottom: 1rem; left: 1rem; display: flex; flex-wrap: wrap; gap: .4rem; transition: opacity .2s ease; }
+  .project-badges span { padding: .5rem .8rem; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .1em; line-height: 1; text-transform: uppercase; }
+  .new-badge { background: var(--orange); color: var(--ink); }
+  .hybrid-badge { background: var(--blue); color: #fff; }
+
+  /* Le nom reste en place ; au survol, la carte devient orange et révèle les expertises. */
+  .project-content { flex: none; padding: .85rem 1.1rem .95rem; transition: background-color .25s ease; }
+  .project-content h3 { margin: 0; font-size: clamp(1rem, 1.35vw, 1.25rem); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+  .is-featured h3 { font-size: clamp(1.25rem, 1.9vw, 1.75rem); letter-spacing: -.035em; }
+  /* Avec un filtre actif, toutes les cartes ont la même taille. */
+  :global(.is-filtered) .project-content h3 { font-size: clamp(1rem, 1.35vw, 1.25rem); letter-spacing: -.02em; }
+  .project-tags { position: absolute; z-index: 1; top: 1.2rem; right: 1.1rem; left: 1.1rem; display: flex; flex-wrap: wrap; gap: .35rem .75rem; opacity: 0; transform: translateY(8px); transition: opacity .25s ease, transform .25s ease; }
+  .project-tags span { font-size: clamp(.702rem, .99vw, .81rem); letter-spacing: .14em; text-transform: uppercase; }
+  .project-cta { position: absolute; z-index: 1; right: 1.1rem; bottom: 1rem; font-size: .943rem; opacity: 0; transition: opacity .25s ease; }
+  .project-cta::after { display: inline-block; margin-left: .35em; content: ''; width: .85em; height: .85em; vertical-align: -.05em; background-color: currentColor; -webkit-mask: var(--arrow-up-right) center / contain no-repeat; mask: var(--arrow-up-right) center / contain no-repeat; }
+
+  @media (hover: hover) {
+    .project-link:is(:hover, :focus-visible) .project-media::after { opacity: 1; }
+    .project-link:is(:hover, :focus-visible) .project-badges { opacity: 0; }
+    .project-link:is(:hover, :focus-visible) .project-content { background: var(--orange); }
+    .project-link:is(:hover, :focus-visible) .project-tags { opacity: 1; transform: none; }
+    .is-featured .project-link:is(:hover, :focus-visible) .project-cta { opacity: 1; }
+  }
+
+  /* Écran tactile : pas de survol, les expertises des projets choisis restent affichées sous le nom. */
+  @media (hover: none) {
+    .project-card:hover { transform: none; }
+    .project-tags { display: none; }
+    .is-featured .project-tags { position: static; display: flex; margin-top: .55rem; opacity: 1; transform: none; }
+    .is-featured .project-tags span:nth-child(n+5) { display: none; }
+    .project-cta { display: none; }
+    .project-link:active .project-content { background: rgba(255, 106, 0, .16); }
+  }
+  @media (max-width: 560px) {
+    .is-featured:not(:first-child) .project-media { aspect-ratio: 4 / 3; }
+    :global(.is-filtered) .is-featured .project-media { aspect-ratio: 1 / 1; }
+    .is-featured .project-content { padding: 1.05rem 1.15rem 1.2rem; }
+    .is-featured h3 { font-size: clamp(1.7rem, 8vw, 2.4rem); line-height: 1; letter-spacing: -.045em; }
+    :global(.is-filtered) .is-featured .project-tags { display: none; }
+    :global(.is-filtered) .is-featured .project-content { padding: .7rem .8rem .8rem; }
+    .project-card:not(.is-featured) { border-radius: 18px; }
+    .project-card:not(.is-featured) .project-content { padding: .7rem .8rem .8rem; }
+  }
+</style>

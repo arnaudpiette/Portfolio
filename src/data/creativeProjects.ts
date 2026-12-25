@@ -18,6 +18,8 @@ export interface ProjectItem {
   cover?: string;
   // Site en ligne, affiché par un bouton en fin de fiche.
   siteUrl?: string;
+  // Slug de la fiche DEV du même projet : relie les deux fiches dans les deux sens et affiche « CRÉA + DEV » sur les cartes.
+  devSlug?: string;
   // "gallery" affiche la mosaïque. "video" affiche directement YouTube/Vimeo.
   mediaType?: 'gallery' | 'video';
   video?: ProjectVideo;
@@ -148,6 +150,7 @@ export const fallbackProjects: ProjectItem[] = [
     accent: 'linear-gradient(135deg, #0d0d0d 0%, #2a0a0a 55%, #ee2a24 100%)',
     cover: '/projets/venere/cover.jpg',
     siteUrl: 'https://vener-magazine.fr',
+    devSlug: 'venere',
     // Chaque média garde ses vraies proportions grâce à son format (grille dédiée dans ProjectMosaic).
     media: [
       { src: '/projets/venere/site-accueil.webp', format: 'ecran', alt: "Page d’accueil du média VÉNÈR. : logo noir au point rouge et portrait à l’encre d’une femme tatouée de ronces" },
@@ -300,9 +303,9 @@ export const fallbackProjects: ProjectItem[] = [
       { id: 'video', label: 'Vidéo' },
       { id: 'dc', label: 'DC' },
       { id: 'da', label: 'DA' },
-      { id: 'Digital', label: 'Digital' },
+      { id: 'digital', label: 'Digital' },
     ],
-    subtitle: 'DECATHLON - Campagen RH',
+    subtitle: 'DECATHLON - Campagne RH',
     description: 'Comment aider un nouveau magasin à recruter des salariés dans son environnement local pour le dynamiser ?',
     detailTitle: '',
     detailText: 'Présentation du projet, de sa direction artistique et de sa réalisation.',
@@ -692,3 +695,6 @@ export const filters = [
   { id: 'print', label: 'Print' },
   { id: 'video', label: 'Vidéo' },
 ];
+
+// Projets mis en avant sur la page CRÉA, dans l'ordre d'affichage ; le premier occupe quatre cases. Les autres vont dans les archives.
+export const featuredSlugs = ['venere', 'call-of-light', 'drmilou-app', 'dunk-ton-cv', 'ibm', 'harley'];

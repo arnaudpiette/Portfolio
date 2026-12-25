@@ -1,7 +1,7 @@
 ---
 import Arrow from './Arrow.astro';
 // Bandeau de disponibilité affiché sous la signature des pages CRÉA et DEV :
-// ce que je cherche, la preuve en une ligne et les trois actions utiles à un recruteur.
+// ce que je cherche et les trois actions utiles à un recruteur. La preuve est sous le slogan (ProofLine).
 import { profile } from '../data/profile';
 
 interface Props {
@@ -15,7 +15,6 @@ const { theme = 'light', placement = 'top' } = Astro.props;
 
 <section class:list={['availability', `availability-${theme}`, `availability-${placement}`]} aria-label="Disponibilité et contact">
   <p class="availability-status"><span class="availability-dot" aria-hidden="true"></span>{profile.availability}</p>
-  <p class="availability-proof">{profile.proof}</p>
   <div class="availability-actions">
     <!-- Ouvre le dialogue de contact déjà présent sur la page (PortfolioOverlays). -->
     <button class="availability-action availability-action-primary" type="button" data-overlay-open="portfolio-contact-dialog">Me contacter</button>
@@ -52,13 +51,6 @@ const { theme = 'light', placement = 'top' } = Astro.props;
     border-radius: 50%;
     background: var(--availability-accent);
     box-shadow: 0 0 0 0 var(--availability-accent);
-  }
-  .availability-proof {
-    margin: 1rem auto 0;
-    max-width: 40rem;
-    color: var(--availability-text);
-    font-size: clamp(1rem, 1.6vw, 1.15rem);
-    line-height: 1.5;
   }
   .availability-actions {
     display: flex;

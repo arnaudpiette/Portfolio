@@ -10,19 +10,22 @@ interface Props {
   loading?: 'eager' | 'lazy';
   // Nombre de colonnes de la grille entre 561 et 1100 px (4 au-delà).
   tabletColumns?: 3 | 4;
+  // Largeur de la carte en % de l'écran, si elle diffère de la grille à quatre colonnes.
+  desktopWidth?: number;
+  phoneWidth?: number;
 }
 
-const { src, alt = '', class: className, loading = 'lazy', tabletColumns = 4 } = Astro.props;
+const { src, alt = '', class: className, loading = 'lazy', tabletColumns = 4, desktopWidth = 24, phoneWidth = 94 } = Astro.props;
 const entry = (thumbnails as Record<string, { width: number; height: number; variants: { src: string; width: number }[] }>)[src];
 
 // L'image remplit une carte carrée (4:3 sur téléphone) : une image plus large que la carte s'affiche agrandie, d'où ce facteur.
 const ratio = entry ? entry.width / entry.height : 1;
 const vw = (base: number, cardRatio: number) => `${Math.ceil(base * Math.max(1, ratio / cardRatio))}vw`;
 const sizes = [
-  `(max-width: 560px) ${vw(94, 4 / 3)}`,
+  `(max-width: 560px) ${vw(phoneWidth, 4 / 3)}`,
   `(max-width: 950px) and (max-height: 560px) and (orientation: landscape) ${vw(48, 4 / 3)}`,
-  `(max-width: 1100px) ${vw(tabletColumns === 3 ? 32 : 24, 1)}`,
-  vw(24, 1),
+  `(max-width: 1100px) ${vw(Math.max(desktopWidth, tabletColumns === 3 ? 32 : 24), 1)}`,
+  vw(desktopWidth, 1),
 ].join(', ');
 const fallback = entry && (entry.variants.find((variant) => variant.width >= 720) ?? entry.variants.at(-1));
 ---

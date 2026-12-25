@@ -2,6 +2,7 @@
 import Arrow from '../../components/Arrow.astro';
 // Charge les données et composants nécessaires aux pages détail de projets.
 import { fallbackProjects } from '../../data/creativeProjects';
+import { devProjects } from '../../data/devProjects';
 import { creativeLogos } from '../../data/creativeSkills';
 import ProjectMosaic from '../../components/ProjectMosaic.astro';
 import ExternalVideoPlayer from '../../components/ExternalVideoPlayer.astro';
@@ -21,6 +22,8 @@ export function getStaticPaths() {
 // Prépare le projet courant, ses vidéos et son éventuelle variante IBM.
 const { project } = Astro.props;
 const projectVideos = project.videos ?? (project.video ? [project.video] : []);
+// Fiche DEV du même projet, si elle existe.
+const devProject = devProjects.find((item) => item.slug === project.devSlug);
 const isIbm = project.slug === 'ibm';
 const socialImage = project.cover ?? '/projets/call-of-light/cover.jpg';
 const projectStructuredData = {
@@ -51,6 +54,7 @@ const projectStructuredData = {
     <main>
       <nav class="project-navigation" aria-label="Navigation du projet">
         <a class="back-link" href="/creative"><Arrow direction="left" />Retour aux projets CRÉA</a>
+        {devProject && <a class="cross-link" href={`/dev/projets/${devProject.slug}`}>Voir le développement<Arrow /></a>}
       </nav>
       {isIbm ? (
         <>
@@ -73,9 +77,10 @@ const projectStructuredData = {
         <ProjectMosaic project={project} />
       )}
 
-      {project.siteUrl && (
+      {(project.siteUrl || devProject) && (
         <nav class="project-actions" aria-label={`Liens du projet ${project.title}`}>
-          <a class="back-link" href={project.siteUrl} target="_blank" rel="noopener noreferrer"><span>Visiter le site {project.title}&nbsp;<Arrow /></span></a>
+          {devProject && <a class="cross-link" href={`/dev/projets/${devProject.slug}`}>Voir le développement de {project.title}<Arrow /></a>}
+          {project.siteUrl && <a class="back-link" href={project.siteUrl} target="_blank" rel="noopener noreferrer"><span>Visiter le site {project.title}&nbsp;<Arrow /></span></a>}
         </nav>
       )}
     
@@ -95,8 +100,12 @@ const projectStructuredData = {
   body { margin: 0; }
   main { width: calc(100% - clamp(2rem, 5vw, 6rem)); margin: 0 auto; }
   a { color: inherit; text-decoration: none; }
-  .project-navigation { display: flex; margin: 0 0 clamp(2rem, 5vw, 4rem); }
+  .project-navigation { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 clamp(2rem, 5vw, 4rem); }
   .back-link { display: inline-flex; align-items: center; gap: .6rem; padding: .6rem .9rem; border: 1px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--paper); transition: color .2s ease, background .2s ease, border-color .2s ease; }
+  /* Passage vers l'autre univers : bleu commun. */
+  .cross-link { display: inline-flex; align-items: center; gap: .6rem; padding: .6rem .9rem; border: 1px solid var(--blue); border-radius: 999px; background: var(--blue); color: #fff; transition: color .2s ease, background .2s ease; }
+  .cross-link:hover { background: transparent; color: var(--blue); }
+  .cross-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
   .back-link:hover { border-color: var(--orange); background: var(--orange); color: var(--ink); }
   .back-link:active { border-color: var(--ink); }
   .back-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
