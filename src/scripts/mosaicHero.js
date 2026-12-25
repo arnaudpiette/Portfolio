@@ -1,6 +1,7 @@
-// Mosaïque interactive de la page d'accueil (test) :
-// à gauche les outils de création en noir, à droite des fragments de code en bleu.
-// Le pointeur écarte, fait tourner et mélange les pictos ; ils reviennent lentement à leur place après un temps de repos.
+// Mosaïque interactive de la page d'accueil : outils de création en haut, fragments de code en bas.
+// Côté CRÉA, le pointeur disperse et fait tourner les pictos. Côté DEV, il les range : les fragments proches écrivent une ligne de code.
+// Un élément qui traverse la ligne centrale se traduit dans l'autre langage. Tout revient ensuite lentement à sa place.
+import { TO_CODE, TO_TOOL, LINES } from './mosaicLexicon.js';
 
 const INK = '#111111';
 const BLUE = '#0000ff';
@@ -11,6 +12,7 @@ const ORANGE = '#ff6a00';
 const DEV_GREEN = '#9af57f';
 const DEV_NIGHT = '7, 16, 13';
 const HOT = { crea: ORANGE, dev: DEV_GREEN };
+const BASE = { crea: INK, dev: BLUE };
 
 // Pictos en trait, grille 24 × 24 (même dessin que les icônes du site : trait arrondi).
 const CREA_ICONS = {
@@ -264,6 +266,20 @@ const AMBIENT_DURATION = 5000;
 const SETTLE_TICKS = 360;
 // Certains pictos sont coupés par le bord : leur place est jusqu'à 8 px hors cadre, les parois doivent la laisser accessible.
 const EDGE = 8;
+// Une ligne de code reste écrite ce temps-là après le dernier passage du pointeur.
+const LINE_LIFE = 2600;
+// Largeur d'un caractère de JetBrains Mono, en proportion du corps.
+const MONO_ADVANCE = 0.6;
+// Durée d'ouverture du cercle au clic, partagée avec la transition de MosaicHero.astro.
+export const BLOOM_DURATION = 620;
+
+// Équivalent d'un picto dans l'autre univers.
+const toolNames = Object.keys(CREA_ICONS);
+function twinShape(item) {
+  if (item.side === 'crea') return { type: 'text', id: TO_CODE[item.shape.id] ?? '<svg>' };
+  const id = TO_TOOL[item.shape.id] ?? toolNames[item.i % toolNames.length];
+  return { type: 'icon', id, icon: CREA_ICONS[id] };
+}
 
 export function initMosaicHero(root) {
   const canvas = root.querySelector('canvas');
@@ -291,6 +307,12 @@ export function initMosaicHero(root) {
   let nextWave = 0;
   let waveSide = 0;
   const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false, movedAt: 0 };
+  let orb = null;
+  let lines = [];
+  let lineIndex = Math.floor(Math.random() * LINES.length);
+  let lastLine = 0;
+  let bloomStart = 0;
+  let lastCrossing = 0;
 
   // Construit la mosaïque : une grille irrégulière dont chaque case reçoit un picto, orienté au hasard.
   // Prépare les versions colorées (survol) quand le navigateur est libre, pour que le premier survol ne saccade pas.
@@ -326,11 +348,13 @@ export function initMosaicHero(root) {
     // Zone laissée libre autour du cercle d'entrée (ou, à défaut, des cartes).
     const orbEl = root.querySelector('[data-mosaic-orb]');
     const orbRect = orbEl?.getBoundingClientRect();
-    const orb = orbRect && { x: orbRect.left - rect.left + orbRect.width / 2, y: orbRect.top - rect.top + orbRect.height / 2, r: orbRect.width / 2 + 10 };
-    const holes = orb ? [] : cards.map((card) => {
-      const r = card.getBoundingClientRect();
-      return { left: r.left - rect.left - 6, right: r.right - rect.left + 6, top: r.top - rect.top - 6, bottom: r.bottom - rect.top + 6 };
+    orb = orbRect && { x: orbRect.left - rect.left + orbRect.width / 2, y: orbRect.top - rect.top + orbRect.height / 2, r: orbRect.width / 2 + 10 };
+    // Le logo et le badge aussi : aucun picto n'est coupé par leur fond.
+    const holes = [...(orb ? [] : cards), ...root.querySelectorAll('[data-mosaic-clear]')].map((element) => {
+      const r = element.getBoundingClientRect();
+      return { left: r.left - rect.left, right: r.right - rect.left, top: r.top - rect.top, bottom: r.bottom - rect.top };
     });
+    lines = [];
 
     // Choisit un picto pour un côté et un facteur de taille k : renvoie sa forme, sa taille de référence et ses dimensions affichées.
     const choose = (crea, k) => {
@@ -388,7 +412,6 @@ export function initMosaicHero(root) {
     };
     const tryPlace = (hx, hy, k) => {
       if (hx < -8 || hx > width + 8 || hy < -8 || hy > height + 8) return;
-      if (holes.some((h) => hx > h.left && hx < h.right && hy > h.top && hy < h.bottom)) return;
       if (orb && (hx - orb.x) ** 2 + (hy - orb.y) ** 2 < orb.r ** 2) return;
       const crea = vertical ? hy < height / 2 : hx < width / 2;
       const pickd = choose(crea, k);
@@ -399,6 +422,10 @@ export function initMosaicHero(root) {
       const hw = pickd.w / 2 + gap / 2;
       const hh = pickd.h / 2 + gap / 2;
       const box = { x: hx, y: hy, hw, hh, ax: [cos, sin], ay: [-sin, cos], r: Math.hypot(hw, hh) };
+      // Emprise réelle du picto incliné, pour qu'il ne passe pas sous le logo ou le badge.
+      const ex = Math.abs(cos) * hw + Math.abs(sin) * hh;
+      const ey = Math.abs(sin) * hw + Math.abs(cos) * hh;
+      if (holes.some((h) => hx + ex > h.left && hx - ex < h.right && hy + ey > h.top && hy - ey < h.bottom)) return;
       const x0 = Math.floor((hx - box.r) / bucket);
       const x1 = Math.floor((hx + box.r) / bucket);
       const y0 = Math.floor((hy - box.r) / bucket);
@@ -421,6 +448,8 @@ export function initMosaicHero(root) {
       // donc rien ne se repousse au repos ; la masse suit la surface du picto.
       items.push({
         ...pickd, side: crea ? 'crea' : 'dev', x: hx, y: hy, hx, hy, ha: angle, a: angle, vx: 0, vy: 0, va: 0, rest: 0,
+        // Traduction en cours : forme affichée à la place (to), avancement (mix) et place dans une ligne de code (slot).
+        to: null, mix: 0, slot: null, word: false, fly: 0,
         i: items.length, r: Math.min(pickd.w, pickd.h) / 2, m: pickd.w * pickd.h,
       });
     };
@@ -459,26 +488,119 @@ export function initMosaicHero(root) {
       else ctx.fillRect(width / 2, 0, width / 2, height);
     }
     for (const item of items) {
-      const { w, h } = item;
       const cos = Math.cos(item.a);
       const sin = Math.sin(item.a);
       ctx.setTransform(cos * dpr, sin * dpr, -sin * dpr, cos * dpr, item.x * dpr, item.y * dpr);
-      const level = heat[item.side];
-      // Fondu entre la couleur de base et la couleur de survol de l'univers.
-      if (level > 0.01) {
-        const hot = getSprite(item.shape, item.tier, HOT[item.side], dpr);
-        if (level < 0.99) {
-          ctx.globalAlpha = 1 - level;
-          blit(item.sprite, w, h);
-        }
-        ctx.globalAlpha = Math.min(1, level);
-        blit(hot, w, h);
-        ctx.globalAlpha = 1;
-      } else {
-        blit(item.sprite, w, h);
+      // La couleur suit la moitié où se trouve le picto, pas celle d'où il vient.
+      const half = item.y < height / 2 ? 'crea' : 'dev';
+      if (item.mix < 0.99) paint(item, half, 1 - item.mix, 1 - item.mix * 0.4);
+      if (item.mix > 0.01) paint(item.to, half, item.mix, 0.6 + item.mix * 0.4);
+    }
+    // Curseur de saisie au bout de la dernière ligne.
+    const line = lines[lines.length - 1];
+    if (line && Math.floor((performance.now() - line.born) / 450) % 2 === 0) {
+      const last = line.slots.filter((slot) => slot.item.x > slot.x - 6 && slot.item.mix > 0.6).pop();
+      if (last) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = heat.dev > 0.5 ? DEV_GREEN : BLUE;
+        ctx.fillRect(last.x + last.w / 2 + 2, line.y - line.size * 0.58, 2, line.size * 1.16);
       }
     }
   }
+
+  // Dessine une forme avec le fondu entre la couleur de base et la couleur de survol de la moitié.
+  function paint(look, half, alpha, scale) {
+    const level = heat[half];
+    const w = look.w * scale;
+    const h = look.h * scale;
+    if (level < 0.99) {
+      const sprite = look.side === half ? look.sprite : getSprite(look.shape, look.tier, BASE[half], dpr);
+      ctx.globalAlpha = alpha * (level > 0.01 ? 1 - level : 1);
+      blit(sprite, w, h);
+    }
+    if (level > 0.01) {
+      ctx.globalAlpha = alpha * Math.min(1, level);
+      blit(getSprite(look.shape, look.tier, HOT[half], dpr), w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Prépare l'affichage d'une forme de remplacement à une taille donnée.
+  function lookOf(shape, size) {
+    const text = shape.type === 'text';
+    const tier = size > (text ? 12.5 : 19) ? 'hi' : 'lo';
+    const sprite = getSprite(shape, tier, INK, dpr);
+    const scale = size / (text ? TEXT_REF[tier] : REF[tier]);
+    return { shape, tier, w: sprite.width * scale, h: sprite.height * scale };
+  }
+
+  function releaseLine(line) {
+    for (const { item } of line.slots) {
+      item.slot = null;
+      // Il perd d'abord son mot de la ligne avant toute nouvelle traduction.
+      item.word = true;
+      item.rest = 241;
+    }
+    lines = lines.filter((other) => other !== line);
+  }
+
+  // Écrit une ligne de code à la hauteur demandée, avec les fragments les plus proches.
+  function writeLine(px, py, now) {
+    const half = height / 2;
+    const size = small ? 15 : 23;
+    const rowHeight = size * 1.8;
+    const y = Math.max(half + rowHeight * 0.8, Math.min(height - rowHeight * 0.8, half + Math.round((py - half) / rowHeight) * rowHeight));
+    // Le cercle d'entrée masque le canvas : la ligne tient entièrement d'un côté ou de l'autre.
+    let from = 14;
+    let to = width - 14;
+    const reach = orb ? orb.r + rowHeight / 2 : 0;
+    if (orb && Math.abs(y - orb.y) < reach) {
+      const chord = Math.sqrt(reach ** 2 - (y - orb.y) ** 2) + 10;
+      if (px < orb.x) to = orb.x - chord;
+      else from = orb.x + chord;
+    }
+    const advance = size * MONO_ADVANCE;
+    let text = null;
+    for (let i = 0; i < LINES.length && !text; i += 1) {
+      const candidate = LINES[(lineIndex + i) % LINES.length];
+      if (candidate.length * advance <= to - from) {
+        text = candidate;
+        lineIndex = (lineIndex + i + 1) % LINES.length;
+      }
+    }
+    if (!text) return;
+    const length = text.length * advance;
+    const x = Math.max(from, Math.min(to - length, px - length / 2));
+    for (const line of [...lines]) if (Math.abs(line.y - y) < rowHeight && line.x < x + length + 20 && line.x + line.length > x - 20) releaseLine(line);
+    if (lines.length >= (small ? 1 : 3)) releaseLine(lines[0]);
+    const line = { x, y, length, size, born: now, until: now + LINE_LIFE, slots: [] };
+    let column = 0;
+    for (const word of text.split(' ')) {
+      const slot = { x: x + (column + word.length / 2) * advance, w: word.length * advance, at: now + column * 14 };
+      column += word.length + 1;
+      let best = null;
+      let bestDistance = Infinity;
+      for (const item of items) {
+        if (item.slot || item.side !== 'dev' || item.y < half) continue;
+        const distance = (item.x - slot.x) ** 2 + (item.y - y) ** 2;
+        if (distance < bestDistance) { best = item; bestDistance = distance; }
+      }
+      if (!best) break;
+      slot.item = best;
+      best.slot = slot;
+      best.to = lookOf({ type: 'text', id: word }, size);
+      line.slots.push(slot);
+    }
+    lines.push(line);
+    lastLine = now;
+  }
+
+  const turnTo = (item, angle) => {
+    let da = (angle - item.a) % (Math.PI * 2);
+    if (da > Math.PI) da -= Math.PI * 2;
+    if (da < -Math.PI) da += Math.PI * 2;
+    return da;
+  };
 
   // Physique : répulsion autour du pointeur, entraînement dans le sens du geste, frottement, puis retour lent.
   // Onde de choc : écarte les pictos autour d'un point, ils se percutent ensuite entre eux.
@@ -502,11 +624,13 @@ export function initMosaicHero(root) {
     const size = small ? 48 : 64;
     const grid = new Map();
     for (const item of items) {
+      if (item.slot || item.fly) continue;
       const key = `${Math.floor(item.x / size)},${Math.floor(item.y / size)}`;
       if (!grid.has(key)) grid.set(key, []);
       grid.get(key).push(item);
     }
     for (const a of items) {
+      if (a.slot || a.fly) continue;
       const cx = Math.floor(a.x / size);
       const cy = Math.floor(a.y / size);
       for (let gx = cx - 1; gx <= cx + 1; gx += 1) {
@@ -519,6 +643,27 @@ export function initMosaicHero(root) {
             const dy = b.y - a.y;
             const dist = Math.hypot(dx, dy) || 0.01;
             const min = a.r + b.r;
+            // Mots rangés ou traduits : on compare leurs emprises réelles, pour qu'ils ne se superposent pas.
+            const flat = Math.abs(Math.sin(a.a)) < 0.25 && Math.abs(Math.sin(b.a)) < 0.25;
+            const translated = a.mix > 0.3 || b.mix > 0.3;
+            if (a.rest < 200 && b.rest < 200 && (flat || translated) && a.y > height / 2 && b.y > height / 2) {
+              const [aw, ah] = a.mix > 0.3 ? [a.to.w, a.to.h] : [a.w, a.h];
+              const [bw, bh] = b.mix > 0.3 ? [b.to.w, b.to.h] : [b.w, b.h];
+              const ox = (aw + bw) / 2 + 4 - Math.abs(dx);
+              const oy = (ah + bh) * 0.42 - Math.abs(dy);
+              if (ox > 0 && oy > 0) {
+                // On écarte par le plus court chemin ; le plus petit des deux cède la place.
+                const share = (bw * bh) / (aw * ah + bw * bh);
+                if (oy < ox * 0.8) {
+                  const push = Math.min(oy, 8) * 0.3 * (dy < 0 ? -1 : 1);
+                  a.y -= push * share; b.y += push * (1 - share);
+                } else {
+                  const push = Math.min(ox, 12) * 0.3 * (dx < 0 ? -1 : 1);
+                  a.x -= push * share; b.x += push * (1 - share);
+                }
+                
+              }
+            }
             if (dist >= min) continue;
             const nx = dx / dist;
             const ny = dy / dist;
@@ -559,10 +704,14 @@ export function initMosaicHero(root) {
   function tick(now) {
     const live = ambient && now < ambientUntil;
     if (pointer.active && now - pointer.movedAt > POINTER_IDLE) leave();
-    calm = pointer.active || live ? 0 : calm + 1;
+    for (const line of [...lines]) if (now > line.until) releaseLine(line);
+    calm = pointer.active || live || lines.length || bloomStart ? 0 : calm + 1;
     const settling = calm > SETTLE_TICKS;
     const radius = small ? 78 : 120;
-    let moving = false;
+    let moving = lines.length > 0 || bloomStart > 0;
+    const half = height / 2;
+    const writing = pointer.active && pointer.y > half;
+    if (writing) orderAt(pointer.x, pointer.y, now);
     for (const side of ['crea', 'dev']) {
       if (Math.abs(heatTarget[side] - heat[side]) > 0.005) {
         heat[side] += (heatTarget[side] - heat[side]) * 0.2;
@@ -574,10 +723,56 @@ export function initMosaicHero(root) {
       waveSide = 1 - waveSide;
       const x = vertical ? Math.random() * width : (waveSide + Math.random()) * (width / 2);
       const y = vertical ? (waveSide + Math.random()) * (height / 2) : Math.random() * height;
-      shock(x, y, small ? 120 : 170, small ? 6 : 8);
+      // Côté DEV, l'onde laisse place à une ligne qui s'écrit seule.
+      if (y > half) writeLine(x, Math.max(y, orb ? orb.y + orb.r + 30 : y), now);
+      else shock(x, y, small ? 120 : 170, small ? 6 : 8);
       nextWave = now + 1400 + Math.random() * 1400;
     }
+    const bloom = bloomStart ? bloomRadius((now - bloomStart) / BLOOM_DURATION) + 50 : 0;
     for (const item of items) {
+      if (item.slot) {
+        // Chaque mot rejoint sa place à son tour, comme une ligne que l'on tape.
+        if (now < item.slot.at) continue;
+        const line = lines.find((other) => other.slots.includes(item.slot));
+        item.x += (item.slot.x - item.x) * 0.17;
+        item.y += (line.y - item.y) * 0.17;
+        item.a += turnTo(item, 0) * 0.2;
+        item.vx = item.vy = item.va = 0;
+        item.fly = 0;
+        item.mix += (1 - item.mix) * 0.2;
+        continue;
+      }
+      if (item.fly) item.fly -= 1;
+      // Traduction : dès qu'un picto est nettement passé de l'autre côté de la ligne, il change de langage.
+      const crossed = item.side === 'crea' ? item.y > half + 5 : item.y < half - 5;
+      if (crossed && item.mix < 0.02) item.to = lookOf(twinShape(item), item.side === 'crea' ? (small ? 13 : 17) : (small ? 19 : 26));
+      if (item.mix < 0.02) item.word = false;
+      const translate = crossed && !item.word;
+      if (item.to) {
+        item.mix += ((translate ? 1 : 0) - item.mix) * 0.14;
+        // Un outil devenu mot se redresse pour être lu.
+        if (crossed && item.side === 'crea') item.va += turnTo(item, 0) * 0.02;
+        if (!translate && item.mix < 0.02) { item.mix = 0; item.to = null; }
+        else if (item.mix < 0.98) moving = true;
+      }
+      // Les fragments voisins s'écartent pour laisser la ligne lisible.
+      for (const line of lines) {
+        const clear = line.size * 0.95 + Math.min(item.h, item.r * 2) / 2 + 4;
+        const dy = item.y - line.y;
+        const side = Math.min(item.w / 2, 26) + 6;
+        if (Math.abs(dy) < clear && item.x > line.x - side && item.x < line.x + line.length + side) {
+          item.vy += (dy < 0 ? -1 : 1) * (clear - Math.abs(dy)) * 0.16;
+          item.va += turnTo(item, 0) * 0.03;
+          item.rest = 0;
+        }
+      }
+      // Ouverture du cercle au clic : les pictos sont balayés vers l'extérieur.
+      if (bloom) {
+        const dx = item.x - orb.x;
+        const dy = item.y - orb.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist < bloom) { item.vx += (dx / dist) * 5; item.vy += (dy / dist) * 5; item.va += (Math.random() - 0.5) * 0.08; }
+      }
       if (live) {
         // Vibration légère, comme des pictos posés sur une table qui tremble.
         item.vx += (Math.random() - 0.5) * 0.35;
@@ -588,7 +783,18 @@ export function initMosaicHero(root) {
         const dx = item.x - pointer.x;
         const dy = item.y - pointer.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < radius) {
+        if (item.fly) {
+          // En plein vol au-dessus de la ligne : le pointeur ne le freine pas.
+        } else if (writing) {
+          // Côté DEV, la souris range : les fragments se redressent et se calent sur des lignes régulières.
+          if (dist < radius * 1.5 && item.y > half) {
+            const force = 1 - dist / (radius * 1.5);
+            const row = half + Math.round((item.y - half) / 27) * 27;
+            item.va += turnTo(item, 0) * 0.03 * force;
+            item.vy += (row - item.y) * 0.02 * force;
+            item.rest = 0;
+          }
+        } else if (dist < radius) {
           const force = (1 - dist / radius) ** 2;
           const nx = dist > 0.01 ? dx / dist : Math.random() - 0.5;
           const ny = dist > 0.01 ? dy / dist : Math.random() - 0.5;
@@ -603,16 +809,14 @@ export function initMosaicHero(root) {
       if (settling || item.rest > (ambient ? 50 : 240)) {
         item.vx += (item.hx - item.x) * 0.0025;
         item.vy += (item.hy - item.y) * 0.0025;
-        let da = (item.ha - item.a) % (Math.PI * 2);
-        if (da > Math.PI) da -= Math.PI * 2;
-        if (da < -Math.PI) da += Math.PI * 2;
-        item.va += da * 0.002;
+        item.va += turnTo(item, item.ha) * 0.002;
       }
       item.vx *= 0.9;
       item.vy *= 0.9;
     }
     if (!settling) collide();
     for (const item of items) {
+      if (item.slot) continue;
       item.va *= 0.9;
       item.x += item.vx;
       item.y += item.vy;
@@ -626,6 +830,21 @@ export function initMosaicHero(root) {
     idleFrames = moving || live ? 0 : idleFrames + 1;
   }
 
+  // Une nouvelle ligne s'écrit quand le pointeur arrive dans une zone encore vide ; sinon la ligne survolée reste en place.
+  function orderAt(x, y, now) {
+    if (orb && Math.hypot(x - orb.x, y - orb.y) < orb.r) return;
+    const near = lines.find((line) => Math.abs(line.y - y) < line.size * 2.6 && x > line.x - 50 && x < line.x + line.length + 50);
+    if (near) near.until = now + LINE_LIFE;
+    else if (now - lastLine > 260) writeLine(x, y, now);
+  }
+
+  // Rayon du cercle pendant l'ouverture : du cercle d'entrée jusqu'au coin le plus éloigné.
+  function bloomRadius(progress) {
+    const t = Math.min(1, Math.max(0, progress));
+    const end = Math.hypot(Math.max(orb.x, width - orb.x), Math.max(orb.y, height - orb.y));
+    return orb.r + (end - orb.r) * t * t * (3 - 2 * t);
+  }
+
   function wake() {
     if (!frame && !reducedMotion && !disposed) frame = requestAnimationFrame(step);
   }
@@ -637,6 +856,27 @@ export function initMosaicHero(root) {
     if (pointer.active) {
       pointer.vx = x - pointer.x;
       pointer.vy = y - pointer.y;
+      // En traversant la ligne centrale, le pointeur emporte quelques pictos avec lui.
+      const way = Math.sign(y - height / 2);
+      if (way !== Math.sign(pointer.y - height / 2) && performance.now() - lastCrossing > 250) {
+        lastCrossing = performance.now();
+        // Vitesse calculée pour qu'ils se posent de l'autre côté malgré le frottement.
+        const top = height / 2;
+        items
+          .filter((item) => !item.slot && !item.to && (way > 0 ? item.side === 'crea' : item.side === 'dev'))
+          .map((item) => ({ item, distance: Math.hypot(item.x - x, item.y - top) }))
+          .filter(({ distance }) => distance < 230)
+          .sort((p, q) => p.distance - q.distance)
+          .slice(0, small ? 4 : 9)
+          .forEach(({ item }) => {
+            item.vx = (x + (Math.random() - 0.5) * (small ? 130 : 260) - item.x) / 9;
+            item.vy = (top + way * (24 + Math.random() * 80) - item.y) / 9;
+            item.va += (Math.random() - 0.5) * 0.3;
+            item.rest = 0;
+            // Quelques instants sans choc, pour franchir la foule.
+            item.fly = 26;
+          });
+      }
     }
     pointer.x = x;
     pointer.y = y;
@@ -673,12 +913,20 @@ export function initMosaicHero(root) {
   root.addEventListener('pointermove', move, { passive: true });
   root.addEventListener('pointerdown', (event) => {
     move(event);
-    // Au toucher, une onde part du doigt : les pictos voisins s'écartent et se cognent.
-    if (event.pointerType !== 'mouse') shock(pointer.x, pointer.y, small ? 150 : 190, small ? 9 : 11);
+    // Au toucher côté CRÉA, une onde part du doigt : les pictos voisins s'écartent et se cognent. Côté DEV, une ligne s'écrit.
+    if (event.pointerType !== 'mouse' && pointer.y < height / 2) shock(pointer.x, pointer.y, small ? 150 : 190, small ? 9 : 11);
   }, { passive: true });
   root.addEventListener('pointerleave', leave);
   root.addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') leave(); });
   root.addEventListener('pointercancel', leave);
+  root.addEventListener('mosaic:bloom', () => {
+    if (!orb) return;
+    bloomStart = performance.now();
+    leave();
+    lines.forEach(releaseLine);
+    idleFrames = 0;
+    wake();
+  });
 
   // Reconstruit seulement si la taille change vraiment : l'observateur se déclenche aussi une fois au démarrage.
   let resizeTimer = 0;

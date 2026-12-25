@@ -9,7 +9,10 @@ const setupPortfolioPageEntry = () => {
   window.requestAnimationFrame(() => document.body.classList.add('is-portfolio-page-entering'));
 
   // Retire l'information après la transition pour ne pas influencer les navigations ultérieures entre pages internes.
-  window.setTimeout(() => delete document.documentElement.dataset.portfolioTransition, 450);
+  window.setTimeout(() => {
+    delete document.documentElement.dataset.portfolioTransition;
+    delete document.documentElement.dataset.bloom;
+  }, 450);
 };
 
 let switchViewportTop = null;

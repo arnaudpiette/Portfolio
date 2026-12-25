@@ -9,6 +9,8 @@ html[data-portfolio-transition='creative']::view-transition-old(root) { animatio
 html[data-portfolio-transition='dev']::view-transition-old(root) { animation: portfolio-home-exit-right 280ms cubic-bezier(.16, 1, .3, 1) both; }
 html[data-portfolio-transition='creative']::view-transition-new(root) { animation: portfolio-page-entry-left 360ms cubic-bezier(.16, 1, .3, 1) both; }
 html[data-portfolio-transition='dev']::view-transition-new(root) { animation: portfolio-page-entry-right 360ms cubic-bezier(.16, 1, .3, 1) both; }
+/* Après l'ouverture du cercle, l'écran a déjà la couleur de la page : seul son contenu apparaît, sans creux de lumière. */
+html[data-bloom][data-portfolio-transition]::view-transition-old(root) { animation: none; }
 html[data-switch-navigation]::view-transition-old(root), html[data-switch-navigation]::view-transition-new(root) { animation: none; }
 
 /* Le fallback s'applique après le swap seulement lorsque la View Transition native n'est pas disponible. */

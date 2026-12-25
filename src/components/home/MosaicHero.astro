@@ -12,11 +12,11 @@ import { profile } from '../../data/profile';
   <span class="mosaic__divider" aria-hidden="true"></span>
 
   <header class="mosaic__header">
-    <h1 id="mosaic-title" class="mosaic__brand">
+    <h1 id="mosaic-title" class="mosaic__brand" data-mosaic-clear>
       <img src="/brand/logo-arnaud-piette-light.png" alt="Arnaud Piette" width="488" height="66" decoding="async" fetchpriority="high" />
       <span class="mosaic__role">Directeur artistique &amp; développeur web</span>
     </h1>
-    <p class="mosaic__status"><span aria-hidden="true"></span>{profile.availability}</p>
+    <p class="mosaic__status" data-mosaic-clear><span aria-hidden="true"></span>{profile.availability}</p>
   </header>
 
   <nav class="mosaic__entries" aria-label="Choisir un univers">
@@ -31,10 +31,47 @@ import { profile } from '../../data/profile';
     </a>
     </div>
   </nav>
+
+  <!-- Ouverture du cercle au clic : le demi-cercle choisi grandit, suivi du fond de la page d'arrivée. -->
+  <div class="mosaic__bloom" data-mosaic-bloom aria-hidden="true"><span></span><span></span></div>
 </section>
 
 <script>
-  import { initMosaicHero } from '../../scripts/mosaicHero.js';
+  import { navigate } from 'astro:transitions/client';
+  import { initMosaicHero, BLOOM_DURATION } from '../../scripts/mosaicHero.js';
+
+  // Le demi-cercle cliqué s'agrandit jusqu'à couvrir l'écran, puis la page choisie apparaît dans la même couleur.
+  document.addEventListener('click', (event) => {
+    const card = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('[data-mosaic-card]') : null;
+    if (!card || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = card.closest<HTMLElement>('[data-mosaic]');
+    const bloom = root?.querySelector<HTMLElement>('[data-mosaic-bloom]');
+    const orb = root?.querySelector('[data-mosaic-orb]')?.getBoundingClientRect();
+    if (!root || !bloom || !orb) return;
+    event.preventDefault();
+    if (root.dataset.leaving) return;
+    root.dataset.leaving = card.dataset.mosaicCard;
+
+    const box = root.getBoundingClientRect();
+    const x = orb.left - box.left + orb.width / 2;
+    const y = orb.top - box.top + orb.height / 2;
+    const end = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) + 10;
+    const circle = (radius: number) => `circle(${radius}px at ${x}px ${y}px)`;
+    const [lead, page] = bloom.children;
+    const timing = { duration: BLOOM_DURATION, easing: 'cubic-bezier(.6, 0, .25, 1)', fill: 'both' } as const;
+    // Le demi-cercle devient un cercle entier en même temps qu'il grandit.
+    const flat = card.dataset.mosaicCard === 'crea' ? 'inset(0 0 50% 0)' : 'inset(50% 0 0 0)';
+    bloom.animate({ clipPath: [flat, 'inset(0 0 0 0)'] }, { ...timing, duration: BLOOM_DURATION * 0.6 });
+    lead.animate({ clipPath: [circle(orb.width / 2), circle(end)] }, { ...timing, duration: BLOOM_DURATION * 0.8 });
+    const done = page.animate({ clipPath: [circle(0), circle(end)] }, { ...timing, delay: BLOOM_DURATION * 0.16, duration: BLOOM_DURATION * 0.84 });
+    root.dispatchEvent(new CustomEvent('mosaic:bloom'));
+    done.finished.catch(() => {}).then(() => {
+      document.documentElement.dataset.portfolioTransition = card.dataset.mosaicCard === 'crea' ? 'creative' : 'dev';
+      document.documentElement.dataset.bloom = '';
+      return navigate(card.href);
+    }).catch(() => { window.location.href = card.href; });
+  });
 
   // Avec les transitions Astro, la page d'accueil peut revenir sans rechargement : on relance la mosaïque à chaque affichage.
   let dispose: (() => void) | undefined;
@@ -188,6 +225,15 @@ import { profile } from '../../data/profile';
   .mosaic__card--dev:hover, .mosaic__card--dev:focus-visible { background: #0000ff; color: #f7f6f2; }
   .mosaic__card:hover :global(.mosaic__arrow), .mosaic__card:focus-visible :global(.mosaic__arrow) { transform: translate3d(.06em, -.06em, 0); }
   .mosaic__card:focus-visible { outline: 3px solid #ff6a00; outline-offset: 4px; }
+
+  /* Calques de la transition au clic : couleur du demi-cercle, puis fond de la page d'arrivée. */
+  .mosaic__bloom { position: absolute; z-index: 5; inset: 0; visibility: hidden; pointer-events: none; }
+  .mosaic__bloom span { position: absolute; inset: 0; }
+  .mosaic[data-leaving] .mosaic__bloom { visibility: visible; }
+  .mosaic[data-leaving='crea'] .mosaic__bloom span:first-child { background: var(--ink); }
+  .mosaic[data-leaving='crea'] .mosaic__bloom span:last-child { background: var(--paper); }
+  .mosaic[data-leaving='dev'] .mosaic__bloom span:first-child { background: var(--blue); }
+  .mosaic[data-leaving='dev'] .mosaic__bloom span:last-child { background: #030908; }
 
   /* Mobile en portrait : en-tête centré. */
   @media (max-width: 759px) and (orientation: portrait) {
