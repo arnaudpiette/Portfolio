@@ -13,9 +13,9 @@ html[data-portfolio-transition='dev']::view-transition-new(root) { animation: po
 html[data-bloom][data-portfolio-transition]::view-transition-old(root) { animation: none; }
 html[data-switch-navigation]::view-transition-old(root), html[data-switch-navigation]::view-transition-new(root) { animation: none; }
 
-/* Cercle qui s'ouvre depuis le switch CRÉA / DEV. */
+/* Ovale qui s'ouvre depuis la forme du switch CRÉA / DEV. */
 .switch-bloom { position: fixed; z-index: 1000; inset: 0; }
-.switch-bloom span { position: absolute; inset: 0; clip-path: circle(0); }
+.switch-bloom span { position: absolute; inset: 0; clip-path: inset(50%); }
 .switch-bloom--dev span:first-child { background: var(--blue); }
 .switch-bloom--dev span:last-child { background: #030908; }
 .switch-bloom--creative span:first-child { background: var(--orange); }

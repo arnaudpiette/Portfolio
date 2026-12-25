@@ -53,19 +53,13 @@ document.addEventListener('click', (event) => {
   openSwitchBloom(target);
 }, { capture: true });
 
-// Même geste que sur l'accueil : un cercle part du côté choisi du switch et couvre l'écran,
+// Même geste que sur l'accueil : la pastille du switch s'étire en ovale et couvre l'écran,
 // d'abord dans la couleur de l'univers, puis dans le fond de la page d'arrivée.
 const SWITCH_BLOOM_DURATION = 620;
 let bloomDestination = null;
 
 function openSwitchBloom(link) {
   const side = link.classList.contains('is-creative') ? 'dev' : 'creative';
-  const pill = link.querySelector(side === 'dev' ? '.mode-dev' : '.mode-da').getBoundingClientRect();
-  const x = pill.left + pill.width / 2;
-  const y = pill.top + pill.height / 2;
-  const end = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 10;
-  const circle = (radius) => `circle(${radius}px at ${x}px ${y}px)`;
-
   const bloom = document.createElement('div');
   bloom.className = `switch-bloom switch-bloom--${side}`;
   bloom.setAttribute('aria-hidden', 'true');
@@ -73,9 +67,24 @@ function openSwitchBloom(link) {
   const page = bloom.appendChild(document.createElement('span'));
   document.body.append(bloom);
 
+  const pill = link.getBoundingClientRect();
+  // Taille réelle du calque : elle exclut la barre de défilement et suit la barre du navigateur mobile.
+  const { width: vw, height: vh } = bloom.getBoundingClientRect();
+  const x = pill.left + pill.width / 2;
+  const y = pill.top + pill.height / 2;
+  // Ovale final : assez grand pour couvrir le coin le plus éloigné, plus large que haut comme le switch.
+  const ratio = Math.min(1.8, Math.max(1.35, (vw / vh) * 1.1));
+  const endH = Math.hypot(Math.max(x, vw - x) / ratio, Math.max(y, vh - y)) + 10;
+  // Rectangle arrondi centré sur le switch (demi-largeur, demi-hauteur, rayons) : pastille au départ, ovale à l'arrivée.
+  const oval = (w, h, rx = w, ry = h) => `inset(${y - h}px ${vw - x - w}px ${vh - y - h}px ${x - w}px round ${rx}px / ${ry}px)`;
+  const start = oval(pill.width / 2, pill.height / 2, pill.height / 2, pill.height / 2);
+  const end = oval(endH * ratio, endH);
+
   const timing = { easing: 'cubic-bezier(.6, 0, .25, 1)', fill: 'both' };
-  lead.animate({ clipPath: [circle(0), circle(end)] }, { ...timing, duration: SWITCH_BLOOM_DURATION * 0.8 });
-  const done = page.animate({ clipPath: [circle(0), circle(end)] }, { ...timing, delay: SWITCH_BLOOM_DURATION * 0.16, duration: SWITCH_BLOOM_DURATION * 0.84 });
+  lead.animate({ clipPath: [start, end] }, { ...timing, duration: SWITCH_BLOOM_DURATION * 0.8 });
+  // Le switch prend d'abord la couleur de l'univers, sans apparition brutale.
+  lead.animate({ opacity: [0, 1] }, { duration: 90, fill: 'both' });
+  const done = page.animate({ clipPath: [oval(0, 0), end] }, { ...timing, delay: SWITCH_BLOOM_DURATION * 0.16, duration: SWITCH_BLOOM_DURATION * 0.84 });
   done.finished.catch(() => {}).then(() => {
     bloomDestination = side;
     markBloom();
