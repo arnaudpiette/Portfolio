@@ -1,12 +1,11 @@
 /* Couleurs et typographies communes à tout le site.
-   Polices hébergées ici, licence SIL OFL (src/assets/fonts/LICENCES.md) : Archivo et JetBrains Mono, réduites aux caractères utiles.
+   Polices hébergées ici, licence SIL OFL (src/assets/fonts/LICENCES.md) : Bricolage Grotesque et JetBrains Mono, réduites aux caractères utiles.
    CRÉA : encre, papier, orange. DEV : nuit, vert. Bleu : signature commune (contact, focus, passage d'un univers à l'autre).
    L'orange sert aux surfaces, avec du texte encre dessus : en petit texte sur papier, il n'est pas assez contrasté. */
 @font-face {
   font-family: 'Portfolio';
   src: url('../assets/fonts/portfolio.woff2') format('woff2');
-  font-weight: 300 900;
-  font-stretch: 100% 118%;
+  font-weight: 300 800;
   font-display: swap;
 }
 @font-face {
@@ -24,7 +23,5 @@
   --night: #07100d;
   --ink-line: rgba(17, 17, 17, .16);
   --font: 'Portfolio', 'Helvetica Neue', Arial, sans-serif;
-  /* Largeur réservée aux très grands mots : CRÉA, DEV et le slogan. */
-  --font-wide: 118%;
   --font-mono: 'Portfolio Mono', ui-monospace, Menlo, Consolas, monospace;
 }

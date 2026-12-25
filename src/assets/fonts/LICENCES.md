@@ -2,9 +2,9 @@
 
 Versions réduites aux caractères et aux graisses utilisés sur le site.
 
-## Archivo (`portfolio.woff2`)
+## Bricolage Grotesque (`portfolio.woff2`)
 
-Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo) Archivo-Italic[wdth,wght].ttf: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
