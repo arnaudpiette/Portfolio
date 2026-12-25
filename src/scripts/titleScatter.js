@@ -40,9 +40,9 @@ function splitLetters(group) {
 }
 
 // Souris immobile : elle cesse de repousser les éléments après ce délai, pour que la boucle puisse s'arrêter.
-const POINTER_IDLE = 1000;
-// Six secondes (en images) sans pointeur : plus de chocs, chaque élément regagne sa place.
-const SETTLE_FRAMES = 360;
+const POINTER_IDLE = 700;
+// Une demi-seconde (en pas de 1/60 s) sans pointeur : plus de chocs, les lettres se croisent librement pour regagner leur place.
+const SETTLE_FRAMES = 30;
 
 export function initTitleScatter(title) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
@@ -180,19 +180,22 @@ export function initTitleScatter(title) {
 
   function integrate(item, halfW, halfH) {
     item.rest += 1;
-    // Retour plus rapide que sur l'accueil : le titre se recompose moins d’une seconde après le dernier contact.
-    if (item.rest > 40) {
-      item.vx += (item.hx - item.x) * 0.016;
-      item.vy += (item.hy - item.y) * 0.016;
+    // Retour plus rapide que sur l'accueil : le titre se recompose moins d’une demi-seconde après le dernier contact.
+    const returning = item.rest > 25;
+    if (returning) {
+      item.vx += (item.hx - item.x) * 0.02;
+      item.vy += (item.hy - item.y) * 0.02;
       let da = (item.ha ?? 0) - item.a;
       da %= TAU;
       if (da > Math.PI) da -= TAU;
       if (da < -Math.PI) da += TAU;
-      item.va += da * 0.01;
+      item.va += da * 0.014;
     }
-    item.vx *= 0.9;
-    item.vy *= 0.9;
-    item.va *= 0.9;
+    // Frein plus ferme au retour : les lettres se posent sans osciller longtemps.
+    const drag = returning ? 0.84 : 0.9;
+    item.vx *= drag;
+    item.vy *= drag;
+    item.va *= drag;
     item.x += item.vx;
     item.y += item.vy;
     item.a += item.va;

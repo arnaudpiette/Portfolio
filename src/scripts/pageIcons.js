@@ -43,8 +43,8 @@ function collectObstacles(canvas) {
 
 // Souris immobile : elle cesse de repousser les éléments après ce délai, pour que la boucle puisse s'arrêter.
 const POINTER_IDLE = 1000;
-// Six secondes (en images) sans pointeur : plus de chocs, chaque élément regagne sa place.
-const SETTLE_FRAMES = 360;
+// Deux secondes et demie (en pas de 1/60 s) sans pointeur : plus de chocs, chaque élément regagne sa place.
+const SETTLE_FRAMES = 150;
 
 export function initPageIcons(canvas) {
   const side = canvas.dataset.pageIcons === 'dev' ? 'dev' : 'crea';
@@ -375,14 +375,14 @@ export function initPageIcons(canvas) {
         }
       }
       it.rest += 1;
-      // Retour en douceur à sa place dans la grappe après environ trois secondes.
-      if (settling || it.rest > 180) {
-        it.vx += (it.hx - it.x) * 0.003;
-        it.vy += (it.hy - it.y) * 0.003;
+      // Retour en douceur à sa place dans la grappe moins d'une seconde après le dernier contact, comme sur l'accueil.
+      if (settling || it.rest > 55) {
+        it.vx += (it.hx - it.x) * 0.009;
+        it.vy += (it.hy - it.y) * 0.009;
         let da = (it.ha - it.a) % TAU;
         if (da > Math.PI) da -= TAU;
         if (da < -Math.PI) da += TAU;
-        it.va += da * 0.003;
+        it.va += da * 0.008;
       }
       it.vx *= 0.9;
       it.vy *= 0.9;
