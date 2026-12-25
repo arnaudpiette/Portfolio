@@ -61,7 +61,7 @@ const creativeStructuredData = {
 				</div>
 			</div>
 
-		<!-- Six projets en grand, puis les archives. Avec un filtre actif, les deux se fondent en une seule grille. -->
+		<!-- Six projets en grand, puis tous les autres. Avec un filtre actif, les deux se fondent en une seule grille. -->
 			<div class="project-list" data-project-list>
 				<section class="project-featured" aria-label="Projets choisis">
 					{featured.map((project, index) => (
@@ -69,7 +69,7 @@ const creativeStructuredData = {
 					))}
 				</section>
 				<section class:list={['project-archive', { 'ends-wide': archive.length % 4 === 2 }]} aria-labelledby="archive-title">
-					<h2 id="archive-title">Archives</h2>
+					<h2 id="archive-title">Autres projets</h2>
 					{archive.map((project) => <CreativeCard project={project} phoneWidth={46} />)}
 				</section>
 			</div>
@@ -271,7 +271,7 @@ const creativeStructuredData = {
 		.project-list:not(.is-filtered) .ends-wide > :global(:nth-last-child(-n + 2) .project-media) { aspect-ratio: 2.05 / 1; }
 	}
 
-	/* Filtre actif : une seule grille régulière, sans titre d'archives. */
+	/* Filtre actif : une seule grille régulière, sans titre intermédiaire. */
 	.project-list.is-filtered { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 	.is-filtered .project-featured,
 	.is-filtered .project-archive { display: contents; }

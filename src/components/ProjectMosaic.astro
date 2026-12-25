@@ -12,7 +12,8 @@ const isCostermans = project.slug === 'costermans';
 const isIbm = project.slug === 'ibm';
 const isLogosProject = project.slug === 'logos';
 const isMessieurs = project.slug === 'messieurs';
-const isVenere = project.slug === 'venere';
+// Projets dont chaque visuel garde ses proportions, sur une grille de douze colonnes.
+const usesFormatGrid = ['venere', 'noon', 'la-cartonancienne'].includes(project.slug);
 const usesSinglePrintLayout = ['costermans', 'loterie', 'harley', 'messieurs'].includes(project.slug);
 // Sélection volontairement irrégulière de sept visuels mis en avant sur deux colonnes.
 const featuredIllustrationIndexes = new Set([2, 7, 13, 20, 28, 36, 43]);
@@ -38,7 +39,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 ---
 
 <!-- Mosaïque principale, dont les variantes dépendent du slug et des médias du projet. -->
-<section class:list={['mosaic', { 'single-media': project.media.length === 1, 'illustrations-grid': isIllustrationsProject, 'drmilou-grid': isDrMilouApp, 'calloflight-grid': isCallOfLight, 'costermans-grid': usesSinglePrintLayout, 'messieurs-grid': isMessieurs, 'ibm-grid': isIbm, 'logos-grid': isLogosProject, 'venere-grid': isVenere }]} style={`--project-background:${project.accent};`} aria-label={`Médias du projet ${project.title}`}>
+<section class:list={['mosaic', { 'single-media': project.media.length === 1, 'illustrations-grid': isIllustrationsProject, 'drmilou-grid': isDrMilouApp, 'calloflight-grid': isCallOfLight, 'costermans-grid': usesSinglePrintLayout, 'messieurs-grid': isMessieurs, 'ibm-grid': isIbm, 'logos-grid': isLogosProject, 'format-grid': usesFormatGrid }]} style={`--project-background:${project.accent};`} aria-label={`Médias du projet ${project.title}`}>
   {isLogosProject && <h1 class="visually-hidden">{project.title}</h1>}
   {showIntro && !isLogosProject && (
     <article class="intro-tile">
@@ -329,21 +330,24 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     object-fit: cover;
   }
 
-  /* Grille VÉNÈRE : douze colonnes, chaque visuel garde ses proportions d'origine. */
-  .mosaic.venere-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: auto; grid-auto-flow: row; }
-  .mosaic.venere-grid .intro-tile { grid-column: span 6; grid-row: auto; }
-  .mosaic.venere-grid .media-tile { grid-row: auto; background: #fff; }
-  .mosaic.venere-grid .format-ecran { grid-column: span 6; aspect-ratio: 16 / 10; }
-  .mosaic.venere-grid .format-illustration { grid-column: span 4; aspect-ratio: 4 / 5; }
-  .mosaic.venere-grid .format-affiche { grid-column: span 3; aspect-ratio: 4 / 5; }
-  .mosaic.venere-grid .format-bd { grid-column: span 4; aspect-ratio: 2 / 3; }
-  .mosaic.venere-grid .format-story { grid-column: span 3; aspect-ratio: 9 / 16; }
-  .mosaic.venere-grid .format-mobile { grid-column: span 3; aspect-ratio: 390 / 844; }
-  .mosaic.venere-grid .format-newsletter { grid-column: span 4; background: #f4f1ea; }
-  .mosaic.venere-grid .format-illustration img { box-sizing: border-box; padding: clamp(10px, 1.4vw, 22px); object-fit: contain; }
-  .mosaic.venere-grid .format-newsletter .media-open,
-  .mosaic.venere-grid .format-newsletter img { height: auto; }
-  .mosaic.venere-grid .media-tile::after {
+  /* Grille par formats : douze colonnes, chaque visuel garde ses proportions d'origine. */
+  .mosaic.format-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: auto; grid-auto-flow: row; }
+  .mosaic.format-grid .intro-tile { grid-column: span 6; grid-row: auto; }
+  .mosaic.format-grid .media-tile { grid-row: auto; background: #fff; }
+  .mosaic.format-grid .format-ecran { grid-column: span 6; aspect-ratio: 16 / 10; }
+  .mosaic.format-grid .format-illustration { grid-column: span 4; aspect-ratio: 4 / 5; }
+  .mosaic.format-grid .format-affiche { grid-column: span 3; aspect-ratio: 4 / 5; }
+  .mosaic.format-grid .format-bd { grid-column: span 4; aspect-ratio: 2 / 3; }
+  .mosaic.format-grid .format-story { grid-column: span 3; aspect-ratio: 9 / 16; }
+  .mosaic.format-grid .format-mobile { grid-column: span 3; aspect-ratio: 390 / 844; }
+  /* Deux téléphones et un écran sur la même ligne, à la même hauteur. */
+  .mosaic.format-grid .format-telephone { grid-column: span 3; aspect-ratio: 780 / 1310; }
+  .mosaic.format-grid .format-ecran-haut { grid-column: span 6; aspect-ratio: auto; }
+  .mosaic.format-grid .format-newsletter { grid-column: span 4; background: #f4f1ea; }
+  .mosaic.format-grid .format-illustration img { box-sizing: border-box; padding: clamp(10px, 1.4vw, 22px); object-fit: contain; }
+  .mosaic.format-grid .format-newsletter .media-open,
+  .mosaic.format-grid .format-newsletter img { height: auto; }
+  .mosaic.format-grid .media-tile::after {
     position: absolute;
     z-index: 2;
     inset: 0;
@@ -421,17 +425,19 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   }
 
   @media (max-width: 900px) {
-    .mosaic.venere-grid .intro-tile,
-    .mosaic.venere-grid .format-ecran { grid-column: span 12; }
-    .mosaic.venere-grid .format-affiche,
-    .mosaic.venere-grid .format-story,
-    .mosaic.venere-grid .format-mobile { grid-column: span 6; }
+    .mosaic.format-grid .intro-tile,
+    .mosaic.format-grid .format-ecran { grid-column: span 12; }
+    .mosaic.format-grid .format-ecran-haut { grid-column: span 12; aspect-ratio: 16 / 10; }
+    .mosaic.format-grid .format-telephone,
+    .mosaic.format-grid .format-affiche,
+    .mosaic.format-grid .format-story,
+    .mosaic.format-grid .format-mobile { grid-column: span 6; }
   }
 
   @media (max-width: 560px) {
-    .mosaic.venere-grid .format-illustration,
-    .mosaic.venere-grid .format-bd,
-    .mosaic.venere-grid .format-newsletter { grid-column: span 12; }
+    .mosaic.format-grid .format-illustration,
+    .mosaic.format-grid .format-bd,
+    .mosaic.format-grid .format-newsletter { grid-column: span 12; }
   }
 
   @media (prefers-reduced-motion: reduce) { .media-tile img { transition: none; } }

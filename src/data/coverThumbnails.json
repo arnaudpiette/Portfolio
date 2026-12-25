@@ -451,6 +451,24 @@
       }
     ]
   },
+  "/projets/la-cartonancienne/cover.webp": {
+    "width": 860,
+    "height": 860,
+    "variants": [
+      {
+        "src": "/vignettes/cover-ab2f0d66-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-ab2f0d66-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-ab2f0d66-860.webp",
+        "width": 860
+      }
+    ]
+  },
   "/projets/lavie/cover.jpg": {
     "width": 500,
     "height": 500,
@@ -462,6 +480,24 @@
       {
         "src": "/vignettes/cover-68ba8b88-500.webp",
         "width": 500
+      }
+    ]
+  },
+  "/projets/noon/cover.webp": {
+    "width": 900,
+    "height": 900,
+    "variants": [
+      {
+        "src": "/vignettes/cover-629dc25c-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-629dc25c-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-629dc25c-900.webp",
+        "width": 900
       }
     ]
   },

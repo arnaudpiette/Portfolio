@@ -49,7 +49,7 @@ export interface ProjectMedia {
   layout?: 'portrait' | 'landscape' | 'square' | 'wide' | 'large' | 'hero' | 'three-columns';
   position?: string;
   // Format d'origine du visuel, utilisé par la grille VÉNÈR pour ne rien rogner.
-  format?: 'ecran' | 'illustration' | 'affiche' | 'bd' | 'story' | 'newsletter' | 'mobile';
+  format?: 'ecran' | 'illustration' | 'affiche' | 'bd' | 'story' | 'newsletter' | 'mobile' | 'ecran-haut' | 'telephone';
   title?: string;
   text?: string;
 }
@@ -250,6 +250,53 @@ export const fallbackProjects: ProjectItem[] = [
       { src: '/projets/DrMilou%20App/Google-screen%203.png', alt: 'Écran de l’application DrMilou — vue 3', layout: 'portrait', fit: 'contain' },
       { src: '/projets/DrMilou%20App/Google-screen%204.png', alt: 'Écran de l’application DrMilou — vue 4', layout: 'portrait', fit: 'contain' },
       { src: '/projets/DrMilou%20App/Google-screen%205.png', alt: 'Écran de l’application DrMilou — vue 5', layout: 'portrait', fit: 'contain' },
+    ],
+  },
+  {
+    slug: 'noon',
+    title: 'Noon',
+    tags: [{ id: 'last-work', label: 'Last work' }, { id: 'da', label: 'DA' }, { id: 'brand-id', label: 'Brand ID' }, { id: 'digital', label: 'Digital' }],
+    subtitle: 'Identité, interface et motion d’un assistant IA',
+    description: 'Noon est l’assistant personnel IA que je conçois et dessine pour macOS. Tout part de la voix : un orbe de particules porte le logo et s’anime. L’interface existe en deux ambiances, claire le jour, bleu nuit et vert le soir.',
+    detailTitle: 'Un assistant, deux ambiances : jour et nuit.',
+    detailText: 'Direction artistique, identité, interface et animation de l’orbe vocal de Noon, assistant personnel IA pour macOS.',
+    accent: 'linear-gradient(135deg, #020329 0%, #1a1c5c 62%, #5c8f0c 100%)',
+    cover: '/projets/noon/cover.webp',
+    devSlug: 'noon',
+    media: [
+      { src: '/projets/dev/noon/voix-jour-nuit.webp', format: 'ecran', alt: 'Page Voix de Noon : l’orbe de particules et le logo, moitié en mode jour, moitié en mode nuit' },
+      { src: '/projets/dev/noon/voix-jour.webp', format: 'ecran', alt: 'Page Voix de Noon en mode jour : orbe de particules sur fond blanc' },
+      { src: '/projets/dev/noon/voix-nuit.webp', format: 'ecran', alt: 'Page Voix de Noon en mode nuit : logo vert lumineux sur fond bleu nuit' },
+      { src: '/projets/dev/noon/control-center-jour.webp', format: 'ecran', alt: 'Control Center de Noon en mode jour : vue d’ensemble' },
+      { src: '/projets/dev/noon/control-center-nuit.webp', format: 'ecran', alt: 'Control Center de Noon en mode nuit : vue d’ensemble' },
+      { src: '/projets/dev/noon/mode-dev.webp', format: 'ecran', alt: 'Mode DEV de Noon : conversation et terminal côte à côte' },
+      { src: '/projets/dev/noon/control-center-local.webp', format: 'ecran', alt: 'Control Center de Noon : grille des capacités locales et en ligne' },
+    ],
+  },
+  {
+    slug: 'la-cartonancienne',
+    title: 'La Cartonancienne',
+    tags: [{ id: 'last-work', label: 'Last work' }, { id: 'da', label: 'DA' }, { id: 'digital', label: 'Digital' }],
+    subtitle: 'Identité web et design d’un site d’artiste',
+    description: 'Le site de Séverine Piette, illustratrice, céramiste et tarologue, pensé comme un cabinet de curiosités : grands titres en Bodoni, encre bleue sur papier, et beaucoup de blanc pour laisser la place à ses dessins et à ses céramiques.',
+    detailTitle: 'Tout commence par un signe.',
+    detailText: 'Direction artistique et webdesign du site de l’artiste Séverine Piette : accueil, galeries, tarot, ateliers et réservation.',
+    client: 'Séverine Piette',
+    accent: 'linear-gradient(135deg, #0f2740 0%, #1b3f63 60%, #b08a55 100%)',
+    cover: '/projets/la-cartonancienne/cover.webp',
+    siteUrl: 'https://www.lacartonancienne.com',
+    devSlug: 'la-cartonancienne',
+    media: [
+      { src: '/projets/dev/la-cartonancienne/cover.webp', format: 'ecran', alt: 'Accueil du site : « Tout commence par un signe » au-dessus d’un œuf en céramique peint d’un phénix bleu' },
+      { src: '/projets/la-cartonancienne/cabinet-de-curiosites.webp', format: 'ecran', alt: 'Rubrique « Cabinet de curiosités » : carte de vœux à la plume, crabe à l’eau-forte et dessin au fusain' },
+      { src: '/projets/la-cartonancienne/bonjour.webp', format: 'ecran', alt: 'Page de présentation « Qui suis-je ? », avec un dessin de l’artiste' },
+      { src: '/projets/dev/la-cartonancienne/tarot.webp', format: 'ecran', alt: 'Page « Le Bon Tarot », avec une gravure d’ange bleue' },
+      { src: '/projets/dev/la-cartonancienne/ateliers.webp', format: 'ecran', alt: 'Page « Ateliers », avec une gravure de cristaux bleue' },
+      { src: '/projets/la-cartonancienne/ceramiques.webp', format: 'ecran-haut', position: 'left center', alt: 'Galerie des céramiques : œuf au phénix, assiettes au crabe et plateau au poulpe' },
+      { src: '/projets/dev/la-cartonancienne/mobile-accueil.webp', format: 'telephone', alt: 'Accueil du site sur téléphone' },
+      { src: '/projets/dev/la-cartonancienne/mobile-reservation.webp', format: 'telephone', alt: 'Réservation d’un tirage en quatre étapes sur téléphone' },
+      { src: '/projets/la-cartonancienne/illustrations.webp', format: 'ecran', alt: 'Galerie des illustrations : moulin à vent, scène ronde à la vache et dessin rouge et bleu' },
+      { src: '/projets/la-cartonancienne/ceramique-ouverture.webp', format: 'ecran', alt: 'Ouverture de la page « Céramique », avec la signature dessinée de l’artiste' },
     ],
   },
   {
@@ -696,5 +743,5 @@ export const filters = [
   { id: 'video', label: 'Vidéo' },
 ];
 
-// Projets mis en avant sur la page CRÉA, dans l'ordre d'affichage ; le premier occupe quatre cases. Les autres vont dans les archives.
-export const featuredSlugs = ['venere', 'call-of-light', 'drmilou-app', 'dunk-ton-cv', 'ibm', 'harley'];
+// Projets mis en avant sur la page CRÉA, dans l'ordre d'affichage ; le premier occupe quatre cases. Les autres s'affichent dessous.
+export const featuredSlugs = ['venere', 'call-of-light', 'drmilou-app', 'dunk-ton-cv', 'wheeliz-video', 'harley'];
