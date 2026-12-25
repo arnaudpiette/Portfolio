@@ -8,11 +8,12 @@ const setupPortfolioPageEntry = () => {
   document.body.classList.remove('is-portfolio-page-entering');
   window.requestAnimationFrame(() => document.body.classList.add('is-portfolio-page-entering'));
 
+  // Marge large : sur un appareil lent le fondu démarre tard, le retirer trop tôt le couperait en route.
   // Retire l'information après la transition pour ne pas influencer les navigations ultérieures entre pages internes.
   window.setTimeout(() => {
     delete document.documentElement.dataset.portfolioTransition;
     delete document.documentElement.dataset.bloom;
-  }, 450);
+  }, 900);
 };
 
 let switchViewportTop = null;
@@ -25,7 +26,7 @@ const restoreSwitchViewportPosition = () => {
   if (!Number.isFinite(savedTop)) return;
   const target = document.querySelector('.mode-switch');
   if (target instanceof HTMLElement) {
-    window.scrollBy({ top: target.getBoundingClientRect().top - savedTop, behavior: 'auto' });
+    window.scrollBy({ top: target.getBoundingClientRect().top - savedTop, behavior: 'instant' });
     target.focus({ preventScroll: true });
   }
   switchViewportTop = null;
@@ -40,6 +41,15 @@ document.addEventListener('click', (event) => {
   sessionStorage.setItem(switchNavigationKey, String(switchViewportTop));
   document.documentElement.dataset.switchNavigation = 'true';
 }, { capture: true });
+
+// Le switch est remis à sa place dès l'échange des pages, avant la première image affichée. Attendre « page-load » laissait
+// voir le haut de la page, surtout au premier clic : les scripts de l'autre page ne sont pas encore chargés.
+document.addEventListener('astro:after-swap', () => {
+  if (switchViewportTop === null) return;
+  // Le swap vide les attributs de <html> : on fixe tout de suite le fondu, pour qu'il ne reparte pas en cours de route.
+  document.documentElement.dataset.portfolioTransition = document.body.dataset.portfolioPage;
+  restoreSwitchViewportPosition();
+});
 
 // Rend le fallback CSS disponible lors d'une visite initiale et après chaque navigation ClientRouter.
 setupPortfolioPageEntry();
