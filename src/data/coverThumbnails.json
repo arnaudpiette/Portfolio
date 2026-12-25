@@ -1,0 +1,570 @@
+{
+  "/projets/Ardeche%20Paris/Cover-Illus.png": {
+    "width": 800,
+    "height": 800,
+    "variants": [
+      {
+        "src": "/vignettes/cover-illus-fab33849-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-illus-fab33849-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-illus-fab33849-800.webp",
+        "width": 800
+      }
+    ]
+  },
+  "/projets/Autonomy/cover-Autonomy.jpg": {
+    "width": 500,
+    "height": 500,
+    "variants": [
+      {
+        "src": "/vignettes/cover-autonomy-7e886a37-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-autonomy-7e886a37-500.webp",
+        "width": 500
+      }
+    ]
+  },
+  "/projets/Decathlon%2019/cover-D19.png": {
+    "width": 2361,
+    "height": 2361,
+    "variants": [
+      {
+        "src": "/vignettes/cover-d19-07620ad1-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-d19-07620ad1-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-d19-07620ad1-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-d19-07620ad1-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "/projets/Decathlon%20PPC/Cover-PPC.jpg": {
+    "width": 958,
+    "height": 535,
+    "variants": [
+      {
+        "src": "/vignettes/cover-ppc-ce6104e5-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-ppc-ce6104e5-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-ppc-ce6104e5-958.webp",
+        "width": 958
+      }
+    ]
+  },
+  "/projets/DrMilou%20App/Cover-DrMilou-app.gif": {
+    "width": 800,
+    "height": 800,
+    "variants": [
+      {
+        "src": "/vignettes/cover-drmilou-app-e9656379-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-drmilou-app-e9656379-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-drmilou-app-e9656379-800.webp",
+        "width": 800
+      }
+    ]
+  },
+  "/projets/Harley/Cover-Harley.jpg": {
+    "width": 888,
+    "height": 888,
+    "variants": [
+      {
+        "src": "/vignettes/cover-harley-d0cbd07f-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-harley-d0cbd07f-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-harley-d0cbd07f-888.webp",
+        "width": 888
+      }
+    ]
+  },
+  "/projets/IBM/Cover-IBM-01.jpg": {
+    "width": 500,
+    "height": 500,
+    "variants": [
+      {
+        "src": "/vignettes/cover-ibm-01-b0740cfd-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-ibm-01-b0740cfd-500.webp",
+        "width": 500
+      }
+    ]
+  },
+  "/projets/Logos/Cover-logo.png": {
+    "width": 600,
+    "height": 601,
+    "variants": [
+      {
+        "src": "/vignettes/cover-logo-be4f98e5-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-logo-be4f98e5-600.webp",
+        "width": 600
+      }
+    ]
+  },
+  "/projets/Loterie/Cover-assuetude.jpg": {
+    "width": 474,
+    "height": 474,
+    "variants": [
+      {
+        "src": "/vignettes/cover-assuetude-1c406c67-474.webp",
+        "width": 474
+      }
+    ]
+  },
+  "/projets/Messieurs/cover-Messieur.png": {
+    "width": 1000,
+    "height": 1000,
+    "variants": [
+      {
+        "src": "/vignettes/cover-messieur-be901828-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-messieur-be901828-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-messieur-be901828-1000.webp",
+        "width": 1000
+      }
+    ]
+  },
+  "/projets/ToisiemeLieu/Cover-TroisiemeLieu.jpg": {
+    "width": 500,
+    "height": 500,
+    "variants": [
+      {
+        "src": "/vignettes/cover-troisiemelieu-ffc8b6b6-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-troisiemelieu-ffc8b6b6-500.webp",
+        "width": 500
+      }
+    ]
+  },
+  "/projets/call-of-light/cover.jpg": {
+    "width": 1024,
+    "height": 1024,
+    "variants": [
+      {
+        "src": "/vignettes/cover-96dee120-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-96dee120-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-96dee120-1024.webp",
+        "width": 1024
+      }
+    ]
+  },
+  "/projets/cet55/cover.jpg": {
+    "width": 500,
+    "height": 500,
+    "variants": [
+      {
+        "src": "/vignettes/cover-e4d2d39d-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-e4d2d39d-500.webp",
+        "width": 500
+      }
+    ]
+  },
+  "/projets/dev/kasa/cover.webp": {
+    "width": 1440,
+    "height": 900,
+    "variants": [
+      {
+        "src": "/vignettes/cover-356b7435-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-356b7435-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-356b7435-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-356b7435-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "/projets/dev/la-cartonancienne/cover.webp": {
+    "width": 1440,
+    "height": 900,
+    "variants": [
+      {
+        "src": "/vignettes/cover-67fb3431-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-67fb3431-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-67fb3431-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-67fb3431-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "/projets/dev/mon-vieux-grimoire/home.webp": {
+    "width": 1440,
+    "height": 2169,
+    "variants": [
+      {
+        "src": "/vignettes/home-91cd0e71-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/home-91cd0e71-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/home-91cd0e71-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/home-91cd0e71-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "/projets/dev/nina-carducci/cover.webp": {
+    "width": 1440,
+    "height": 900,
+    "variants": [
+      {
+        "src": "/vignettes/cover-373b0a1f-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-373b0a1f-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-373b0a1f-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-373b0a1f-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "/projets/dev/noon/voix-jour-nuit.webp": {
+    "width": 1920,
+    "height": 1200,
+    "variants": [
+      {
+        "src": "/vignettes/voix-jour-nuit-b8cd7a87-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/voix-jour-nuit-b8cd7a87-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/voix-jour-nuit-b8cd7a87-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/voix-jour-nuit-b8cd7a87-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "/projets/dev/portfolio/portfolio-homepage-crea-desktop.webp": {
+    "width": 1600,
+    "height": 868,
+    "variants": [
+      {
+        "src": "/vignettes/portfolio-homepage-crea-desktop-2ada25df-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/portfolio-homepage-crea-desktop-2ada25df-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/portfolio-homepage-crea-desktop-2ada25df-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/portfolio-homepage-crea-desktop-2ada25df-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "/projets/dev/qwenta/cover.webp": {
+    "width": 1440,
+    "height": 2125,
+    "variants": [
+      {
+        "src": "/vignettes/cover-0f0fb292-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-0f0fb292-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-0f0fb292-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-0f0fb292-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "/projets/dev/smokonomy/cover.webp": {
+    "width": 1170,
+    "height": 2532,
+    "variants": [
+      {
+        "src": "/vignettes/cover-7b2c7759-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-7b2c7759-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-7b2c7759-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-7b2c7759-1170.webp",
+        "width": 1170
+      }
+    ]
+  },
+  "/projets/dev/sophie-bluel/cover.webp": {
+    "width": 1440,
+    "height": 900,
+    "variants": [
+      {
+        "src": "/vignettes/cover-6a54b42e-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-6a54b42e-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-6a54b42e-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-6a54b42e-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
+  "/projets/dev/venere/carte.webp": {
+    "width": 1348,
+    "height": 926,
+    "variants": [
+      {
+        "src": "/vignettes/carte-7b616fc8-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/carte-7b616fc8-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/carte-7b616fc8-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/carte-7b616fc8-1348.webp",
+        "width": 1348
+      }
+    ]
+  },
+  "/projets/illustrations/cover-saucisson.jpg": {
+    "width": 1200,
+    "height": 1200,
+    "variants": [
+      {
+        "src": "/vignettes/cover-saucisson-2c23aa89-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-saucisson-2c23aa89-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-saucisson-2c23aa89-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-saucisson-2c23aa89-1200.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "/projets/lavie/cover.jpg": {
+    "width": 500,
+    "height": 500,
+    "variants": [
+      {
+        "src": "/vignettes/cover-68ba8b88-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-68ba8b88-500.webp",
+        "width": 500
+      }
+    ]
+  },
+  "/projets/projet-video-vimeo/cover-Costermans.jpg": {
+    "width": 918,
+    "height": 918,
+    "variants": [
+      {
+        "src": "/vignettes/cover-costermans-2be97e6e-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-costermans-2be97e6e-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-costermans-2be97e6e-918.webp",
+        "width": 918
+      }
+    ]
+  },
+  "/projets/projet-video-vimeo/cover-Wheeliz-fauteuil.jpg": {
+    "width": 1200,
+    "height": 809,
+    "variants": [
+      {
+        "src": "/vignettes/cover-wheeliz-fauteuil-6fe57a90-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-wheeliz-fauteuil-6fe57a90-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-wheeliz-fauteuil-6fe57a90-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-wheeliz-fauteuil-6fe57a90-1200.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "/projets/projet-video-vimeo/cover-Wheeliz-video.jpg": {
+    "width": 800,
+    "height": 800,
+    "variants": [
+      {
+        "src": "/vignettes/cover-wheeliz-video-7ce8381b-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-wheeliz-video-7ce8381b-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-wheeliz-video-7ce8381b-800.webp",
+        "width": 800
+      }
+    ]
+  },
+  "/projets/projet-video-vimeo/cover-decathlon-dunk.jpg": {
+    "width": 1200,
+    "height": 672,
+    "variants": [
+      {
+        "src": "/vignettes/cover-decathlon-dunk-295ae167-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-decathlon-dunk-295ae167-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-decathlon-dunk-295ae167-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-decathlon-dunk-295ae167-1200.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "/projets/venere/cover.jpg": {
+    "width": 1100,
+    "height": 1100,
+    "variants": [
+      {
+        "src": "/vignettes/cover-ac50efc2-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-ac50efc2-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-ac50efc2-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-ac50efc2-1100.webp",
+        "width": 1100
+      }
+    ]
+  }
+}

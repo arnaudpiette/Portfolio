@@ -36,7 +36,10 @@ const audioSrc = theme === 'dev'
     const source = new URL(button.dataset.audioSrc ?? '', window.location.href).href;
     if (!win.portfolioAudio || win.portfolioAudio.src !== source) {
       win.portfolioAudio?.pause();
-      win.portfolioAudio = new Audio(source);
+      // Rien n'est téléchargé avant le premier clic : le morceau pèse plusieurs Mo.
+      win.portfolioAudio = new Audio();
+      win.portfolioAudio.preload = 'none';
+      win.portfolioAudio.src = source;
       win.portfolioAudio.loop = true;
     }
 

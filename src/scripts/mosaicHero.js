@@ -244,6 +244,17 @@ const CREA_SHAPES = [
 ];
 const DEV_ICON_SHAPES = Object.entries(DEV_ICONS).map(([id, icon]) => ({ type: 'icon', id, icon }));
 
+// La physique avance par pas fixes de 1/60 s : même vitesse sur un écran 60, 120 ou 144 Hz.
+const TICK = 1000 / 60;
+// Une souris immobile cesse de repousser les pictos après ce délai : ils reviennent, puis la boucle s'arrête.
+const POINTER_IDLE = 1000;
+// Écrans tactiles : durée de l'animation automatique à l'arrivée, puis après chaque toucher.
+const AMBIENT_DURATION = 5000;
+// Six secondes (en pas) sans pointeur ni onde : les pictos ne se bousculent plus et regagnent tous leur place.
+const SETTLE_TICKS = 360;
+// Certains pictos sont coupés par le bord : leur place est jusqu'à 8 px hors cadre, les parois doivent la laisser accessible.
+const EDGE = 8;
+
 export function initMosaicHero(root) {
   const canvas = root.querySelector('canvas');
   const ctx = canvas.getContext('2d');
@@ -260,12 +271,16 @@ export function initMosaicHero(root) {
   let disposed = false;
   const heat = { crea: 0, dev: 0 };
   const heatTarget = { crea: 0, dev: 0 };
-  // Mode ambiant (écrans tactiles, sans survol) : les pictos vibrent en continu et des ondes de choc les font s'entrechoquer.
+  // Mode ambiant (écrans tactiles, sans survol) : pendant quelques secondes, les pictos vibrent et des ondes de choc les font s'entrechoquer.
   // ?ambient=1 permet de le prévisualiser sur ordinateur.
   const ambient = !reducedMotion && (window.matchMedia('(hover: none)').matches || new URLSearchParams(location.search).has('ambient'));
+  let ambientUntil = 0;
+  let calm = 0;
+  let lastTime = 0;
+  let elapsed = 0;
   let nextWave = 0;
   let waveSide = 0;
-  const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
+  const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false, movedAt: 0 };
 
   // Construit la mosaïque : une grille irrégulière dont chaque case reçoit un picto, orienté au hasard.
   // Prépare les versions colorées (survol) quand le navigateur est libre, pour que le premier survol ne saccade pas.
@@ -416,6 +431,7 @@ export function initMosaicHero(root) {
     }
     canvas.classList.add('is-ready');
     idleFrames = 0;
+    ambientUntil = performance.now() + AMBIENT_DURATION;
     draw();
     warmHotSprites();
     wake();
@@ -516,8 +532,25 @@ export function initMosaicHero(root) {
     }
   }
 
-  function step(now = performance.now()) {
+  function step(now) {
     frame = 0;
+    elapsed += lastTime ? now - lastTime : TICK;
+    lastTime = now;
+    const ticks = Math.round(elapsed / TICK);
+    elapsed -= ticks * TICK;
+    // Après un ralentissement ou un retour d'onglet, on ne rattrape que quelques pas.
+    for (let i = 0; i < Math.min(ticks, 3); i += 1) tick(now);
+    if (ticks) draw();
+    // La boucle s'arrête quand tout est revenu au calme : aucun calcul inutile au repos.
+    if (idleFrames < 30) frame = requestAnimationFrame(step);
+    else lastTime = elapsed = 0;
+  }
+
+  function tick(now) {
+    const live = ambient && now < ambientUntil;
+    if (pointer.active && now - pointer.movedAt > POINTER_IDLE) leave();
+    calm = pointer.active || live ? 0 : calm + 1;
+    const settling = calm > SETTLE_TICKS;
     const radius = small ? 78 : 120;
     let moving = false;
     for (const side of ['crea', 'dev']) {
@@ -526,7 +559,7 @@ export function initMosaicHero(root) {
         moving = true;
       } else heat[side] = heatTarget[side];
     }
-    if (ambient && now > nextWave) {
+    if (live && now > nextWave) {
       // Une onde par moitié, en alternance, à un endroit différent à chaque fois.
       waveSide = 1 - waveSide;
       const x = vertical ? Math.random() * width : (waveSide + Math.random()) * (width / 2);
@@ -535,8 +568,8 @@ export function initMosaicHero(root) {
       nextWave = now + 1400 + Math.random() * 1400;
     }
     for (const item of items) {
-      if (ambient) {
-        // Vibration permanente, légère, comme des pictos posés sur une table qui tremble.
+      if (live) {
+        // Vibration légère, comme des pictos posés sur une table qui tremble.
         item.vx += (Math.random() - 0.5) * 0.35;
         item.vy += (Math.random() - 0.5) * 0.35;
         item.va += (Math.random() - 0.5) * 0.006;
@@ -557,7 +590,7 @@ export function initMosaicHero(root) {
       }
       item.rest += 1;
       // Après environ quatre secondes sans être touché, le picto regagne doucement sa place.
-      if (item.rest > (ambient ? 50 : 240)) {
+      if (settling || item.rest > (ambient ? 50 : 240)) {
         item.vx += (item.hx - item.x) * 0.0025;
         item.vy += (item.hy - item.y) * 0.0025;
         let da = (item.ha - item.a) % (Math.PI * 2);
@@ -568,22 +601,19 @@ export function initMosaicHero(root) {
       item.vx *= 0.9;
       item.vy *= 0.9;
     }
-    collide();
+    if (!settling) collide();
     for (const item of items) {
       item.va *= 0.9;
       item.x += item.vx;
       item.y += item.vy;
       item.a += item.va;
-      if (item.x < 0 || item.x > width) { item.vx *= -0.6; item.x = Math.max(0, Math.min(width, item.x)); }
-      if (item.y < 0 || item.y > height) { item.vy *= -0.6; item.y = Math.max(0, Math.min(height, item.y)); }
+      if (item.x < -EDGE || item.x > width + EDGE) { item.vx *= -0.6; item.x = Math.max(-EDGE, Math.min(width + EDGE, item.x)); }
+      if (item.y < -EDGE || item.y > height + EDGE) { item.vy *= -0.6; item.y = Math.max(-EDGE, Math.min(height + EDGE, item.y)); }
       if (Math.abs(item.vx) + Math.abs(item.vy) + Math.abs(item.va) > 0.01 || Math.abs(item.x - item.hx) + Math.abs(item.y - item.hy) > 0.5) moving = true;
     }
     pointer.vx *= 0.5;
     pointer.vy *= 0.5;
-    draw();
-    // La boucle s'arrête quand tout est revenu au calme : aucun calcul inutile au repos.
-    idleFrames = moving ? 0 : idleFrames + 1;
-    if (ambient || idleFrames < 30) frame = requestAnimationFrame(step);
+    idleFrames = moving || live ? 0 : idleFrames + 1;
   }
 
   function wake() {
@@ -601,6 +631,8 @@ export function initMosaicHero(root) {
     pointer.x = x;
     pointer.y = y;
     pointer.active = true;
+    pointer.movedAt = performance.now();
+    ambientUntil = pointer.movedAt + AMBIENT_DURATION;
     idleFrames = 0;
     wake();
   }

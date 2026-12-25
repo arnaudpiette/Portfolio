@@ -11,6 +11,7 @@ import PortfolioHeader from '../components/PortfolioHeader.astro';
 import PortfolioOverlays from '../components/PortfolioOverlays.astro';
 import PortfolioSignature from '../components/PortfolioSignature.astro';
 import AvailabilityBar from '../components/AvailabilityBar.astro';
+import CoverImage from '../components/CoverImage.astro';
 
 const devStructuredData = {
   '@context': 'https://schema.org',
@@ -57,7 +58,7 @@ const devStructuredData = {
             <!-- La carte mène vers la fiche interne ; GitHub reste disponible sur cette fiche. -->
             <a href={`/dev/projets/${project.slug}`} aria-label={`Voir la fiche projet ${project.name}`}>
               <div class="project-visual">
-                {(project.cardCover ?? project.cover) && <img class:list={['project-cover', `project-cover-${(project.cardCover ?? project.cover)?.type ?? 'cover'}`]} src={(project.cardCover ?? project.cover)?.src} alt={(project.cardCover ?? project.cover)?.alt} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />}
+                {(project.cardCover ?? project.cover) && <CoverImage class={`project-cover project-cover-${(project.cardCover ?? project.cover)!.type ?? 'cover'}`} src={(project.cardCover ?? project.cover)!.src} alt={(project.cardCover ?? project.cover)!.alt} loading={index === 0 ? 'eager' : 'lazy'} tabletColumns={3} />}
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 {!project.cover && <span class="repo-mark">&lt;/&gt;</span>}
               </div>
@@ -164,11 +165,11 @@ const devStructuredData = {
   .project-card.is-hidden { display: none; }
   .project-card > a { position: relative; display: flex; height: 100%; flex-direction: column; color: inherit; text-decoration: none; }
   .project-visual { position: absolute; z-index: 1; inset: 0; display: flex; margin: 0; padding: 1rem; justify-content: space-between; overflow: hidden; background: radial-gradient(circle at 82% 18%, rgba(154,245,127,.25), transparent 34%), radial-gradient(circle at 12% 88%, rgba(0,0,255,.42), transparent 48%), linear-gradient(145deg,#0b1b16,#030908); color: #fff; }
-  .project-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .project-cover-architecture { padding: 1rem; object-fit: contain; background: #07100d; }
-  .project-cover-document { object-position: center top; }
+  .project-visual :global(.project-cover) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .project-visual :global(.project-cover-architecture) { padding: 1rem; object-fit: contain; background: #07100d; }
+  .project-visual :global(.project-cover-document) { object-position: center top; }
   /* La couverture Smokonomy est un écran vertical : ce cadrage conserve la montre entière dans la carte carrée. */
-  .project-cover-mobile { object-position: center calc(12% - 15px); }
+  .project-visual :global(.project-cover-mobile) { object-position: center calc(12% - 15px); }
   .project-visual > span { opacity: 0; transition: opacity .2s ease; }
   .repo-mark { position: absolute; top: 50%; left: 50%; color: #fff; font-size: clamp(2.8rem,5vw,4.5rem); font-weight: 700; letter-spacing: -.1em; transform: translate(-50%,-50%); }
   .project-content { position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(1rem,2vw,1.5rem); background: #0000FF; color: #fff; opacity: 0; transform: translateY(12px); transition: opacity .25s ease, transform .25s ease; }

@@ -38,6 +38,11 @@ function splitLetters(group) {
   return letters;
 }
 
+// Souris immobile : elle cesse de repousser les éléments après ce délai, pour que la boucle puisse s'arrêter.
+const POINTER_IDLE = 1000;
+// Six secondes (en images) sans pointeur : plus de chocs, chaque élément regagne sa place.
+const SETTLE_FRAMES = 360;
+
 export function initTitleScatter(title) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   const side = title.dataset.signatureScatter === 'dev' ? 'dev' : 'crea';
@@ -76,7 +81,8 @@ export function initTitleScatter(title) {
   let idleFrames = 0;
   let disposed = false;
   let rect = title.getBoundingClientRect();
-  const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
+  const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false, movedAt: 0 };
+  let calm = 0;
 
   // Position de repos de chaque lettre (relative au titre) et portion de dégradé qui lui revient.
   function measure() {
@@ -230,6 +236,9 @@ export function initTitleScatter(title) {
 
   function step() {
     frame = 0;
+    if (pointer.active && performance.now() - pointer.movedAt > POINTER_IDLE) onPointerLeave();
+    calm = pointer.active ? 0 : calm + 1;
+    const settling = calm > SETTLE_FRAMES;
     const radius = small ? 78 : 120;
     let moving = false;
     for (const l of letters) push(l, radius);
@@ -256,8 +265,10 @@ export function initTitleScatter(title) {
         it.x = it.hx; it.y = it.hy; it.a = it.ha; it.vx = it.vy = it.va = 0; it.alpha = 0;
       }
     }
-    collide(letters);
-    collide(icons.filter((it) => it.out));
+    if (!settling) {
+      collide(letters);
+      collide(icons.filter((it) => it.out));
+    }
     for (const item of [...letters, ...icons]) {
       if (Math.abs(item.vx) + Math.abs(item.vy) + Math.abs(item.va) > 0.01 || Math.abs(item.x - item.hx) + Math.abs(item.y - item.hy) > 0.4) moving = true;
     }
@@ -289,6 +300,7 @@ export function initTitleScatter(title) {
     pointer.x = x;
     pointer.y = y;
     pointer.active = true;
+    pointer.movedAt = performance.now();
   };
   const near = () => pointer.x > -140 && pointer.x < width + 140 && pointer.y > -EXT_TOP - 140 && pointer.y < height + EXT_BOTTOM + 140;
 

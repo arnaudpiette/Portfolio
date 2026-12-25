@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "optimize:hero": "node scripts/optimize-hero.mjs"
+    "optimize:hero": "node scripts/optimize-hero.mjs",
+    "optimize:covers": "node scripts/optimize-covers.mjs"
   },
   "dependencies": {
     "astro": "^7.3.5"

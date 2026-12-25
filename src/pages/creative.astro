@@ -9,6 +9,7 @@ import PortfolioHeader from '../components/PortfolioHeader.astro';
 import PortfolioOverlays from '../components/PortfolioOverlays.astro';
 import PortfolioSignature from '../components/PortfolioSignature.astro';
 import AvailabilityBar from '../components/AvailabilityBar.astro';
+import CoverImage from '../components/CoverImage.astro';
 import { creativeLogos } from '../data/creativeSkills';
 
 // Prépare les projets, leurs routes et les logos affichés dans l'overlay CRÉA.
@@ -71,12 +72,7 @@ const creativeStructuredData = {
 							<div class="project-media" style={`background:${project.accent};`}>
 								{project.isNew && <span class="new-badge">New</span>}
 								{project.cover && (
-									<img
-										src={project.cover}
-										alt={`Aperçu du projet ${project.title}`}
-										loading="lazy"
-										decoding="async"
-									/>
+									<CoverImage src={project.cover} alt={`Aperçu du projet ${project.title}`} />
 								)}
 							</div>
 							<div class="project-content">
@@ -337,7 +333,7 @@ const creativeStructuredData = {
 		box-shadow: 0 4px 16px rgba(0, 0, 255, 0.12);
 	}
 
-	.project-media img {
+	.project-media :global(img) {
 		display: block;
 		width: 100%;
 		height: 100%;

@@ -40,6 +40,11 @@ function collectObstacles(canvas) {
   return rects;
 }
 
+// Souris immobile : elle cesse de repousser les éléments après ce délai, pour que la boucle puisse s'arrêter.
+const POINTER_IDLE = 1000;
+// Six secondes (en images) sans pointeur : plus de chocs, chaque élément regagne sa place.
+const SETTLE_FRAMES = 360;
+
 export function initPageIcons(canvas) {
   const side = canvas.dataset.pageIcons === 'dev' ? 'dev' : 'crea';
   const color = side === 'dev' ? DEV_GREEN : INK;
@@ -64,7 +69,8 @@ export function initPageIcons(canvas) {
   let disposed = false;
   let rebuildTimer = 0;
   let lastWidth = 0;
-  const pointer = { x: -9999, y: -9999, cx: -9999, cy: -9999, vx: 0, vy: 0, active: false };
+  const pointer = { x: -9999, y: -9999, cx: -9999, cy: -9999, vx: 0, vy: 0, active: false, movedAt: 0 };
+  let calm = 0;
 
   const CELL = 160;
   const PAD = 10;
@@ -344,6 +350,9 @@ export function initPageIcons(canvas) {
 
   function step() {
     frame = 0;
+    if (pointer.active && performance.now() - pointer.movedAt > POINTER_IDLE) onPointerLeave();
+    calm = pointer.active ? 0 : calm + 1;
+    const settling = calm > SETTLE_FRAMES;
     let moving = false;
     const radius = small ? 70 : 95;
     for (const it of items) {
@@ -363,7 +372,7 @@ export function initPageIcons(canvas) {
       }
       it.rest += 1;
       // Retour en douceur à sa place dans la grappe après environ trois secondes.
-      if (it.rest > 180) {
+      if (settling || it.rest > 180) {
         it.vx += (it.hx - it.x) * 0.003;
         it.vy += (it.hy - it.y) * 0.003;
         let da = (it.ha - it.a) % TAU;
@@ -380,9 +389,9 @@ export function initPageIcons(canvas) {
       if (it.x < it.r || it.x > pageW - it.r) { it.vx *= -0.7; it.x = Math.max(it.r, Math.min(pageW - it.r, it.x)); }
       if (it.y < it.r || it.y > pageH - it.r) { it.vy *= -0.7; it.y = Math.max(it.r, Math.min(pageH - it.r, it.y)); }
     }
-    collideItems();
+    if (!settling) collideItems();
     for (const it of items) {
-      bounceOffObstacles(it);
+      if (!settling) bounceOffObstacles(it);
       if (Math.abs(it.vx) + Math.abs(it.vy) + Math.abs(it.va) > 0.01 || Math.abs(it.x - it.hx) + Math.abs(it.y - it.hy) > 0.5) moving = true;
     }
     pointer.vx *= 0.5;
@@ -421,6 +430,7 @@ export function initPageIcons(canvas) {
     pointer.cx = event.clientX;
     pointer.cy = event.clientY;
     pointer.active = true;
+    pointer.movedAt = performance.now();
     wake();
   };
   const onPointerLeave = () => { pointer.active = false; pointer.x = pointer.y = -9999; };
@@ -441,6 +451,7 @@ export function initPageIcons(canvas) {
       it.va += (Math.random() - 0.5) * 0.15;
       it.rest = 0;
     }
+    calm = 0;
     wake();
   };
 
