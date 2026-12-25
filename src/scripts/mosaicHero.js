@@ -572,7 +572,7 @@ export function initMosaicHero(root) {
   function writeCode(px, py, wanted, now) {
     if (!code) {
       if (!wanted) return;
-      const size = small ? 14 : 23;
+      const size = small ? 11 : 16;
       code = { x: 0, y: 0, size, rowHeight: size * 1.5, columns: 10, rows: [], program: PROGRAMS[programIndex % PROGRAMS.length], next: 0, pause: 0, until: 0 };
       programIndex += 1;
       code.columns = Math.max(...code.program.map((text) => text.length)) + 1;
@@ -594,7 +594,7 @@ export function initMosaicHero(root) {
     } else if (last && last.typed < last.text.length) {
       last.typed = Math.min(last.text.length, last.typed + TYPE_SPEED);
       // Chaque frappe donne un petit coup aux voisins.
-      shock(code.x + last.typed * code.size * MONO_ADVANCE, code.y + last.y, code.size * 3.4, small ? 1.6 : 2.4);
+      shock(code.x + last.typed * code.size * MONO_ADVANCE, code.y + last.y, small ? 48 : 78, small ? 1.6 : 2.4);
     } else if (code.pause > 0) code.pause -= 1;
     else {
       if (code.next >= code.program.length && wanted) {
