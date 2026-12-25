@@ -16,6 +16,8 @@ export interface ProjectItem {
   accent: string;
   // Image utilisée uniquement comme vignette sur la page d'accueil.
   cover?: string;
+  // Site en ligne, affiché par un bouton en fin de fiche.
+  siteUrl?: string;
   // "gallery" affiche la mosaïque. "video" affiche directement YouTube/Vimeo.
   mediaType?: 'gallery' | 'video';
   video?: ProjectVideo;
@@ -145,6 +147,7 @@ export const fallbackProjects: ProjectItem[] = [
     year: '2026',
     accent: 'linear-gradient(135deg, #0d0d0d 0%, #2a0a0a 55%, #ee2a24 100%)',
     cover: '/projets/venere/cover.jpg',
+    siteUrl: 'https://vener-magazine.fr',
     // Chaque média garde ses vraies proportions grâce à son format (grille dédiée dans ProjectMosaic).
     media: [
       { src: '/projets/venere/site-accueil.webp', format: 'ecran', alt: "Page d’accueil du média VÉNÈR. : logo noir au point rouge et portrait à l’encre d’une femme tatouée de ronces" },

@@ -72,6 +72,12 @@ const projectStructuredData = {
       ) : (
         <ProjectMosaic project={project} />
       )}
+
+      {project.siteUrl && (
+        <nav class="project-actions" aria-label={`Liens du projet ${project.title}`}>
+          <a class="back-link" href={project.siteUrl} target="_blank" rel="noopener noreferrer"><span>Visiter le site {project.title}&nbsp;<Arrow /></span></a>
+        </nav>
+      )}
     
       <!-- Navigation de retour répétée en bas de fiche pour éviter de remonter en haut de page. -->
       <nav class="project-navigation project-navigation-bottom" aria-label="Retour aux projets CRÉA">
@@ -95,6 +101,7 @@ const projectStructuredData = {
   .back-link:active { border-color: #ff8a5b; background: #ff8a5b; color: #0000FF; }
   .back-link:focus-visible { outline: 3px solid #ff8a5b; outline-offset: 3px; }
   main { padding-top: clamp(.75rem, 1.5vw, 1.5rem); padding-bottom: clamp(2rem, 5vw, 6rem); }
+  .project-actions { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: clamp(2rem, 5vw, 4rem); }
   .secondary-media { margin-top: clamp(10px, 1vw, 16px); }
   .additional-videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1vw, 16px); margin-top: clamp(10px, 1vw, 16px); }
   .ibm-videos { display: grid; grid-template-columns: 1fr; gap: clamp(10px, 1vw, 16px); margin-top: clamp(10px, 1vw, 16px); }

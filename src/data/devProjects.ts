@@ -68,7 +68,7 @@ export interface DevProject {
   improvements?: string[];
   // URL de démonstration optionnelle lorsqu'un projet en possède une.
   demoUrl?: string;
-  // Site en production, affiché en fin de fiche à côté du dépôt GitHub.
+  // Site en production, affiché en fin de fiche, à côté du dépôt GitHub s'il est public.
   siteUrl?: string;
   // Liens vers des documents ou outils externes associés au projet.
   resources?: Array<{ label: string; href: string; download?: boolean }>;
@@ -103,7 +103,6 @@ export const devProjects = ([
     slug: 'venere',
     name: 'VÉNÈR.',
     description: 'Média satirique et sourcé sur la santé des femmes : un site animé sans framework, une newsletter à double confirmation et une administration sur mesure.',
-    url: 'https://github.com/arnaudpiette/vener-magazine',
     siteUrl: 'https://vener-magazine.fr',
     stack: ['JavaScript', 'HTML', 'CSS', 'GSAP', 'Node.js', 'Vercel Functions', 'Supabase', 'PostgreSQL', 'Resend'],
     filters: ['front-end', 'back-end', 'javascript', 'css', 'node'],
