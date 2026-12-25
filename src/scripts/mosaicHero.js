@@ -168,7 +168,7 @@ function badgeSprite(label, size, color, dpr) {
     ctx.beginPath(); ctx.roundRect(0, 0, width, size, size * 0.22); ctx.fill();
     // Sur la pastille verte (survol DEV), le sigle passe en sombre pour rester lisible.
     ctx.fillStyle = color === DEV_GREEN ? `rgb(${DEV_NIGHT})` : PAPER;
-    ctx.font = `700 ${fontSize}px Inter, 'Helvetica Neue', Arial, sans-serif`;
+    ctx.font = `700 ${fontSize}px Portfolio, 'Helvetica Neue', Arial, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, width / 2, size / 2 + fontSize * 0.04);
@@ -207,7 +207,7 @@ function figmaSprite(size, dpr, color = INK) {
 let probe = null;
 
 function textSprite(text, fontSize, color, dpr) {
-  const font = `500 ${fontSize}px ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace`;
+  const font = `500 ${fontSize}px 'Portfolio Mono', ui-monospace, Menlo, Consolas, monospace`;
   probe ||= document.createElement('canvas').getContext('2d');
   probe.font = font;
   const width = Math.ceil(probe.measureText(text).width) + 2;
@@ -243,6 +243,16 @@ const CREA_SHAPES = [
   ...Object.entries(CREA_ICONS).map(([id, icon]) => ({ type: 'icon', id, icon })),
 ];
 const DEV_ICON_SHAPES = Object.entries(DEV_ICONS).map(([id, icon]) => ({ type: 'icon', id, icon }));
+
+// Les lettres ne sont dessinées qu'une fois dans le canvas : on attend les deux polices, une seconde au plus.
+let fontsPromise;
+export function fontsReady() {
+  fontsPromise ||= Promise.race([
+    Promise.all([document.fonts.load("700 16px 'Portfolio'"), document.fonts.load("500 16px 'Portfolio Mono'")]),
+    new Promise((resolve) => setTimeout(resolve, 1000)),
+  ]).catch(() => {});
+  return fontsPromise;
+}
 
 // La physique avance par pas fixes de 1/60 s : même vitesse sur un écran 60, 120 ou 144 Hz.
 const TICK = 1000 / 60;
@@ -680,9 +690,11 @@ export function initMosaicHero(root) {
     }, 150);
   });
   const start = () => { if (!disposed) build(); };
-  // Pas d'attente des polices : le site n'utilise que des polices système, la mosaïque se dessine tout de suite.
-  start();
-  observer.observe(root);
+  fontsReady().then(() => {
+    if (disposed) return;
+    start();
+    observer.observe(root);
+  });
 
   // Nettoyage avant un changement de page (transitions Astro) : plus d'animation ni d'observateur en arrière-plan.
   return () => {

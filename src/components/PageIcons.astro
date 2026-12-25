@@ -14,12 +14,17 @@ const { side, density = 'page' } = Astro.props;
 
 <script>
   import { initPageIcons } from '../scripts/pageIcons.js';
+  import { fontsReady } from '../scripts/mosaicHero.js';
 
   let dispose: (() => void) | undefined;
   document.addEventListener('astro:page-load', () => {
     dispose?.();
     const canvas = document.querySelector<HTMLCanvasElement>('[data-page-icons]');
-    dispose = canvas ? initPageIcons(canvas) : undefined;
+    dispose = undefined;
+    // La page a pu changer pendant le chargement des polices.
+    fontsReady().then(() => {
+      if (canvas?.isConnected) dispose = initPageIcons(canvas);
+    });
   });
   document.addEventListener('astro:before-swap', () => {
     dispose?.();

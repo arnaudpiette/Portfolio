@@ -36,8 +36,8 @@ const targetLabel = mode === 'creative' ? 'Passer au portfolio DEV' : 'Passer au
     padding: 4px;
     border: 1px solid transparent;
     border-radius: 999px;
-    background: rgba(255, 138, 91, .16);
-    color: #242424;
+    background: rgba(255, 106, 0, .14);
+    color: var(--ink);
     text-decoration: none;
     font-size: .884rem;
     font-weight: 700;
@@ -57,16 +57,15 @@ const targetLabel = mode === 'creative' ? 'Passer au portfolio DEV' : 'Passer au
     transition: color .2s ease, background-color .2s ease, opacity .2s ease;
   }
   .mode-dev { color: #0000FF; }
-  .is-creative .mode-dev,
-  .is-dev .mode-da { opacity: .2; }
+  .is-dev .mode-da { opacity: .72; }
   .is-creative {
-    border-color: rgba(255, 138, 91, .38);
-    background: rgba(255, 138, 91, .16);
-    color: #242424;
+    border-color: rgba(255, 106, 0, .5);
+    background: rgba(255, 106, 0, .14);
+    color: var(--ink);
   }
   .is-creative .mode-da {
-    background: #ff8a5b;
-    color: #fff;
+    background: var(--orange);
+    color: var(--ink);
   }
   .is-dev {
     border-color: rgba(154, 245, 127, .48);
@@ -77,7 +76,7 @@ const targetLabel = mode === 'creative' ? 'Passer au portfolio DEV' : 'Passer au
     background: #9af57f;
     color: #0000FF;
   }
-  .mode-switch:focus-visible { outline: 3px solid #ff8a5b; outline-offset: 5px; border-radius: 999px; }
+  .mode-switch:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; border-radius: 999px; }
   .mode-switch.is-dev:focus-visible { outline-color: #9af57f; }
 
 </style>

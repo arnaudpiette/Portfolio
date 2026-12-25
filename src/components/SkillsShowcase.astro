@@ -54,7 +54,7 @@ const { theme = 'light', groups = [], logos = [] } = Astro.props;
   /* Cartes, grilles de logos et animations des compétences. */
   .skills-card {
     --skills-background: #fafafa;
-    --skills-border: rgba(0, 0, 255, .1);
+    --skills-border: var(--ink-line);
     --skills-inner-background: #fff;
     box-sizing: border-box;
     width: 100%;
@@ -92,7 +92,7 @@ const { theme = 'light', groups = [], logos = [] } = Astro.props;
 
   .skills-group h3 {
     margin: 0 0 1.5rem;
-    color: #ff8a5b;
+    color: var(--ink);
     font-size: .78rem;
     line-height: 1;
     letter-spacing: .18em;

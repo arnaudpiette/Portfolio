@@ -59,7 +59,7 @@ import { profile } from '../../data/profile';
     overflow: hidden;
     background: #f7f6f2;
     color: #111;
-    font-family: Inter, 'Helvetica Neue', Arial, sans-serif;
+    font-family: var(--font);
     /* Le doigt pousse les pictos au lieu de faire défiler la page ; le zoom à deux doigts reste possible. */
     touch-action: pinch-zoom;
     user-select: none;
@@ -180,7 +180,7 @@ import { profile } from '../../data/profile';
   /* Compense l'espacement des lettres (sous-titre et mot) pour que les bords visibles tombent juste. */
   .mosaic__card--crea .mosaic__label { margin-right: calc(-.14em - var(--r) / 2.85 * .04); }
   .mosaic__card--dev .mosaic__label { margin-left: calc(var(--r) / 2.85 * .045); }
-  .mosaic__word { font-weight: 900; letter-spacing: -.04em; }
+  .mosaic__word { font-weight: 900; font-stretch: var(--font-wide); letter-spacing: -.04em; }
   .mosaic__card :global(.mosaic__arrow) { width: .62em; height: .62em; stroke-width: 2.2; transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
   .mosaic__label { margin-top: .1rem; font-size: clamp(.6rem, calc(var(--r) / 24), .8rem); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
   .mosaic__card:hover, .mosaic__card:focus-visible { transform: scale(1.03); }

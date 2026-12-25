@@ -120,7 +120,7 @@ const { theme = 'light', sectionId = 'contact', showFooter = true } = Astro.prop
   .copyright-light { --copyright-color: #8f8983; }
   .copyright-dark { --copyright-color: #858585; }
   .contact-block * { box-sizing: border-box; }
-  .contact-light { --contact-background: #fafafa; --contact-text: #0000FF; --contact-muted: #8f8983; --contact-border: rgba(0, 0, 255,.1); --contact-field: #fff; --contact-accent: #ff8a5b; --contact-button-text: #16110e; }
+  .contact-light { --contact-background: var(--paper); --contact-text: var(--ink); --contact-muted: #6b6660; --contact-border: var(--ink-line); --contact-field: #fff; --contact-accent: var(--blue); --contact-button-text: #fff; }
   .contact-dark { --contact-background: #07100d; --contact-text: #f5f5f5; --contact-muted: #858f89; --contact-border: #213d32; --contact-field: #030908; --contact-accent: #9af57f; --contact-button-text: #03100a; }
   .contact-heading { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
   h2 { margin: 0; font-size: clamp(1.4rem, 3.5vw, 3rem); line-height: .9; letter-spacing: -.055em; }

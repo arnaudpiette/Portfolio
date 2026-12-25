@@ -1,5 +1,8 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import '../styles/tokens.css';
+import fontUrl from '../assets/fonts/portfolio.woff2?url';
+import fontMonoUrl from '../assets/fonts/portfolio-mono.woff2?url';
 import '../styles/page-transitions.css';
 import '../styles/arrow-icons.css';
 
@@ -41,7 +44,9 @@ const socialImageURL = ogImage ? new URL(ogImage, canonicalURL).href : undefined
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content={pageTransition === 'dev' ? '#030908' : '#ffffff'} />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    {pageTransition === 'home' && <link rel="preload" href={fontMonoUrl} as="font" type="font/woff2" crossorigin />}
+    <meta name="theme-color" content={pageTransition === 'dev' ? '#030908' : '#f7f6f2'} />
     <meta name="author" content="Arnaud Piette" />
 
     <meta name="generator" content={Astro.generator} />

@@ -71,7 +71,7 @@ const title = isDev
     overflow: visible;
     border: 0;
     background: transparent;
-    color: #0000FF;
+    color: var(--ink);
   }
   .portfolio-header * { box-sizing: border-box; }
   .portfolio-brand-block {
@@ -107,7 +107,7 @@ const title = isDev
   .portfolio-brand-subtitle {
     display: block;
     margin: 0 0 calc(.35rem + 4px);
-    color: #ff8a5b;
+    color: var(--ink);
     font-size: 14px;
     line-height: 1.35;
     text-transform: uppercase;
@@ -156,15 +156,15 @@ const title = isDev
     transition: background-color .2s ease, color .2s ease, transform .2s ease;
   }
   .portfolio-menu-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .portfolio-menu-button:hover { background: #ff8a5b; color: #fff; transform: scale(1.06); }
+  .portfolio-menu-button:hover { background: var(--orange); color: var(--ink); transform: scale(1.06); }
   .portfolio-header:not(.is-dev) .portfolio-menu-button:hover { border-color: transparent; }
-  .portfolio-menu-button:focus-visible { outline: 3px solid #ff8a5b; outline-offset: 3px; }
+  .portfolio-menu-button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
   .portfolio-header.is-dev .portfolio-menu-button { color: #9af57f; }
   .portfolio-header.is-dev .portfolio-menu-button:hover { background: #9af57f; color: #0000FF; }
   .portfolio-header.is-dev .portfolio-menu-button:focus-visible { outline-color: #9af57f; }
   .portfolio-header :global(.music-play-button) { transition: transform .2s ease, opacity .2s ease, background-color .2s ease; }
-  .portfolio-header:not(.is-dev) :global(.music-play-button:hover) { background: #ff8a5b; }
-  .portfolio-header:not(.is-dev) :global(.music-play-button:hover .sound-icon) { stroke: #fff; }
+  .portfolio-header:not(.is-dev) :global(.music-play-button:hover) { background: var(--orange); }
+  .portfolio-header:not(.is-dev) :global(.music-play-button:hover .sound-icon) { stroke: var(--ink); }
   .portfolio-header.is-dev :global(.music-play-button:hover) { background: #9af57f; }
 
   @media (max-width: 760px) {
