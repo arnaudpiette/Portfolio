@@ -3,6 +3,7 @@
 // quelques secondes). Quand les lettres s'écartent, quelques pictos de l'accueil cachés derrière elles
 // apparaissent et bougent à leur tour, puis tout se remet en place et les pictos disparaissent.
 import { INK, DEV_GREEN, CREA_SHAPES, DEV_ICON_SHAPES, CREA_BADGES, DEV_BADGES, REF, getSprite } from './mosaicHero.js';
+import { createFixedClock } from './fixedClock.js';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const TAU = Math.PI * 2;
@@ -79,9 +80,10 @@ export function initTitleScatter(title) {
   let small = false;
   let frame = 0;
   let idleFrames = 0;
+  const clock = createFixedClock();
   let disposed = false;
   let rect = title.getBoundingClientRect();
-  const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false, movedAt: 0 };
+  const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false, moved: false, movedAt: 0 };
   let calm = 0;
 
   // Position de repos de chaque lettre (relative au titre) et portion de dégradé qui lui revient.
@@ -234,8 +236,8 @@ export function initTitleScatter(title) {
 
   const displaced = (it) => Math.hypot(it.x - it.hx, it.y - it.hy);
 
-  function step() {
-    frame = 0;
+  // Un pas de physique (1/60 s).
+  function tick() {
     if (pointer.active && performance.now() - pointer.movedAt > POINTER_IDLE) onPointerLeave();
     calm = pointer.active ? 0 : calm + 1;
     const settling = calm > SETTLE_FRAMES;
@@ -275,13 +277,21 @@ export function initTitleScatter(title) {
     if (icons.some((it) => it.out || it.alpha > 0.01)) moving = true;
     pointer.vx *= 0.5;
     pointer.vy *= 0.5;
-    render();
+    pointer.moved = false;
     idleFrames = moving ? 0 : idleFrames + 1;
+  }
+
+  function step(now) {
+    frame = 0;
+    const ticks = clock.ticks(now);
+    for (let i = 0; i < ticks; i += 1) tick();
+    if (ticks) render();
     if (idleFrames < 20) frame = requestAnimationFrame(step);
     else {
       // Retour au calme exact : positions de repos, aucune transformation résiduelle.
       for (const l of letters) { l.x = l.hx; l.y = l.hy; l.a = 0; }
       render();
+      clock.reset();
     }
   }
 
@@ -294,8 +304,10 @@ export function initTitleScatter(title) {
     const x = clientX - rect.left;
     const y = clientY - rect.top;
     if (pointer.active) {
-      pointer.vx = x - pointer.x;
-      pointer.vy = y - pointer.y;
+      // Sur un écran rapide, plusieurs mouvements arrivent entre deux pas : on les additionne.
+      pointer.vx = (pointer.moved ? pointer.vx : 0) + x - pointer.x;
+      pointer.vy = (pointer.moved ? pointer.vy : 0) + y - pointer.y;
+      pointer.moved = true;
     }
     pointer.x = x;
     pointer.y = y;

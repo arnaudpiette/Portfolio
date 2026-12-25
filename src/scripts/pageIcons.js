@@ -3,6 +3,7 @@
 // (même taille, même couleur, même alignement) qui ne recouvrent jamais les cartes, les textes ni le menu.
 // La souris les pousse ; ils ricochent sur ces éléments puis regagnent doucement leur place.
 import { INK, DEV_GREEN, CREA_SHAPES, DEV_ICON_SHAPES, CREA_BADGES, DEV_BADGES, SHORT_TOKENS, REF, TEXT_REF, getSprite } from './mosaicHero.js';
+import { createFixedClock } from './fixedClock.js';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const TAU = Math.PI * 2;
@@ -66,10 +67,12 @@ export function initPageIcons(canvas) {
   let items = [];
   let frame = 0;
   let idleFrames = 0;
+  let drawnScroll = 0;
+  const clock = createFixedClock();
   let disposed = false;
   let rebuildTimer = 0;
   let lastWidth = 0;
-  const pointer = { x: -9999, y: -9999, cx: -9999, cy: -9999, vx: 0, vy: 0, active: false, movedAt: 0 };
+  const pointer = { x: -9999, y: -9999, cx: -9999, cy: -9999, vx: 0, vy: 0, active: false, moved: false, movedAt: 0 };
   let calm = 0;
 
   const CELL = 160;
@@ -273,6 +276,7 @@ export function initPageIcons(canvas) {
 
   function draw() {
     const sy = window.scrollY;
+    drawnScroll = sy;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const it of items) {
@@ -348,8 +352,8 @@ export function initPageIcons(canvas) {
     }
   }
 
-  function step() {
-    frame = 0;
+  // Un pas de physique (1/60 s).
+  function tick() {
     if (pointer.active && performance.now() - pointer.movedAt > POINTER_IDLE) onPointerLeave();
     calm = pointer.active ? 0 : calm + 1;
     const settling = calm > SETTLE_FRAMES;
@@ -396,9 +400,18 @@ export function initPageIcons(canvas) {
     }
     pointer.vx *= 0.5;
     pointer.vy *= 0.5;
-    draw();
+    pointer.moved = false;
     idleFrames = moving ? 0 : idleFrames + 1;
+  }
+
+  function step(now) {
+    frame = 0;
+    const ticks = clock.ticks(now);
+    for (let i = 0; i < ticks; i += 1) tick();
+    // Page en cours de défilement : on redessine aussi entre deux pas, sinon les pictos traînent.
+    if (ticks || window.scrollY !== drawnScroll) draw();
     if (idleFrames < 20) frame = requestAnimationFrame(step);
+    else clock.reset();
   }
 
   const wake = () => {
@@ -422,8 +435,10 @@ export function initPageIcons(canvas) {
     const x = event.clientX + window.scrollX;
     const y = event.clientY + window.scrollY;
     if (pointer.active) {
-      pointer.vx = x - pointer.x;
-      pointer.vy = y - pointer.y;
+      // Sur un écran rapide, plusieurs mouvements arrivent entre deux pas : on les additionne.
+      pointer.vx = (pointer.moved ? pointer.vx : 0) + x - pointer.x;
+      pointer.vy = (pointer.moved ? pointer.vy : 0) + y - pointer.y;
+      pointer.moved = true;
     }
     pointer.x = x;
     pointer.y = y;
