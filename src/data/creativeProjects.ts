@@ -385,7 +385,7 @@ export const fallbackProjects: ProjectItem[] = [
       problem: 'Un nouveau Decathlon ouvre à Paris. Il faut recruter vite, et des gens du quartier.',
       role: 'Conception, direction de création et direction artistique.',
       idea: 'Oublier l’annonce classique et parler sport : un panier de basket, et une façon de postuler qui se passe de lettre de motivation. On dunke son CV.',
-      result: 'Une campagne de recrutement local, à découvrir en vidéo.',
+      result: 'Bronze aux Top/Com Grands Prix 2018. La campagne est à découvrir en vidéo.',
     },
     cover: '/projets/projet-video-vimeo/cover-decathlon-dunk.jpg',
     mediaType: 'video',
