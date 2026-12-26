@@ -1,0 +1,38 @@
+---
+// Visuel de galerie : sert la version WebP adaptée à la place occupée, ou l'original s'il n'y en a pas.
+// Versions générées par scripts/optimize-galleries.mjs.
+import type { ProjectMedia } from '../data/creativeProjects';
+import thumbnails from '../data/galleryThumbnails.json';
+
+interface Props {
+  media: ProjectMedia;
+  // Premier visuel de la page : chargé tout de suite.
+  priority: boolean;
+  // Colonnes (sur 4, 2 puis 1) et lignes occupées sur ordinateur, tablette et téléphone.
+  boxes: { columns: [number, number, number]; rows: [number, number, number] };
+}
+
+const { media, priority, boxes } = Astro.props;
+const entry = (thumbnails as Record<string, { width: number; height: number; variants: { src: string; width: number }[] }>)[media.src!];
+const ratio = entry ? entry.width / entry.height : 1;
+// Les visuels remplissent leur case : une image plus large que la case s'affiche agrandie et rognée, d'où le calcul par la hauteur.
+const width = (columns: number, total: number, rows: number, rowHeight: number) => `${Math.ceil(Math.max((columns / total) * 96, rows * rowHeight * ratio))}vw`;
+const sizes = [
+  `(max-width: 560px) ${width(boxes.columns[2], 1, boxes.rows[2], 118)}`,
+  `(max-width: 900px) ${width(boxes.columns[1], 2, boxes.rows[1], 58)}`,
+  width(boxes.columns[0], 4, boxes.rows[0], 26),
+].join(', ');
+const fallback = entry && (entry.variants.find((variant) => variant.width >= 1000) ?? entry.variants.at(-1));
+const responsive = entry && entry.variants.length > 1;
+---
+
+<img
+  src={fallback?.src ?? media.src}
+  srcset={responsive ? entry.variants.map((variant) => `${variant.src} ${variant.width}w`).join(', ') : undefined}
+  sizes={responsive ? sizes : undefined}
+  alt={media.alt}
+  loading={priority ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : 'auto'}
+  decoding="async"
+  style={`object-position:${media.position ?? 'center'};`}
+/>

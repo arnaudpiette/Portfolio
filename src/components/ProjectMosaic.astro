@@ -2,6 +2,8 @@
 // Importe les types de données utilisés pour construire la galerie projet.
 import type { ProjectItem, ProjectMedia } from '../data/creativeProjects';
 import ProjectStory from './ProjectStory.astro';
+import GalleryImage from './GalleryImage.astro';
+import thumbnails from '../data/galleryThumbnails.json';
 
 // Reçoit le projet courant et l'option qui contrôle l'affichage de son introduction.
 const { project, showIntro = true } = Astro.props as { project: ProjectItem; showIntro?: boolean };
@@ -28,6 +30,33 @@ const lightBackgroundIllustrations = [
 ];
 // Sépare les images ouvrables en dialogue des médias qui mènent vers un lien externe.
 const imageGallery = project.media.filter((media) => media.src && !media.href);
+
+// Place occupée par un visuel, en colonnes (sur 4, 2 puis 1) et en lignes : [ordinateur, tablette, téléphone].
+// Doit suivre les grilles définies dans les styles plus bas ; sert à choisir la bonne taille d'image.
+const formatColumns: Record<string, [number, number, number]> = {
+  ecran: [2, 2, 1], 'ecran-haut': [2, 2, 1], illustration: [4 / 3, 2 / 3, 1], bd: [4 / 3, 2 / 3, 1], newsletter: [4 / 3, 2 / 3, 1],
+  story: [4 / 3, 1, .5], affiche: [1, 1, .5], mobile: [1, 1, .5], telephone: [1, 1, .5],
+};
+const imageBoxes = (media: ProjectMedia, index: number, layout: string): { columns: [number, number, number]; rows: [number, number, number] } => {
+  const number = index + 1;
+  // Grille par formats : le visuel garde ses proportions, seule la largeur compte.
+  if (usesFormatGrid) return { columns: formatColumns[media.format ?? 'ecran'], rows: [0, 0, 0] };
+  if (isLogosProject) return { columns: [1, 1, 1], rows: [0, 0, 0] };
+  if (isIbm) return { columns: [2, 1, 1], rows: [1, 1, 1] };
+  if (isCallOfLight) return [1, 14, 27].includes(number) ? { columns: [2, 2, 1], rows: [2, 2, .8] } : { columns: [2, 2, 1], rows: [1, 1, .45] };
+  if (isIllustrationsProject) {
+    const wide = featuredIllustrationIndexes.has(index) || number === project.media.length;
+    return { columns: [wide ? 2 : 1, wide ? 2 : 1, 1], rows: [1, 1, 1] };
+  }
+  if (isDrMilouApp && number === 1) return { columns: [1, 2, 1], rows: [1, 1, 1] };
+  if (isDrMilouApp && number === 2) return { columns: [3, 2, 1], rows: [2, 1, 1] };
+  if (usesSinglePrintLayout) return { columns: [3, 2, 1], rows: [2, 2, 1] };
+  const spans: Record<string, [number, number]> = { hero: [2, 2], large: [2, 2], 'three-columns': [3, 1], wide: [2, 1], landscape: [2, 1], portrait: [1, 2], square: [1, 1] };
+  const [columns, rows] = spans[layout] ?? [1, 1];
+  return { columns: [columns, columns > 1 ? 2 : 1, 1], rows: [rows, rows, 1] };
+};
+// Plein écran : la plus grande version, plus légère que l'original à l'œil identique.
+const fullImage = (src: string) => (thumbnails as Record<string, { variants: { src: string }[] }>)[src]?.variants.at(-1)?.src ?? src;
 
 // Avec un récit, la mosaïque est coupée en deux : introduction et premiers visuels, récit, puis la suite.
 const numberedMedia = project.media.map((media, index) => ({ media, index }));
@@ -95,14 +124,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
             rel="noopener noreferrer"
             aria-label={`Visiter le site : ${media.alt}`}
           >
-            <img
-              src={media.src}
-              alt={media.alt}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              fetchpriority={index === 0 ? 'high' : 'auto'}
-              decoding="async"
-              style={`object-position:${media.position ?? 'center'};`}
-            />
+            <GalleryImage media={media} priority={index === 0} boxes={imageBoxes(media, index, layout)} />
           </a>
         ) : media.src ? (
           <button
@@ -111,14 +133,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
             data-gallery-open={imageGallery.findIndex((item) => item === media)}
             aria-label={`Agrandir : ${media.alt}`}
           >
-            <img
-              src={media.src}
-              alt={media.alt}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              fetchpriority={index === 0 ? 'high' : 'auto'}
-              decoding="async"
-              style={`object-position:${media.position ?? 'center'};`}
-            />
+            <GalleryImage media={media} priority={index === 0} boxes={imageBoxes(media, index, layout)} />
           </button>
         ) : (
           <div class="media-placeholder" style={`background:${media.background ?? project.accent}`} role="img" aria-label={media.alt}></div>
@@ -140,7 +155,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 
 <!-- Dialogue de galerie rendu seulement lorsqu'au moins une image est ouvrable. -->
 {imageGallery.length > 0 && (
-  <div class="project-gallery" data-project-gallery data-images={JSON.stringify(imageGallery.map(({ src, alt, format }) => ({ src, alt, tall: format === 'newsletter' || undefined })))}>
+  <div class="project-gallery" data-project-gallery data-images={JSON.stringify(imageGallery.map(({ src, alt, format }) => ({ src: fullImage(src!), alt, tall: format === 'newsletter' || undefined })))}>
     <dialog class="gallery-dialog" aria-label={`Galerie du projet ${project.title}`}>
       <div class="gallery-stage" data-gallery-stage>
         <button class="gallery-close" type="button" data-gallery-close aria-label="Fermer le slideshow">
@@ -242,12 +257,12 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   .layout-wide, .layout-landscape { grid-column: span 2; grid-row: span 1; }
   .layout-portrait { grid-column: span 1; grid-row: span 2; }
   .layout-square { grid-column: span 1; grid-row: span 1; }
-  .media-tile img, .media-placeholder { display: block; width: 100%; min-width: 100%; height: 100%; object-fit: cover; object-position: center; }
-  .media-tile.contained img { object-fit: cover; }
+  .media-tile :global(img), .media-placeholder { display: block; width: 100%; min-width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .media-tile.contained :global(img) { object-fit: cover; }
   figcaption { position: absolute; right: 1rem; bottom: 1rem; left: 1rem; display: grid; gap: .25rem; padding: .8rem; border-radius: 14px; background: rgba(255,255,255,.88); color: var(--ink); backdrop-filter: blur(10px); }
   figcaption span { font-size: .85rem; line-height: 1.4; }
-  .media-tile img { transition: transform .35s ease; }
-  .media-tile:hover img { transform: none; }
+  .media-tile :global(img) { transition: transform .35s ease; }
+  .media-tile:hover :global(img) { transform: none; }
 
   .mosaic.calloflight-grid { grid-auto-flow: dense; }
   .mosaic.calloflight-grid .intro-tile,
@@ -263,7 +278,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   /* Introduction DrMilou sur deux colonnes, icône sur la troisième. */
   .mosaic.drmilou-grid .intro-tile { grid-column: span 2; grid-row: span 1; color: #34405a; }
   .mosaic.drmilou-grid [data-media-number='1'] { grid-column: span 1; grid-row: span 1; }
-  .mosaic.drmilou-grid .media-tile img {
+  .mosaic.drmilou-grid .media-tile :global(img) {
     min-width: 100%;
     object-fit: cover;
     object-position: center;
@@ -275,14 +290,14 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   .illustrations-grid .media-tile { grid-column: span 1; grid-row: span 1; width: 100%; height: 100%; aspect-ratio: auto; }
   .illustrations-grid .media-tile.illustration-featured { grid-column: span 2; aspect-ratio: auto; }
   .illustrations-grid .media-tile.illustration-last { grid-column: span 2; aspect-ratio: auto; }
-  .illustrations-grid .media-tile img {
+  .illustrations-grid .media-tile :global(img) {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover !important;
     object-position: center !important;
   }
-  .illustrations-grid .media-tile.illustration-tintin img { min-width: 100%; }
+  .illustrations-grid .media-tile.illustration-tintin :global(img) { min-width: 100%; }
   .illustrations-grid .media-tile.illustration-light-background::after {
     position: absolute;
     z-index: 2;
@@ -312,7 +327,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 
   .mosaic.single-media .intro-tile { grid-column: span 2; }
   .mosaic.single-media .media-tile { grid-column: span 1; }
-  .mosaic.single-media .media-tile img { object-fit: cover; }
+  .mosaic.single-media .media-tile :global(img) { object-fit: cover; }
   .mosaic.ibm-grid .intro-tile,
   .mosaic.ibm-grid .media-tile { grid-column: span 2; grid-row: span 1; }
   .mosaic.ibm-grid .media-tile::after {
@@ -340,7 +355,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   .mosaic.logos-grid .media-open {
     border-radius: 14px;
   }
-  .mosaic.logos-grid .media-tile img {
+  .mosaic.logos-grid .media-tile :global(img) {
     object-fit: cover;
   }
 
@@ -352,15 +367,15 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   .mosaic.format-grid .format-illustration { grid-column: span 4; aspect-ratio: 4 / 5; }
   .mosaic.format-grid .format-affiche { grid-column: span 3; aspect-ratio: 4 / 5; }
   .mosaic.format-grid .format-bd { grid-column: span 4; aspect-ratio: 2 / 3; }
-  .mosaic.format-grid .format-story { grid-column: span 3; aspect-ratio: 9 / 16; }
+  .mosaic.format-grid .format-story { grid-column: span 4; aspect-ratio: 9 / 16; }
   .mosaic.format-grid .format-mobile { grid-column: span 3; aspect-ratio: 390 / 844; }
   /* Deux téléphones et un écran sur la même ligne, à la même hauteur. */
   .mosaic.format-grid .format-telephone { grid-column: span 3; aspect-ratio: 780 / 1310; }
   .mosaic.format-grid .format-ecran-haut { grid-column: span 6; aspect-ratio: auto; }
   .mosaic.format-grid .format-newsletter { grid-column: span 4; background: #f4f1ea; }
-  .mosaic.format-grid .format-illustration img { box-sizing: border-box; padding: clamp(10px, 1.4vw, 22px); object-fit: contain; }
+  .mosaic.format-grid .format-illustration :global(img) { box-sizing: border-box; padding: clamp(10px, 1.4vw, 22px); object-fit: contain; }
   .mosaic.format-grid .format-newsletter .media-open,
-  .mosaic.format-grid .format-newsletter img { height: auto; }
+  .mosaic.format-grid .format-newsletter :global(img) { height: auto; }
   .mosaic.format-grid .media-tile::after {
     position: absolute;
     z-index: 2;
@@ -457,5 +472,5 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     .mosaic.format-grid .format-newsletter { grid-column: span 12; }
   }
 
-  @media (prefers-reduced-motion: reduce) { .media-tile img { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .media-tile :global(img) { transition: none; } }
 </style>
