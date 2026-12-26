@@ -1,0 +1,87 @@
+---
+// Détail technique replié : contexte, architecture, sections, feuille de route et améliorations d'un projet résumé.
+import type { DevProject } from '../data/devProjects';
+
+const { project } = Astro.props as { project: DevProject };
+const roadmapLabels = { progress: 'En cours', roadmap: 'Prévu', vision: 'Vision future' } as Record<string, string>;
+---
+
+<section class="details" aria-labelledby="details-title">
+  <h2 id="details-title">Le détail technique</h2>
+
+  <details>
+    <summary><h3>Contexte et objectifs</h3></summary>
+    <div class="body">
+      {project.context && <p>{project.context}</p>}
+      {project.objectives && <ul>{project.objectives.map((item) => <li>{item}</li>)}</ul>}
+    </div>
+  </details>
+
+  {(project.architectureFlow || project.architectureDescription) && (
+    <details>
+      <summary><h3>{project.architectureTitle ?? 'Architecture'}</h3></summary>
+      <div class="body">
+        {project.architectureFlow && <ol class="flow" aria-label="Cheminement de l’architecture">{project.architectureFlow.map((layer) => <li>{layer}</li>)}</ol>}
+        {project.architectureDescription && <p>{project.architectureDescription}</p>}
+      </div>
+    </details>
+  )}
+
+  {project.sections?.map((section) => (
+    <details>
+      <summary><h3>{section.title}</h3></summary>
+      <div class="body">
+        {section.description && <p>{section.description}</p>}
+        {section.items && section.items.length > 0 && <ul>{section.items.map((item) => <li>{item}</li>)}</ul>}
+      </div>
+    </details>
+  ))}
+
+  {project.roadmap && project.roadmap.length > 0 && (
+    <details>
+      <summary><h3>Feuille de route</h3></summary>
+      <div class="body roadmap">
+        {project.roadmap.map((step) => (
+          <article>
+            <h4>{step.version} : {step.title}</h4>
+            <p class="status">{roadmapLabels[step.status]}</p>
+            <p>{step.description}</p>
+            <ul>{step.items.map((item) => <li>{item}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </details>
+  )}
+
+  {project.improvements && project.improvements.length > 0 && (
+    <details>
+      <summary><h3>Améliorations possibles</h3></summary>
+      <div class="body"><ul>{project.improvements.map((item) => <li>{item}</li>)}</ul></div>
+    </details>
+  )}
+</section>
+
+<style>
+  .details { max-width: 760px; padding: clamp(1.75rem, 4vw, 3rem) 0; }
+  h2 { margin: 0 0 1rem; color: #9af57f; font-size: clamp(1.2rem, 2.4vw, 1.75rem); line-height: 1.05; }
+  details { border-top: 1px solid #213d32; }
+  details:last-of-type { border-bottom: 1px solid #213d32; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: .85rem 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  /* Plus qui devient moins à l'ouverture. */
+  summary::after { flex: 0 0 18px; width: 18px; height: 18px; background: linear-gradient(#9af57f, #9af57f) center / 18px 2px no-repeat, linear-gradient(#9af57f, #9af57f) center / 2px 18px no-repeat; content: ''; }
+  details[open] > summary::after { background-size: 18px 2px, 2px 0; }
+  summary:hover h3 { color: #9af57f; }
+  summary:focus-visible { outline: 3px solid #9af57f; outline-offset: 4px; }
+  h3 { margin: 0; color: #fff; font-size: 1.1rem; font-weight: 650; line-height: 1.3; }
+  .body { padding: 0 0 1.75rem; color: rgba(245, 245, 245, .78); line-height: 1.6; }
+  .body p, .body ul, .body ol { margin: 0; }
+  .body p + ul, .flow + p { margin-top: 1rem; }
+  .body ul { padding-left: 1.2rem; }
+  .flow { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; padding: 0; list-style: none; }
+  .flow li { position: relative; color: #9af57f; font-weight: 650; }
+  .flow li:not(:last-child)::after { position: absolute; top: 50%; right: -1.1rem; width: .8rem; height: .8rem; background-color: rgba(245, 245, 245, .65); -webkit-mask: var(--arrow-right) center / contain no-repeat; mask: var(--arrow-right) center / contain no-repeat; content: ''; transform: translateY(-50%); }
+  .roadmap { display: grid; gap: 1.75rem; }
+  h4 { margin: 0; color: #fff; font-size: 1.05rem; line-height: 1.3; }
+  .roadmap .status { margin-bottom: .5rem; color: #9af57f; font-size: .9rem; }
+</style>

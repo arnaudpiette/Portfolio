@@ -4,6 +4,7 @@ import Arrow from '../../../components/Arrow.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PortfolioFooter from '../../../components/PortfolioFooter.astro';
 import PortfolioHeader from '../../../components/PortfolioHeader.astro';
+import DevProjectDetails from '../../../components/DevProjectDetails.astro';
 import PageIcons from '../../../components/PageIcons.astro';
 import PortfolioOverlays from '../../../components/PortfolioOverlays.astro';
 import { devProjects, type DevProject } from '../../../data/devProjects';
@@ -23,7 +24,7 @@ const { project } = Astro.props as { project: DevProject };
 // Fiche CRÉA du même projet, si elle existe.
 const creativeProject = fallbackProjects.find((item) => item.devSlug === project.slug);
 const projectImages = [project.cover, ...(project.gallery ?? [])].filter((image): image is NonNullable<typeof image> => Boolean(image));
-const socialImage = project.cover?.src ?? '/projets/dev/noon/voix-jour-nuit.webp';
+const socialImage = project.shareImage ?? project.cover?.src ?? '/projets/dev/noon/voix-jour-nuit.webp';
 const projectStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -80,6 +81,14 @@ const projectStructuredData = {
       </figure>
     )}
 
+    <!-- L'essentiel d'abord, pour les projets au détail technique replié. -->
+    {project.summary && (
+      <section class="project-section project-summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">En bref</h2>
+        <dl>{project.summary.map((point) => <div><dt>{point.title}</dt><dd>{point.text}</dd></div>)}</dl>
+      </section>
+    )}
+
     <!-- Stack réalisée ou outils et architecture proposée, selon la nature du projet. -->
     {project.managementTools || project.proposedStack ? (
       <>
@@ -106,13 +115,13 @@ const projectStructuredData = {
     )}
 
     <!-- Les sections suivantes ne sont rendues que lorsque la donnée éditoriale existe. -->
-    {project.context && (
+    {!project.summary && project.context && (
       <section class="project-section" aria-labelledby="context-title">
         <h2 id="context-title">Contexte</h2>
         <p>{project.context}</p>
       </section>
     )}
-    {project.objectives && project.objectives.length > 0 && (
+    {!project.summary && project.objectives && project.objectives.length > 0 && (
       <section class="project-section" aria-labelledby="objectives-title">
         <h2 id="objectives-title">Objectifs</h2>
         <ul>{project.objectives.map((objective) => <li>{objective}</li>)}</ul>
@@ -163,7 +172,7 @@ const projectStructuredData = {
         <ul>{project.projectManagement.map((item) => <li>{item}</li>)}</ul>
       </section>
     )}
-    {(project.architecture?.length || project.architectureFlow?.length || project.architectureDescription) && (
+    {!project.summary && (project.architecture?.length || project.architectureFlow?.length || project.architectureDescription) && (
       <section class="project-section" aria-labelledby="architecture-title">
         <h2 id="architecture-title">{project.architectureTitle ?? 'Architecture et composants'}</h2>
         {project.architecture && project.architecture.length > 0 && <ul class="tag-list">{project.architecture.map((component) => <li>{component}</li>)}</ul>}
@@ -211,7 +220,7 @@ const projectStructuredData = {
         <ul>{project.accessibility.map((item) => <li>{item}</li>)}</ul>
       </section>
     )}
-    {project.sections?.map((section, index) => (
+    {!project.summary && project.sections?.map((section, index) => (
       <section class="project-section" aria-labelledby={`section-title-${index}`}>
         <div class="section-heading">
           <h2 id={`section-title-${index}`}>{section.title}</h2>
@@ -260,28 +269,8 @@ const projectStructuredData = {
         <ul>{project.results.map((result) => <li>{result}</li>)}</ul>
       </section>
     )}
-    {project.roadmap && project.roadmap.length > 0 && (
-      <section class="project-section roadmap-section" aria-labelledby="roadmap-title">
-        <div class="section-heading">
-          <h2 id="roadmap-title">Évolution de Noon</h2>
-          <span class="section-status section-status-roadmap">Roadmap / prévu</span>
-        </div>
-        <div class="roadmap-list">
-          {project.roadmap.map((step) => (
-            <article class:list={['roadmap-card', `roadmap-card-${step.status}`]}>
-              <p class="roadmap-version">{step.version}</p>
-              <div>
-                <p class="roadmap-status">{step.status === 'progress' ? 'En cours' : step.status === 'roadmap' ? 'Roadmap / prévu' : 'Vision future'}</p>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-                <ul>{step.items.map((item) => <li>{item}</li>)}</ul>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    )}
-    {project.improvements && project.improvements.length > 0 && (
+    {project.summary && <DevProjectDetails project={project} />}
+    {!project.summary && project.improvements && project.improvements.length > 0 && (
       <section class="project-section" aria-labelledby="improvements-title">
         <h2 id="improvements-title">Améliorations possibles</h2>
         <ul>{project.improvements.map((improvement) => <li>{improvement}</li>)}</ul>
@@ -395,18 +384,10 @@ const projectStructuredData = {
   .specification-list { display: grid; gap: 1.25rem; }
   .specification-list article { padding: 1rem; border: 1px solid #213d32; border-radius: 16px; background: rgba(7, 16, 13, .65); }
   .specification-list h3 { margin: 0 0 .5rem; color: #9af57f; font-size: 1rem; }
-  .roadmap-list { display: grid; gap: 1rem; }
-  .roadmap-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid #213d32; border-left-width: 4px; border-radius: 18px; background: rgba(7, 16, 13, .65); }
-  .roadmap-card-roadmap { border-left-color: #7ba6ff; }
-  .roadmap-card-vision { border-left-color: #d5b6ff; }
-  .roadmap-version, .roadmap-status, .roadmap-card h3, .roadmap-card ul { margin: 0; }
-  .roadmap-version { color: #9af57f !important; font-size: 1.1rem; font-weight: 800; letter-spacing: .06em; }
-  .roadmap-status { color: #7ba6ff !important; font-size: .67rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
-  .roadmap-card-vision .roadmap-status { color: #d5b6ff !important; }
-  .roadmap-card-progress .roadmap-status { color: #9af57f !important; }
-  .roadmap-card h3 { padding-top: .2rem; color: #fff; font-size: clamp(1.1rem, 2.2vw, 1.45rem); }
-  .roadmap-card h3 + p { margin-top: .65rem; }
-  .roadmap-card ul { margin-top: .75rem; padding-left: 1.1rem; }
+  .project-summary dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 3rem); margin: 0; }
+  .project-summary dt { margin-bottom: .3rem; color: #fff; font-size: 1.1rem; font-weight: 700; line-height: 1.25; }
+  .project-summary dd { margin: 0; color: rgba(245, 245, 245, .78); line-height: 1.55; }
+  @media (max-width: 560px) { .project-summary dl { grid-template-columns: 1fr; } }
   .project-actions { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: clamp(2rem, 5vw, 4rem); }
   .project-action-primary { border-color: #0000FF; background: #0000FF; color: #9af57f; }
   .project-action-primary:hover { border-color: #9af57f; background: #9af57f; color: #0000FF; }
@@ -417,7 +398,7 @@ const projectStructuredData = {
   .dev-image-dialog-close { position: absolute; z-index: 1; top: .75rem; right: .75rem; display: grid; width: 46px; height: 46px; padding: 0; place-items: center; border: 1px solid rgba(154, 245, 127, .48); border-radius: 50%; background: #07100d; color: #9af57f; font: 300 2rem/1 Arial, sans-serif; cursor: pointer; }
   .dev-image-dialog-close:hover { border-color: #0000FF; background: #0000FF; }
   .dev-image-dialog-close:focus-visible { outline: 3px solid #9af57f; outline-offset: 3px; }
-  @media (max-width: 560px) { .project-navigation { align-items: flex-start; flex-direction: column-reverse; } .project-actions { align-items: stretch; flex-direction: column; } .project-action { width: 100%; } .architecture-flow { align-items: flex-start; flex-direction: column; gap: .45rem; } .architecture-flow li:not(:last-child)::after { position: static; margin-left: .5rem; content: '↓'; } .roadmap-card { grid-template-columns: 1fr; gap: .5rem; } .gallery-grid { grid-template-columns: 1fr; } .gallery-grid .project-media-mobile { width: min(100%, 280px); justify-self: center; } .dev-image-dialog { width: calc(100vw - 1rem); height: calc(100dvh - 1rem); padding: 3.75rem 1rem 1rem; border-radius: 18px; } }
+  @media (max-width: 560px) { .project-navigation { align-items: flex-start; flex-direction: column-reverse; } .project-actions { align-items: stretch; flex-direction: column; } .project-action { width: 100%; } .architecture-flow { align-items: flex-start; flex-direction: column; gap: .45rem; } .architecture-flow li:not(:last-child)::after { position: static; margin-left: .5rem; content: '↓'; } .gallery-grid { grid-template-columns: 1fr; } .gallery-grid .project-media-mobile { width: min(100%, 280px); justify-self: center; } .dev-image-dialog { width: calc(100vw - 1rem); height: calc(100dvh - 1rem); padding: 3.75rem 1rem 1rem; border-radius: 18px; } }
   @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 
   .project-navigation-bottom {

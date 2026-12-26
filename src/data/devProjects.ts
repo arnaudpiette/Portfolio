@@ -7,6 +7,14 @@ export interface DevProjectImage {
 
 // Décrit les données nécessaires à l'affichage d'une carte projet DEV.
 export interface DevProject {
+  // Mis en avant en haut de la page DEV, en grand format.
+  showcase?: boolean;
+  // Carte double largeur dans la grille, pour équilibrer les rangées.
+  wideCard?: boolean;
+  // Image de partage (réseaux sociaux) si la couverture n'est pas dans un format accepté, comme le SVG.
+  shareImage?: string;
+  // L'essentiel en quelques points : la fiche affiche ce résumé et replie le détail technique.
+  summary?: Array<{ title: string; text: string }>;
   // Identifiant stable utilisé pour générer la route interne de la fiche projet.
   slug: string;
   name: string;
@@ -101,6 +109,7 @@ export const devProjects = ([
   {
     // Média satirique sur la santé des femmes : site statique, newsletter et administration sur mesure.
     slug: 'venere',
+    showcase: true,
     name: 'VÉNÈR.',
     description: 'Média satirique et sourcé sur la santé des femmes : un site animé sans framework, une newsletter à double confirmation et une administration sur mesure.',
     siteUrl: 'https://vener-magazine.fr',
@@ -298,6 +307,7 @@ export const devProjects = ([
   {
     // Projet personnel principal : assistant macOS local-first en évolution interne.
     slug: 'noon',
+    showcase: true,
     cover: { src: '/projets/dev/noon/voix-jour-nuit.webp', alt: 'Page Voix de Noon avec l’orbe animé, moitié en mode jour, moitié en mode nuit', type: 'cover' },
     gallery: [
       { src: '/projets/dev/noon/voix-jour.webp', alt: 'Page Voix de Noon en mode jour : orbe de particules et champ de saisie', type: 'desktop' },
@@ -314,6 +324,13 @@ export const devProjects = ([
     filters: ['front-end', 'back-end', 'javascript', 'node'],
     featured: true,
     projectType: 'Projet personnel phare — Internal Alpha, roadmap V3',
+    summary: [
+      { title: 'Un assistant à moi', text: 'Une application Mac que je conçois, dessine et développe seul, et que j’utilise au quotidien.' },
+      { title: 'On lui parle', text: 'Un orbe animé écoute, réfléchit et répond en temps réel, en mode jour comme en mode nuit.' },
+      { title: 'La mémoire reste sur le Mac', text: 'Les contenus privés sont chiffrés en local. Aucune action sensible ne part sans mon accord.' },
+      { title: 'Plusieurs IA, une seule identité', text: 'Noon choisit entre OpenAI, Claude et Gemini selon la tâche, le coût et la confidentialité.' },
+      { title: 'Solide', text: 'Plus de 2 700 tests automatisés au dernier audit, en novembre 2026.' },
+    ],
     seoTitle: 'Noon — Assistant personnel IA local — Arnaud Piette',
     context: 'Noon est un assistant personnel IA local-first que je conçois, dessine et développe seul pour macOS. Il réunit conversation, voix, mémoire privée, projets, développement de code et intégrations dans une seule application, tout en gardant le contrôle sur les données transmises aux fournisseurs d’intelligence artificielle. J’en assure la direction artistique comme le code : identité, interface, motion de l’orbe vocal et architecture.',
     objectives: [
@@ -462,6 +479,7 @@ export const devProjects = ([
   {
     // Site de production réalisé pour une artiste : vitrine, portfolio administrable et réservations.
     slug: 'la-cartonancienne',
+    showcase: true,
     name: 'La Cartonancienne',
     description: 'Site d’artiste en production : vitrine illustrée, portfolio administrable et réservation de tirages de tarot avec agenda, Supabase et e-mails Resend.',
     url: 'https://github.com/arnaudpiette/Cartonancienne',
@@ -535,6 +553,7 @@ export const devProjects = ([
   {
     // Fiche back-end du projet OpenClassrooms de référencement et notation de livres.
     slug: 'dev-web-livres',
+    shareImage: '/projets/dev/mon-vieux-grimoire/partage.jpg',
     cover: { src: '/projets/dev/mon-vieux-grimoire/cover.svg', alt: 'Architecture backend de Mon Vieux Grimoire avec API Express, JWT et MongoDB', type: 'architecture' },
     cardCover: { src: '/projets/dev/mon-vieux-grimoire/home.webp', alt: 'Page d’accueil de Mon Vieux Grimoire avec la liste des livres', type: 'document' },
     gallery: [
@@ -618,6 +637,7 @@ export const devProjects = ([
   {
     // Projet final OpenClassrooms : portfolio professionnel responsive.
     slug: 'portfolio',
+    wideCard: true,
     name: 'Portfolio',
     description: 'Portfolio Astro réunissant direction artistique et développement web, avec une mosaïque interactive en Canvas.',
     url: 'https://github.com/arnaudpiette/Portfolio',
@@ -791,9 +811,26 @@ export const devProjects = ([
     improvements: ['Poursuivre les tests sur plusieurs appareils et connexions.', 'Automatiser certains contrôles d’accessibilité.', 'Surveiller les Core Web Vitals en production.', 'Ajouter des tests de non-régression.', 'Poursuivre l’optimisation des ressources au fil des nouveaux contenus.'],
   },
   {
-    slug: 'sophie-bluel', name: 'Sophie Bluel', description: 'Portfolio d’architecte avec galerie dynamique et authentification.', url: 'https://github.com/arnaudpiette/Portfolio-architecte-sophie-bluel', stack: ['JavaScript', 'CSS', 'API'], filters: ['front-end', 'javascript', 'css'],
+    // Projet OpenClassrooms : interface en JavaScript natif branchée sur une API existante.
+    slug: 'sophie-bluel',
+    name: 'Sophie Bluel',
+    description: 'Site d’une architecte d’intérieur : galerie filtrable et espace d’administration pour gérer ses projets, en JavaScript natif.',
+    url: 'https://github.com/arnaudpiette/Portfolio-architecte-sophie-bluel',
+    stack: ['JavaScript', 'HTML', 'CSS', 'API REST', 'Fetch', 'JWT'],
+    filters: ['front-end', 'javascript', 'css'],
+    projectType: 'Projet de formation — front-end',
     cover: { src: '/projets/dev/sophie-bluel/cover.webp', alt: 'Galerie du portfolio d’architecte Sophie Bluel', type: 'cover' },
     gallery: [{ src: '/projets/dev/sophie-bluel/mobile-01.webp', alt: 'Portfolio Sophie Bluel en affichage mobile', type: 'mobile' }],
+    context: 'Sophie Bluel est architecte d’intérieur. Son site doit présenter ses projets et lui permettre de les gérer elle-même. L’API back-end était fournie : mon travail a porté sur l’interface, sans framework, et sur le dialogue avec cette API.',
+    features: [
+      'Galerie construite à partir des données de l’API, sans contenu écrit en dur.',
+      'Filtres par catégorie générés automatiquement et appliqués sans recharger la page.',
+      'Connexion de l’administratrice, avec messages d’erreur et affichage du mot de passe à la demande.',
+      'Fenêtre d’administration en deux vues : supprimer un projet ou en ajouter un.',
+      'Ajout d’une photo avec aperçu immédiat, contrôle du format (JPG ou PNG) et du poids (4 Mo maximum).',
+    ],
+    challenge: 'Garder la galerie publique et la fenêtre d’administration synchronisées après chaque ajout ou suppression, sans recharger la page et sans l’aide d’un framework.',
+    solution: 'Un seul objet conserve les projets, les catégories et le filtre actif. Chaque ajout ou suppression met cet objet à jour une fois l’API d’accord, puis les deux galeries sont redessinées à partir de lui.',
   },
   {
     // Projet OpenClassrooms de cadrage, sans application complète développée ni dépôt GitHub associé.
