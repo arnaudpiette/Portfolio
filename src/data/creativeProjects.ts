@@ -14,6 +14,8 @@ export interface ProjectItem {
   role?: string;
   year?: string;
   accent: string;
+  // Récit court affiché sous l'introduction : ce qu'il fallait résoudre, qui a fait quoi, l'idée et ce que ça a donné.
+  story?: { problem: string; role: string; idea: string; result: string };
   // Image utilisée uniquement comme vignette sur la page d'accueil.
   cover?: string;
   // Site en ligne, affiché par un bouton en fin de fiche.
@@ -148,6 +150,12 @@ export const fallbackProjects: ProjectItem[] = [
     detailText: 'Direction artistique, identité visuelle et interface du média VÉNÈR. : site, illustrations, bande dessinée, kit de lancement Instagram et newsletters.',
     year: '2026',
     accent: 'linear-gradient(135deg, #0d0d0d 0%, #2a0a0a 55%, #ee2a24 100%)',
+    story: {
+      problem: 'Endométriose, TDA/H : des sujets que l’on prend encore trop souvent à la légère. Il fallait donner envie de lire de longs dossiers de santé, sans ton médical ni leçon.',
+      role: 'Directeur artistique, copywriter, chef éditorial, UX/UI designer et développeur. Du premier titre à la dernière ligne de code.',
+      idea: 'Traiter la santé des femmes comme la presse satirique traite l’actualité : du noir, du rouge, des ratures et des titres qui claquent. L’humour attire, les sources font foi.',
+      result: 'Deux numéros en ligne, 20 sources citées. L’article sur l’endométriose et le design ont reçu de très bons retours.',
+    },
     cover: '/projets/venere/cover.jpg',
     siteUrl: 'https://vener-magazine.fr',
     devSlug: 'venere',

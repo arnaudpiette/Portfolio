@@ -28,6 +28,11 @@ const lightBackgroundIllustrations = [
 // Sépare les images ouvrables en dialogue des médias qui mènent vers un lien externe.
 const imageGallery = project.media.filter((media) => media.src && !media.href);
 
+// Récit du projet, dans l'ordre de lecture.
+const storyItems = project.story
+  ? [['Le problème', project.story.problem], ['Mon rôle', project.story.role], ['L’idée', project.story.idea], ['Le résultat', project.story.result]]
+  : [];
+
 // Détermine le format de tuile par défaut lorsqu'aucun layout n'est fourni.
 const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   if (media.layout) return media.layout;
@@ -64,6 +69,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   {project.media.map((media, index) => {
     const layout = automaticLayout(media, index, project.media.length);
     return (
+      <>
       <figure class:list={[
         'media-tile',
         `layout-${layout}`,
@@ -120,6 +126,13 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
           </figcaption>
         )}
       </figure>
+      {/* Récit du projet : après le premier visuel, sur toute la largeur. */}
+      {index === 0 && showIntro && storyItems.length > 0 && (
+        <dl class="story">
+          {storyItems.map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}
+        </dl>
+      )}
+      </>
     );
   })}
 </section>
@@ -219,6 +232,13 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   dl { display: grid; gap: .5rem; margin: 0; }
   dl div { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; }
   dt { opacity: .62; } dd { margin: 0; }
+  /* Récit du projet : quatre colonnes, puis deux, puis une. */
+  .story { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.5rem, 2.5vw, 2.5rem); padding: clamp(1.75rem, 3.5vw, 3.5rem) clamp(4px, 1vw, 16px); }
+  .story div { display: block; }
+  .story dt { margin-bottom: .5rem; font-size: clamp(1.2rem, 1.6vw, 1.6rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; opacity: 1; }
+  .story dd { max-width: 38ch; font-size: 1rem; line-height: 1.5; }
+  @media (max-width: 900px) { .story { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .story { grid-template-columns: 1fr; } .story dd { max-width: none; } }
   .tags { display: flex; flex-wrap: wrap; gap: .5rem; }
   .tags span { padding: .4rem .65rem; border: 1px solid currentColor; border-radius: 999px; font-size: .72rem; }
   .media-tile { position: relative; grid-column: span 1; grid-row: span 1; margin: 0; background: #f2f2f2; }
