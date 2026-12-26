@@ -151,7 +151,7 @@ export const fallbackProjects: ProjectItem[] = [
     year: '2026',
     accent: 'linear-gradient(135deg, #0d0d0d 0%, #2a0a0a 55%, #ee2a24 100%)',
     story: {
-      problem: 'Endométriose, TDA/H : des sujets que l’on prend encore trop souvent à la légère. Il fallait donner envie de lire de longs dossiers de santé, sans ton médical ni leçon.',
+      problem: 'Endométriose, TDA/H : des sujets que l’on prend encore trop souvent à la légère. Il fallait donner envie de lire de longs dossiers de santé, sans ton médical ni leçon, mais avec de vrais coups de gueule.',
       role: 'Directeur artistique, copywriter, chef éditorial, UX/UI designer et développeur. Du premier titre à la dernière ligne de code.',
       idea: 'Traiter la santé des femmes comme la presse satirique traite l’actualité : du noir, du rouge, des ratures et des titres qui claquent. L’humour attire, les sources font foi.',
       result: 'Deux numéros en ligne, 20 sources citées. L’article sur l’endométriose et le design ont reçu de très bons retours.',
