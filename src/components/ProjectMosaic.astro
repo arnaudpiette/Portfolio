@@ -1,6 +1,7 @@
 ---
 // Importe les types de données utilisés pour construire la galerie projet.
 import type { ProjectItem, ProjectMedia } from '../data/creativeProjects';
+import ProjectStory from './ProjectStory.astro';
 
 // Reçoit le projet courant et l'option qui contrôle l'affichage de son introduction.
 const { project, showIntro = true } = Astro.props as { project: ProjectItem; showIntro?: boolean };
@@ -28,10 +29,11 @@ const lightBackgroundIllustrations = [
 // Sépare les images ouvrables en dialogue des médias qui mènent vers un lien externe.
 const imageGallery = project.media.filter((media) => media.src && !media.href);
 
-// Récit du projet, dans l'ordre de lecture.
-const storyItems = project.story
-  ? [['Le problème', project.story.problem], ['Mon rôle', project.story.role], ['L’idée', project.story.idea], ['Le résultat', project.story.result]]
-  : [];
+// Avec un récit, la mosaïque est coupée en deux : introduction et premiers visuels, récit, puis la suite.
+const numberedMedia = project.media.map((media, index) => ({ media, index }));
+const story = showIntro ? project.story : undefined;
+const splitAfter = story ? project.storyAfter ?? 1 : numberedMedia.length;
+const mediaParts = [numberedMedia.slice(0, splitAfter), numberedMedia.slice(splitAfter)].filter((part, index) => index === 0 || part.length > 0);
 
 // Détermine le format de tuile par défaut lorsqu'aucun layout n'est fourni.
 const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
@@ -44,9 +46,12 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 ---
 
 <!-- Mosaïque principale, dont les variantes dépendent du slug et des médias du projet. -->
-<section class:list={['mosaic', { 'single-media': project.media.length === 1, 'illustrations-grid': isIllustrationsProject, 'drmilou-grid': isDrMilouApp, 'calloflight-grid': isCallOfLight, 'costermans-grid': usesSinglePrintLayout, 'messieurs-grid': isMessieurs, 'ibm-grid': isIbm, 'logos-grid': isLogosProject, 'format-grid': usesFormatGrid }]} style={`--project-background:${project.accent};`} aria-label={`Médias du projet ${project.title}`}>
-  {isLogosProject && <h1 class="visually-hidden">{project.title}</h1>}
-  {showIntro && !isLogosProject && (
+<div class="mosaic-parts">
+{mediaParts.map((part, partIndex) => (
+<>
+<section class:list={['mosaic', { 'single-media': project.media.length === 1, 'illustrations-grid': isIllustrationsProject, 'drmilou-grid': isDrMilouApp, 'calloflight-grid': isCallOfLight, 'costermans-grid': usesSinglePrintLayout, 'messieurs-grid': isMessieurs, 'ibm-grid': isIbm, 'logos-grid': isLogosProject, 'format-grid': usesFormatGrid }]} style={`--project-background:${project.accent};`} aria-label={partIndex === 0 ? `Médias du projet ${project.title}` : `Suite des médias du projet ${project.title}`}>
+  {partIndex === 0 && isLogosProject && <h1 class="visually-hidden">{project.title}</h1>}
+  {partIndex === 0 && showIntro && !isLogosProject && (
     <article class="intro-tile">
       <div>
         <h1>{isCostermans ? <>Coster<br />mans</> : project.title}</h1>
@@ -66,10 +71,9 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     </article>
   )}
 
-  {project.media.map((media, index) => {
+  {part.map(({ media, index }) => {
     const layout = automaticLayout(media, index, project.media.length);
     return (
-      <>
       <figure class:list={[
         'media-tile',
         `layout-${layout}`,
@@ -126,16 +130,13 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
           </figcaption>
         )}
       </figure>
-      {/* Récit du projet : après le premier visuel, sur toute la largeur. */}
-      {index === 0 && showIntro && storyItems.length > 0 && (
-        <dl class="story">
-          {storyItems.map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}
-        </dl>
-      )}
-      </>
     );
   })}
 </section>
+{partIndex === 0 && story && <ProjectStory story={story} />}
+</>
+))}
+</div>
 
 <!-- Dialogue de galerie rendu seulement lorsqu'au moins une image est ouvrable. -->
 {imageGallery.length > 0 && (
@@ -232,13 +233,6 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   dl { display: grid; gap: .5rem; margin: 0; }
   dl div { display: grid; grid-template-columns: 5rem 1fr; gap: 1rem; }
   dt { opacity: .62; } dd { margin: 0; }
-  /* Récit du projet : quatre colonnes, puis deux, puis une. */
-  .story { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.5rem, 2.5vw, 2.5rem); padding: clamp(1.75rem, 3.5vw, 3.5rem) clamp(4px, 1vw, 16px); }
-  .story div { display: block; }
-  .story dt { margin-bottom: .5rem; font-size: clamp(1.2rem, 1.6vw, 1.6rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; opacity: 1; }
-  .story dd { max-width: 38ch; font-size: 1rem; line-height: 1.5; }
-  @media (max-width: 900px) { .story { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .story { grid-template-columns: 1fr; } .story dd { max-width: none; } }
   .tags { display: flex; flex-wrap: wrap; gap: .5rem; }
   .tags span { padding: .4rem .65rem; border: 1px solid currentColor; border-radius: 999px; font-size: .72rem; }
   .media-tile { position: relative; grid-column: span 1; grid-row: span 1; margin: 0; background: #f2f2f2; }
@@ -268,7 +262,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 
   /* Introduction DrMilou sur deux colonnes, icône sur la troisième. */
   .mosaic.drmilou-grid .intro-tile { grid-column: span 2; grid-row: span 1; color: #34405a; }
-  .mosaic.drmilou-grid .media-tile:first-of-type { grid-column: span 1; grid-row: span 1; }
+  .mosaic.drmilou-grid [data-media-number='1'] { grid-column: span 1; grid-row: span 1; }
   .mosaic.drmilou-grid .media-tile img {
     min-width: 100%;
     object-fit: cover;
@@ -390,6 +384,9 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   .gallery-dialog.is-tall .gallery-count { bottom: clamp(16px, 3vw, 40px); }
 
   @media (min-width: 901px) {
+    /* DrMilou : introduction et icône sur une ligne, puis le grand visuel à côté du premier écran. */
+    .mosaic.drmilou-grid .intro-tile { grid-column: span 3; }
+    .mosaic.drmilou-grid [data-media-number='2'] { grid-column: span 3; grid-row: span 2; }
     .mosaic.messieurs-grid .intro-tile h1 {
       font-size: clamp(2.2rem, 3vw, 3.6rem);
       white-space: nowrap;
@@ -410,7 +407,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     .mosaic.ibm-grid .intro-tile,
     .mosaic.ibm-grid .media-tile { grid-column: span 1; grid-row: span 1; }
     .mosaic.drmilou-grid .intro-tile,
-    .mosaic.drmilou-grid .media-tile:first-of-type { grid-column: span 2; }
+    .mosaic.drmilou-grid [data-media-number='1'] { grid-column: span 2; }
     .mosaic.illustrations-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mosaic.logos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .illustrations-grid .intro-tile { grid-column: span 2; }
@@ -429,7 +426,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     .layout-three-columns,
     .layout-hero { grid-column: auto; grid-row: auto; aspect-ratio: auto; }
     .mosaic.drmilou-grid .intro-tile,
-    .mosaic.drmilou-grid .media-tile:first-of-type { grid-column: auto; grid-row: auto; }
+    .mosaic.drmilou-grid [data-media-number='1'] { grid-column: auto; grid-row: auto; }
     .mosaic.illustrations-grid { grid-template-columns: 1fr; }
     .mosaic.logos-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
     .illustrations-grid .intro-tile,

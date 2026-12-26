@@ -5,6 +5,7 @@ import { fallbackProjects } from '../../data/creativeProjects';
 import { devProjects } from '../../data/devProjects';
 import { creativeLogos } from '../../data/creativeSkills';
 import ProjectMosaic from '../../components/ProjectMosaic.astro';
+import ProjectStory from '../../components/ProjectStory.astro';
 import ExternalVideoPlayer from '../../components/ExternalVideoPlayer.astro';
 import PortfolioHeader from '../../components/PortfolioHeader.astro';
 import PageIcons from '../../components/PageIcons.astro';
@@ -66,6 +67,7 @@ const projectStructuredData = {
       ) : project.mediaType === 'video' && projectVideos.length > 0 ? (
         <>
           <ExternalVideoPlayer project={project} video={projectVideos[0]} />
+          {project.story && <ProjectStory story={project.story} />}
           {projectVideos.length > 1 && (
             <div class="additional-videos">
               {projectVideos.slice(1).map((video) => <ExternalVideoPlayer project={project} video={video} showInfo={false} />)}

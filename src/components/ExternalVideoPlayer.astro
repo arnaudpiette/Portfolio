@@ -37,7 +37,7 @@ const source = parseVideo(video?.url);
       <p class="kicker">{project.slug === 'autonomy' ? 'Event' : 'Projet vidéo'}</p>
       <h1>{project.title}</h1>
       <p class="subtitle">{project.subtitle}</p>
-      <h2>{project.detailTitle}</h2>
+      {project.detailTitle && <h2>{project.detailTitle}</h2>}
       <p class="description">{project.description}</p>
     </div>
     {(project.client || project.year) && (

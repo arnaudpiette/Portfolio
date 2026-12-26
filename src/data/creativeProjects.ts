@@ -16,6 +16,8 @@ export interface ProjectItem {
   accent: string;
   // Récit court affiché sous l'introduction : ce qu'il fallait résoudre, qui a fait quoi, l'idée et ce que ça a donné.
   story?: { problem: string; role: string; idea: string; result: string };
+  // Nombre de visuels placés avant le récit (1 par défaut).
+  storyAfter?: number;
   // Image utilisée uniquement comme vignette sur la page d'accueil.
   cover?: string;
   // Site en ligne, affiché par un bouton en fin de fiche.
@@ -214,6 +216,13 @@ export const fallbackProjects: ProjectItem[] = [
     detailTitle: 'Nouveau jeu vidéo',
     detailText: "Création d'un nouveau jeu vidéo, Call of Light. Sur la base d'un scénario commun, j'ai développé trois univers graphiques distincts.",
     accent: 'linear-gradient(135deg, #10172d 0%, #29375f 58%, #d97706 100%)',
+    story: {
+      problem: 'Un jeu vidéo à inventer de zéro : une histoire, un nom, un monde. Et une question ouverte : quel visage lui donner ?',
+      role: 'Directeur artistique et directeur de création. J’ai conçu le storytelling et trouvé le nom. Outils : Photoshop et ChatGPT.',
+      idea: 'Dans un monde où toute lumière a disparu, un héros, Hikari, part affronter l’ombre. Une seule histoire, racontée dans trois directions créatives très différentes.',
+      result: 'Trois univers complets pour le même jeu, avec leurs logos, leurs personnages et leurs décors.',
+    },
+    storyAfter: 2,
     cover: '/projets/call-of-light/cover.jpg',
     // Remplace "background" par "src: '/projets/atlas/image.jpg'"
     // pour afficher un véritable visuel placé dans le dossier public.
@@ -249,6 +258,12 @@ export const fallbackProjects: ProjectItem[] = [
     detailTitle: 'L’expérience vétérinaire accessible depuis son mobile',
     detailText: 'Une application pensée pour faciliter le parcours des propriétaires d’animaux, avec une interface claire, rassurante et fidèle à l’identité de DrMilou.',
     accent: 'linear-gradient(135deg, #9ecfe3 0%, #bce2f1 58%, #d8f0f8 100%)',
+    story: {
+      problem: 'Une question sur son animal, un rendez-vous à prendre, un dossier médical à retrouver : tout devait tenir dans une seule application, simple même quand on s’inquiète.',
+      role: 'UX et UI designer. Outils : Figma et Illustrator.',
+      idea: 'Mettre en premier les deux gestes utiles : chatter avec un vétérinaire ou prendre rendez-vous à domicile. Des couleurs franches et des illustrations pour rassurer.',
+      result: 'Les écrans de l’application, de l’accueil à la messagerie, et les visuels qui la présentent sur Google Play.',
+    },
     cover: '/projets/DrMilou%20App/Cover-DrMilou-app.gif',
     media: [
       { src: '/projets/DrMilou%20App/01-Dr%20Milou%20App%20Icon%20-%201200px.png', alt: 'Icône de l’application mobile DrMilou', layout: 'square' },
@@ -366,6 +381,12 @@ export const fallbackProjects: ProjectItem[] = [
     detailText: 'Présentation du projet, de sa direction artistique et de sa réalisation.',
     role: 'Direction artistique | Directeur de création | Graphiste',
     accent: 'linear-gradient(135deg, #244a75 0%, #5687bd 58%, #aebdce 100%)',
+    story: {
+      problem: 'Un nouveau Decathlon ouvre à Paris. Il faut recruter vite, et des gens du quartier.',
+      role: 'Conception, direction de création et direction artistique.',
+      idea: 'Oublier l’annonce classique et parler sport : un panier de basket, et une façon de postuler qui se passe de lettre de motivation. On dunke son CV.',
+      result: 'Une campagne de recrutement local, à découvrir en vidéo.',
+    },
     cover: '/projets/projet-video-vimeo/cover-decathlon-dunk.jpg',
     mediaType: 'video',
     video: {
@@ -440,6 +461,12 @@ export const fallbackProjects: ProjectItem[] = [
     detailText: 'Direction artistique et conception graphique de la campagne.',
     role: 'Direction artistique',
     accent: 'linear-gradient(135deg, #1d1d1d 0%, #484848 58%, #8b6a45 100%)',
+    story: {
+      problem: 'À Anvers, un concessionnaire Harley-Davidson déménage sur la rive gauche. Un changement d’adresse n’a rien d’excitant, sauf si on en fait une histoire.',
+      role: 'Conception et direction artistique de la campagne print.',
+      idea: 'L’esprit de l’Ouest change de rive, et les aigles le suivent. Au bord de l’Escaut, une vieille dame ne nourrit plus les pigeons, mais des aigles.',
+      result: 'Une image qui annonce le déménagement d’un seul coup d’œil, sans montrer une seule moto.',
+    },
     cover: '/projets/Harley/Cover-Harley.jpg',
     media: [
       {
@@ -616,6 +643,12 @@ export const fallbackProjects: ProjectItem[] = [
     detailText: 'Présentation de la direction artistique et de la réalisation du projet vidéo Wheeliz.',
     role: 'Direction artistique | Directeur de création | Graphiste',
     accent: 'linear-gradient(135deg, #705033 0%, #a97345 58%, #168397 100%)',
+    story: {
+      problem: 'Se déplacer en fauteuil sans voiture aménagée demande beaucoup d’ingéniosité. Comment en parler sans apitoyer ?',
+      role: 'Conception, direction de création et direction artistique pour Wheeliz.',
+      idea: 'En rire. Montrer ces systèmes D de façon décalée, jusqu’à l’évidence : avec Wheeliz, tout serait tellement plus simple.',
+      result: 'Une série de trois films.',
+    },
     cover: '/projets/projet-video-vimeo/cover-Wheeliz-video.jpg',
     mediaType: 'video',
     video: {
