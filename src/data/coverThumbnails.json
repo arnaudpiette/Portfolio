@@ -258,19 +258,19 @@
     "height": 1125,
     "variants": [
       {
-        "src": "/vignettes/accueil-32133172-480.webp",
+        "src": "/vignettes/accueil-bdd75b47-480.webp",
         "width": 480
       },
       {
-        "src": "/vignettes/accueil-32133172-720.webp",
+        "src": "/vignettes/accueil-bdd75b47-720.webp",
         "width": 720
       },
       {
-        "src": "/vignettes/accueil-32133172-1080.webp",
+        "src": "/vignettes/accueil-bdd75b47-1080.webp",
         "width": 1080
       },
       {
-        "src": "/vignettes/accueil-32133172-1440.webp",
+        "src": "/vignettes/accueil-bdd75b47-1440.webp",
         "width": 1440
       }
     ]
