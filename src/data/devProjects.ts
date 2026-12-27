@@ -823,6 +823,7 @@ export const devProjects = ([
   {
     // Projet OpenClassrooms de cadrage, sans application complète développée ni dépôt GitHub associé.
     slug: 'openclassrooms-project',
+    openClassrooms: true,
     name: 'Menu Maker by Qwenta',
     description: 'Cadrage technique et gestion de projet d’une application web de création de menus pour restaurateurs.',
     stack: ['Gestion de projet', 'Kanban', 'Spécifications techniques'],
