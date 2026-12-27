@@ -253,24 +253,24 @@
       }
     ]
   },
-  "/projets/dev/mon-vieux-grimoire/home.webp": {
-    "width": 1440,
-    "height": 2169,
+  "/projets/dev/mon-vieux-grimoire/accueil.webp": {
+    "width": 1800,
+    "height": 1125,
     "variants": [
       {
-        "src": "/vignettes/home-91cd0e71-480.webp",
+        "src": "/vignettes/accueil-32133172-480.webp",
         "width": 480
       },
       {
-        "src": "/vignettes/home-91cd0e71-720.webp",
+        "src": "/vignettes/accueil-32133172-720.webp",
         "width": 720
       },
       {
-        "src": "/vignettes/home-91cd0e71-1080.webp",
+        "src": "/vignettes/accueil-32133172-1080.webp",
         "width": 1080
       },
       {
-        "src": "/vignettes/home-91cd0e71-1440.webp",
+        "src": "/vignettes/accueil-32133172-1440.webp",
         "width": 1440
       }
     ]
@@ -483,6 +483,28 @@
       }
     ]
   },
+  "/projets/mon-vieux-grimoire/cover.webp": {
+    "width": 1440,
+    "height": 1440,
+    "variants": [
+      {
+        "src": "/vignettes/cover-97a0b916-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-97a0b916-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-97a0b916-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-97a0b916-1440.webp",
+        "width": 1440
+      }
+    ]
+  },
   "/projets/noon/cover.webp": {
     "width": 900,
     "height": 900,
@@ -578,6 +600,24 @@
       {
         "src": "/vignettes/cover-decathlon-dunk-295ae167-1200.webp",
         "width": 1200
+      }
+    ]
+  },
+  "/projets/venere/cover-verticale.jpg": {
+    "width": 1000,
+    "height": 2160,
+    "variants": [
+      {
+        "src": "/vignettes/cover-verticale-400ce8e3-480.webp",
+        "width": 480
+      },
+      {
+        "src": "/vignettes/cover-verticale-400ce8e3-720.webp",
+        "width": 720
+      },
+      {
+        "src": "/vignettes/cover-verticale-400ce8e3-1000.webp",
+        "width": 1000
       }
     ]
   },

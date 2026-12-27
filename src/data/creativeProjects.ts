@@ -20,6 +20,8 @@ export interface ProjectItem {
   storyAfter?: number;
   // Image utilisée uniquement comme vignette sur la page d'accueil.
   cover?: string;
+  // Vignette verticale, pour la carte qui occupe deux lignes en tête de la page CRÉA.
+  coverTall?: string;
   // Site en ligne, affiché par un bouton en fin de fiche.
   siteUrl?: string;
   // Slug de la fiche DEV du même projet : relie les deux fiches dans les deux sens et affiche « CRÉA + DEV » sur les cartes.
@@ -159,6 +161,7 @@ export const fallbackProjects: ProjectItem[] = [
       result: 'Deux numéros en ligne, 20 sources citées. L’article sur l’endométriose et le design ont reçu de très bons retours.',
     },
     cover: '/projets/venere/cover.jpg',
+    coverTall: '/projets/venere/cover-verticale.jpg',
     siteUrl: 'https://vener-magazine.fr',
     devSlug: 'venere',
     // Chaque média garde ses vraies proportions grâce à son format (grille dédiée dans ProjectMosaic).
@@ -274,6 +277,36 @@ export const fallbackProjects: ProjectItem[] = [
       { src: '/projets/DrMilou%20App/Google-screen%203.png', alt: 'Écran de l’application DrMilou — vue 3', layout: 'portrait', fit: 'contain' },
       { src: '/projets/DrMilou%20App/Google-screen%204.png', alt: 'Écran de l’application DrMilou — vue 4', layout: 'portrait', fit: 'contain' },
       { src: '/projets/DrMilou%20App/Google-screen%205.png', alt: 'Écran de l’application DrMilou — vue 5', layout: 'portrait', fit: 'contain' },
+    ],
+  },
+  {
+    // Adresse de la page : /projets/mon-vieux-grimoire/
+    slug: 'mon-vieux-grimoire',
+    title: 'Mon Vieux Grimoire',
+    tags: [{ id: 'last-work', label: 'Last work' }, { id: 'da', label: 'DA' }, { id: 'brand-id', label: 'Brand ID' }, { id: 'digital', label: 'Digital' }],
+    subtitle: 'Identité, interface et motion d’un carnet de lecture',
+    description: 'Mon Vieux Grimoire est un carnet de lecture en ligne. À l’arrivée, des pages imprimées se tournent sous une lumière de fenêtre et la dernière devient le site. Le reste suit cette idée : fond crème, encre noire, un vert citron qui surligne comme un feutre, des livres qui s’ouvrent et des titres composés en lettres dépareillées.',
+    detailTitle: 'Un livre s’ouvre, et sa page de droite est à soi.',
+    detailText: 'Direction artistique, identité, interface et animation de Mon Vieux Grimoire, carnet de lecture en ligne.',
+    year: '2026',
+    accent: 'linear-gradient(135deg, #111111 0%, #2c2c27 68%, #74820a 100%)',
+    cover: '/projets/mon-vieux-grimoire/cover.webp',
+    siteUrl: 'https://arnaudpiette.github.io/Dev-Web-livres/',
+    devSlug: 'dev-web-livres',
+    media: [
+      { src: '/projets/dev/mon-vieux-grimoire/accueil.webp', format: 'ecran', alt: 'Page d’accueil de Mon Vieux Grimoire : logo aux trois livres vert citron et noir, signature « Lisez. Vibrez. Rêvez. Partagez. »' },
+      { src: '/projets/dev/mon-vieux-grimoire/ouverture-page-tournee.webp', format: 'ecran', alt: 'Animation d’ouverture : la première feuille se soulève et découvre un texte imprimé' },
+      { src: '/projets/dev/mon-vieux-grimoire/ouverture-pages.webp', format: 'ecran', alt: 'Animation d’ouverture : une page de Candide se tourne sous une lumière de fenêtre' },
+      { src: '/projets/dev/mon-vieux-grimoire/ouverture-logo.webp', format: 'ecran', alt: 'Fin de l’ouverture : la dernière page se retire et laisse voir le logo' },
+      { src: '/projets/dev/mon-vieux-grimoire/catalogue.webp', format: 'ecran', alt: 'Catalogue : recherche, filtres et couvertures présentées comme de vrais livres' },
+      { src: '/projets/dev/mon-vieux-grimoire/grimoire.webp', format: 'ecran', alt: 'Mon grimoire, étagère des livres lus : des lettres de toutes les typographies jaillissent du livre survolé' },
+      { src: '/projets/dev/mon-vieux-grimoire/livre-couverture.webp', format: 'ecran', alt: 'Un livre quitte sa place sur l’étagère et vient au centre de l’écran' },
+      { src: '/projets/dev/mon-vieux-grimoire/livre-ouvert.webp', format: 'ecran', alt: 'Livre ouvert : le titre à gauche, la page personnelle à droite avec état, note, date et texte' },
+      { src: '/projets/dev/mon-vieux-grimoire/ajouter.webp', format: 'ecran', alt: 'Page « Ajouter un livre », titre composé en lettres de typographies différentes' },
+      { src: '/projets/dev/mon-vieux-grimoire/mobile-ouverture.webp', format: 'mobile', alt: 'Animation d’ouverture sur téléphone' },
+      { src: '/projets/dev/mon-vieux-grimoire/mobile-accueil.webp', format: 'mobile', alt: 'Page d’accueil sur téléphone' },
+      { src: '/projets/dev/mon-vieux-grimoire/mobile-grimoire.webp', format: 'mobile', alt: 'Étagère des livres lus sur téléphone' },
+      { src: '/projets/dev/mon-vieux-grimoire/mobile-livre.webp', format: 'mobile', alt: 'Livre ouvert et page personnelle sur téléphone' },
     ],
   },
   {
@@ -785,5 +818,5 @@ export const filters = [
   { id: 'video', label: 'Vidéo' },
 ];
 
-// Projets mis en avant sur la page CRÉA, dans l'ordre d'affichage ; le premier occupe quatre cases. Les autres s'affichent dessous.
-export const featuredSlugs = ['venere', 'call-of-light', 'drmilou-app', 'dunk-ton-cv', 'wheeliz-video', 'harley'];
+// Projets mis en avant sur la page CRÉA, dans l'ordre d'affichage ; le premier occupe deux lignes. Les autres s'affichent dessous.
+export const featuredSlugs = ['venere', 'call-of-light', 'drmilou-app', 'dunk-ton-cv', 'wheeliz-video'];

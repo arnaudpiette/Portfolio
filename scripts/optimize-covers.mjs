@@ -13,7 +13,7 @@ const publicDir = join(process.cwd(), 'public');
 const outputDir = join(publicDir, 'vignettes');
 
 const covers = new Set([
-  ...fallbackProjects.map((project) => project.cover),
+  ...fallbackProjects.flatMap((project) => [project.cover, project.coverTall]),
   ...devProjects.map((project) => (project.cardCover ?? project.cover)?.src),
 ].filter((src) => src && !src.endsWith('.svg')));
 

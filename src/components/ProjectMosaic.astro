@@ -16,7 +16,7 @@ const isIbm = project.slug === 'ibm';
 const isLogosProject = project.slug === 'logos';
 const isMessieurs = project.slug === 'messieurs';
 // Projets dont chaque visuel garde ses proportions, sur une grille de douze colonnes.
-const usesFormatGrid = ['venere', 'noon', 'la-cartonancienne'].includes(project.slug);
+const usesFormatGrid = ['venere', 'noon', 'la-cartonancienne', 'mon-vieux-grimoire'].includes(project.slug);
 const usesSinglePrintLayout = ['costermans', 'loterie', 'harley', 'messieurs'].includes(project.slug);
 // Sélection volontairement irrégulière de sept visuels mis en avant sur deux colonnes.
 const featuredIllustrationIndexes = new Set([2, 7, 13, 20, 28, 36, 43]);

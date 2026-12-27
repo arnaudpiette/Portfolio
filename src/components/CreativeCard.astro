@@ -14,12 +14,15 @@ interface Props {
 }
 
 const { project, featured = false, priority = false, desktopWidth, phoneWidth } = Astro.props;
+// Seule la version visible est téléchargée : les deux images sont en chargement différé.
+const tallCover = featured ? project.coverTall : undefined;
 ---
 
 <article class:list={['project-card', { 'is-featured': featured }]} data-project-card data-categories={project.tags.map((tag) => tag.id).join(' ')}>
   <a class="project-link" href={`/projets/${project.slug}`}>
     <div class="project-media" style={`background:${project.accent};`}>
-      {project.cover && <CoverImage src={project.cover} loading={priority ? 'eager' : 'lazy'} desktopWidth={desktopWidth} phoneWidth={phoneWidth} />}
+      {project.cover && <CoverImage class={tallCover ? 'cover-square' : undefined} src={project.cover} loading={priority && !tallCover ? 'eager' : 'lazy'} desktopWidth={desktopWidth} phoneWidth={phoneWidth} />}
+      {tallCover && <CoverImage class="cover-tall" src={tallCover} loading="lazy" desktopWidth={desktopWidth} phoneWidth={phoneWidth} />}
       {(project.isNew || project.devSlug) && (
         <div class="project-badges">
           {project.isNew && <span class="new-badge">New</span>}
@@ -45,6 +48,14 @@ const { project, featured = false, priority = false, desktopWidth, phoneWidth } 
   /* L'image garde un format carré et s'étire si la carte est plus haute (projet principal). */
   .project-media { position: relative; flex: 1 1 auto; aspect-ratio: 1 / 1; overflow: hidden; }
   .project-media :global(img) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Carte sur deux lignes : vignette verticale. Carte carrée (téléphone, filtre actif) : vignette habituelle. */
+  .project-media :global(.cover-square) { display: none; }
+  :global(.is-filtered) .project-media :global(.cover-square) { display: block; }
+  :global(.is-filtered) .project-media :global(.cover-tall) { display: none; }
+  @media (max-width: 560px) {
+    .project-media :global(.cover-square) { display: block; }
+    .project-media :global(.cover-tall) { display: none; }
+  }
   .project-media::after { position: absolute; inset: 0; content: ''; background: var(--orange); opacity: 0; transition: opacity .25s ease; }
 
   .project-badges { position: absolute; z-index: 1; bottom: 1rem; left: 1rem; display: flex; flex-wrap: wrap; gap: .4rem; transition: opacity .2s ease; }
