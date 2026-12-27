@@ -26,6 +26,8 @@ export interface DevProject {
   objectives?: string[];
   // Libellé de rôle affiché au-dessus de l'introduction de la fiche.
   projectType?: string;
+  // Projet du parcours OpenClassrooms : affiche la mention sur la carte et sur la fiche.
+  openClassrooms?: boolean;
   // Livrables documentaires d'un projet de cadrage ou de gestion de projet.
   deliverables?: string[];
   // Éléments de pilotage du projet, distincts de l'implémentation technique.
@@ -535,6 +537,7 @@ export const devProjects = ([
   {
     // Projet 6 OpenClassrooms, refait de bout en bout en décembre 2026 : carnet de lecture, animation et API.
     slug: 'dev-web-livres',
+    openClassrooms: true,
     name: 'Mon Vieux Grimoire',
     description: 'Carnet de lecture en ligne : une ouverture en WebGL, des livres qui s’ouvrent et une API Express / MongoDB qui garde chaque page privée.',
     url: 'https://github.com/arnaudpiette/Dev-Web-livres',
@@ -599,6 +602,7 @@ export const devProjects = ([
   {
     // Fiche de référence complète pour la première étude de cas DEV.
     slug: 'kasa',
+    openClassrooms: true,
     cover: { src: '/projets/dev/kasa/cover.webp', alt: 'Interface d’accueil Kasa présentant les logements', type: 'cover' },
     gallery: [
       { src: '/projets/dev/kasa/detail-01.webp', alt: 'Fiche détaillée d’un logement Kasa', type: 'desktop' },
@@ -777,6 +781,7 @@ export const devProjects = ([
   {
     // Fiche d'optimisation front-end du site de photographe Nina Carducci.
     slug: 'nina-carducci',
+    openClassrooms: true,
     name: 'Nina Carducci',
     description: 'Optimisation SEO, performance et accessibilité d’un site web de photographe existant.',
     url: 'https://github.com/arnaudpiette/Nina-Carducci-Dev',
@@ -811,7 +816,7 @@ export const devProjects = ([
     improvements: ['Poursuivre les tests sur plusieurs appareils et connexions.', 'Automatiser certains contrôles d’accessibilité.', 'Surveiller les Core Web Vitals en production.', 'Ajouter des tests de non-régression.', 'Poursuivre l’optimisation des ressources au fil des nouveaux contenus.'],
   },
   {
-    slug: 'sophie-bluel', name: 'Sophie Bluel', description: 'Portfolio d’architecte avec galerie dynamique et authentification.', url: 'https://github.com/arnaudpiette/Portfolio-architecte-sophie-bluel', stack: ['JavaScript', 'CSS', 'API'], filters: ['front-end', 'javascript', 'css'],
+    slug: 'sophie-bluel', openClassrooms: true, name: 'Sophie Bluel', description: 'Portfolio d’architecte avec galerie dynamique et authentification.', url: 'https://github.com/arnaudpiette/Portfolio-architecte-sophie-bluel', stack: ['JavaScript', 'CSS', 'API'], filters: ['front-end', 'javascript', 'css'],
     cover: { src: '/projets/dev/sophie-bluel/cover.webp', alt: 'Galerie du portfolio d’architecte Sophie Bluel', type: 'cover' },
     gallery: [{ src: '/projets/dev/sophie-bluel/mobile-01.webp', alt: 'Portfolio Sophie Bluel en affichage mobile', type: 'mobile' }],
   },
