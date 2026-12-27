@@ -56,6 +56,7 @@ const projectStructuredData = {
       <nav class="project-navigation" aria-label="Navigation du projet">
         <a class="back-link" href="/creative"><Arrow direction="left" />Retour aux projets CRÉA</a>
         {devProject && <a class="cross-link" href={`/dev/projets/${devProject.slug}`}>Voir le développement<Arrow /></a>}
+        {project.siteUrl && <a class="back-link" href={project.siteUrl} target="_blank" rel="noopener noreferrer"><span>Visiter le site {project.title}&nbsp;<Arrow /></span></a>}
       </nav>
       {isIbm ? (
         <>
