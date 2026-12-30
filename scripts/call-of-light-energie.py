@@ -87,8 +87,7 @@ VISUELS = {
     'personnages-2.webp': V(1, .1, (.5, .3, .2), derive=0, yeux=1, seuil=(.55, .85)),
     'campagne-abribus.webp': V(.95, .14, (.42, .36, .40), derive=0, yeux=0, seuil=(.6, .88), sat=(.4, .62), zone=[(.49, .2, .78, .8)], hors=[(.49, .7, .78, .9)]),
     'campagne-post.webp': V(.95, .0, derive=0, yeux=1, seuil=(.6, .88), sat=(.42, .65), fixe=[(.36, .62, .74, .82)], hors=[(.2, .8, .85, 1)]),
-    'campagne-edition.webp': V(.85, .0, derive=0, yeux=0, seuil=(.62, .9), sat=(.45, .68), hors=[(.1, .85, .42, 1), (.2, .66, .5, .76)]),
-    'campagne-affiche.webp': V(1.1, .2, (.42, .36, .46), derive=.003, yeux=1, seuil=(.55, .85), fixe=[(.2, .66, .8, .83)], hors=[(0, .83, 1, 1)], heros=[(.5, .45, .3, .25)]),
+    # La boîte du jeu et l'affiche restent fixes : pas de réglage, pas d'animation.
     'campagne-newsletter.webp': V(.9, .0, derive=0, yeux=0, seuil=(.6, .88), sat=(.42, .65), fixe=[(.3, .0, .72, .1)], hors=[(.08, .5, .95, .7), (.2, .9, .9, 1)]),
     # ── direction n° 1 ──
     'page-01.jpg': V(1, .5, (.55, .46, .52), ORANGE, .012, sens=rayons(.5, .47), orbes=[(.5, .5, .05, .6)], seuil=(.62, .9), fixe=[(.2, .33, .79, .6)]),

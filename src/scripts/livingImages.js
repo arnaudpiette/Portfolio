@@ -76,15 +76,31 @@ vec3 cercle(vec3 k,vec2 u,float t){
   k*=1.+vec3(.55,.42,.16)*(exp(-abs(r-1.)*3.6)*.5*respire+.2*exp(-r*r*1.4));
   return k+lum*(1.-.8*devant)*(1.-clamp(k,0.,1.)*.6);}
 float lueur(vec2 d,float k){return exp(-dot(d,d)*k);}
+// La chaîne tournoie au-dessus de l'eau : tracé relevé sur l'image, de la main (s = 0) à la pointe (s = 1). d = distance à la chaîne.
+const vec2 CH[11]=vec2[11](vec2(.356,.497),vec2(.392,.535),vec2(.439,.552),vec2(.489,.554),vec2(.544,.538),vec2(.633,.479),vec2(.669,.463),vec2(.701,.475),vec2(.716,.513),vec2(.689,.580),vec2(.567,.693));
+vec2 chaine(vec2 v,vec2 B,float t,out float s,out float d){
+  float L=0.;s=0.;d=9.;vec2 x=v*B;
+  for(int i=0;i<10;i++){vec2 a=CH[i]*B,b=CH[i+1]*B-a;float l=length(b),h=clamp(dot(x-a,b)/(l*l),0.,1.),e=length(x-a-b*h);if(e<d){d=e;s=L+h*l;}L+=l;}
+  s/=L;
+  // elle se balance, puis un frisson rapide la parcourt par rafales ; les boucles de gauche frémissent à peine
+  float rafale=.45+.55*smoothstep(.42,.62,nappe(vec2(t*.19,.83)).r),large=.030+.028*s,m=smoothstep(.02,.20,s)*(1.-smoothstep(large,large+.045,d));
+  vec2 g=(v-vec2(.220,.525))/vec2(.150,.130);float mg=(1.-smoothstep(.75,1.2,length(g)))*smoothstep(.335,.27,v.x)*.6,z=mix(s,v.x*2.,step(.001,mg));
+  vec2 vib=vec2(.5*sin(z*24.-t*29.),sin(z*30.-t*25.)+.45*sin(z*52.+t*37.))*.0030*rafale,bal=vec2(.7*sin(t*1.3+z*2.5),sin(t*1.7+z*3.5))*.0045*s;
+  return ((vib+bal)*m+vib*mg)/B;}
+// lumière : un halo qui respire et des décharges qui filent de la main à la pointe
+vec3 foudre(float s,float d,float t,inout vec3 k,vec3 c){
+  float pouls=0.;for(int i=0;i<2;i++){float g=fract(t*.42+float(i)*.5)*1.5-.1,e=s-g;pouls+=exp(-abs(e)*(e>0.?34.:8.))*smoothstep(1.4,1.05,g);}
+  k*=1.+c*exp(-d*30.)*(.25+.15*sin(t*2.3)+1.1*pouls);
+  return c*(exp(-d*20.)*(.10+.05*sin(t*2.3)+.34*pouls)+exp(-d*d*2600.)*pouls*.55)+vec3(.75,.88,1.)*exp(-d*d*9000.)*pouls*.5;}
 void main(){
   vec2 u=uCadre.xy+vU*uCadre.zw,A=vec2(uAsp,1.),q=u*A,p=u;float t=uTemps;
   float ener=textureLod(uE,vec2(u.x,1.-u.y),3.).r,libre=clamp(textureLod(uE,vec2(u.x,1.-u.y),2.5).a*2.-1.,0.,1.),decor=libre*(1.-smoothstep(.02,.16,ener));
   // niveaux 1 à 4 : repère de l'arme, décalé par le bandeau de gauche
   bool arme=uMode>2.5&&uMode<6.5;vec2 v=arme?(u-vec2(.175,0.))/vec2(.825,1.):u,B=vec2(uAsp*(arme?.825:1.),1.);
-  vec2 w=nappe(q*.7+vec2(t*.018,0.)).rg-.5;p+=w*uDerive*1.8*decor;
+  vec2 w=nappe(q*.7+vec2(t*.018,0.)).rg-.5;p+=w*uDerive*1.8*decor;float cs=0.,cd=9.;
   if(uMode>1.5&&uMode<2.5){vec2 c=u-vec2(.5,.36);p-=c*.010*sin(t*.8)*exp(-dot(c,c)*9.);}   // le portail respire
-  if(uMode>3.5&&uMode<4.5){                                                              // l'eau ondule, les herbes se couchent
-    float bas=smoothstep(.56,.80,v.y)*decor,herbe=smoothstep(.62,.72,v.x)+smoothstep(.26,.16,v.x);
+  if(uMode>3.5&&uMode<4.5){                                                              // la chaîne vibre ; loin d'elle, l'eau frissonne et les herbes se couchent
+    vec2 c=chaine(v,B,t,cs,cd);p-=vec2(c.x*.825,c.y);float bas=smoothstep(.62,.84,v.y)*decor*smoothstep(.05,.14,cd),herbe=smoothstep(.62,.72,v.x)+smoothstep(.26,.16,v.x);
     p.x+=bas*.825*(sin(v.y*95.-t*2.6+w.x*14.)*.0026*(1.-min(herbe,1.))+sin(t*1.15+v.x*7.+w.y*9.)*.010*(1.-v.y)*herbe);}
   if(uMode>4.5&&uMode<5.5){                                                              // l'étoile vibre au bout de sa chaîne
     vec2 f=(v-vec2(.567,.53))*B;float an=(sin(t*1.7)*.055+sin(t*4.3)*.018)*smoothstep(.30,.10,length(f)),c=cos(an),s=sin(an);p+=(vec2(f.x*c-f.y*s,f.x*s+f.y*c)-f)/A;}
@@ -108,9 +124,8 @@ void main(){
   if(uMode>2.5&&uMode<3.5){                                                             // braises soulevées par la course
     vec2 f=(v-vec2(.455,.63))*B;for(int i=0;i<2;i++){float g=float(i),n=11.+7.*g;vec2 z=q*n+vec2(-t*(.5+.3*g)+sin(t*.8+q.y*6.)*.4,t*(1.1+.5*g)),id=floor(z);float al=h2(id+g*31.);z=fract(z)-.5-(vec2(fract(al*17.3),fract(al*41.7))-.5)*.7;
       aj+=vec3(1.,.42,.08)*smoothstep(.085,.0,length(z))*step(.80,al)*(.45+.55*sin(t*(3.+al*6.)+al*40.))*lueur(f*vec2(.75,1.),5.)*1.1*libre;}
-  }else if(uMode>3.5&&uMode<4.5){                                                       // la pointe électrise l'eau
-    vec2 o=(v-vec2(.565,.70))*B*vec2(1.,2.7);float d=length(o),eau=smoothstep(.55,.66,v.y)*decor*(1.-.6*smoothstep(.70,.80,v.x));
-    for(int i=0;i<3;i++){float g=fract(t*.30+float(i)/3.);aj+=uTeinte.rgb*exp(-abs(d-g*.85+w.x*.10)*52.)*(1.-g)*smoothstep(0.,.12,g)*eau*(.35+nappe(q*1.6+t*.04).g)*.62;}
+  }else if(uMode>3.5&&uMode<4.5){                                                       // la foudre court dans les maillons
+    aj+=foudre(cs,cd,t,k,uTeinte.rgb);
   }else if(uMode>4.5&&uMode<5.5){                                                       // le cœur de l'étoile bat
     vec2 f=(v-vec2(.567,.53))*B;float r=length(f),bat=pow(.5+.5*sin(t*2.4),3.);k=mix(k,net,lueur(f,420.));aj+=uTeinte.rgb*lueur(f,90.)*(.20+.50*bat);
     for(int i=0;i<2;i++){float g=fract(t*.382+float(i)*.5),n=nappe(vec2(atan(f.y,f.x)/6.28318*3.,g*.4)).b;aj+=uTeinte.rgb*(exp(-abs(r-.05-g*.42)*(80.-40.*g))*.42+exp(-abs(r-.05-g*.42)*14.)*.07)*(1.-g)*smoothstep(0.,.15,g)*(.2+1.3*n)*(.3+.7*libre);}

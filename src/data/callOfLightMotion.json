@@ -19,8 +19,6 @@
   "/projets/call-of-light/personnages-2.webp": {"force": 1, "brume": 0.1, "ton": [0.5, 0.3, 0.2], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 1, "mode": 0, "orbes": []},
   "/projets/call-of-light/campagne-abribus.webp": {"force": 0.95, "brume": 0.14, "ton": [0.42, 0.36, 0.4], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 0, "mode": 0, "orbes": []},
   "/projets/call-of-light/campagne-post.webp": {"force": 0.95, "brume": 0.0, "ton": [0.4, 0.4, 0.45], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 1, "mode": 0, "orbes": []},
-  "/projets/call-of-light/campagne-edition.webp": {"force": 0.85, "brume": 0.0, "ton": [0.4, 0.4, 0.45], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 0, "mode": 0, "orbes": []},
-  "/projets/call-of-light/campagne-affiche.webp": {"force": 1.1, "brume": 0.2, "ton": [0.42, 0.36, 0.46], "teinte": [0, 0, 0, 0], "derive": 0.003, "yeux": 1, "mode": 0, "orbes": []},
   "/projets/call-of-light/campagne-newsletter.webp": {"force": 0.9, "brume": 0.0, "ton": [0.4, 0.4, 0.45], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 0, "mode": 0, "orbes": []},
   "/projets/call-of-light/page-01.jpg": {"force": 1, "brume": 0.5, "ton": [0.55, 0.46, 0.52], "teinte": [1, 0.42, 0.08, 1], "derive": 0.012, "yeux": 0.0, "mode": 0, "orbes": [[0.5, 0.5, 0.05, 0.6]]},
   "/projets/call-of-light/page-02.jpg": {"force": 1, "brume": 0.35, "ton": [0.42, 0.36, 0.26], "teinte": [1, 0.42, 0.08, 1], "derive": 0.006, "yeux": 1, "mode": 7, "orbes": [[0.545, 0.215, 0.042, 1]]},
