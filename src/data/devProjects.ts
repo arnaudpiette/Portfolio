@@ -628,7 +628,7 @@ export const devProjects = ([
     stack: ['JavaScript', 'Three.js', 'WebGL', 'GLSL', 'GSAP', 'ScrollTrigger', 'Lenis', 'Canvas 2D', 'HTML', 'CSS', 'Vite', 'Python', 'Vercel'],
     filters: ['front-end', 'javascript', 'css', 'vite'],
     featured: true,
-    cover: { src: '/projets/dev/call-of-light/accueil.webp', alt: 'Page de lancement de Call of Light : Amaterasu, son double et le titre du jeu', type: 'desktop' },
+    cover: { src: '/projets/dev/call-of-light/manette-visuel.webp', alt: 'Manette de jeu noire tranchée en deux, circuits apparents et éclats en suspension', type: 'desktop' },
     cardCover: { src: '/projets/dev/call-of-light/carte.webp', alt: 'Manette de jeu noire tranchée en deux, circuits apparents et éclats en suspension', type: 'desktop' },
     gallery: [
       { src: '/projets/dev/call-of-light/manette.webp', alt: 'Ouverture sur une page blanche : le titre géant et une manette noire', type: 'desktop' },
