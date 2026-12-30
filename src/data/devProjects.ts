@@ -619,6 +619,110 @@ export const devProjects = ([
     improvements: ['Documenter l’API avec OpenAPI / Swagger.', 'Ajouter des tests de bout en bout du parcours de lecture.', 'Passer l’API sur un hébergement qui ne se met pas en veille.'],
   },
   {
+    // Site de lancement du jeu Call of Light, d'après la direction artistique n° 3.
+    slug: 'call-of-light',
+    name: 'Call of Light',
+    description: 'Page de lancement d’un jeu vidéo PC : une introduction pilotée au défilement, dessinée en WebGL, où une lame tranche tout ce qui passe à l’écran. Avec un mini-jeu, sans framework.',
+    url: 'https://github.com/arnaudpiette/Call-of-light',
+    siteUrl: 'https://calloflight.arnaudpiette.com/',
+    stack: ['JavaScript', 'Three.js', 'WebGL', 'GLSL', 'GSAP', 'ScrollTrigger', 'Lenis', 'Canvas 2D', 'HTML', 'CSS', 'Vite', 'Python', 'Vercel'],
+    filters: ['front-end', 'javascript', 'css', 'vite'],
+    featured: true,
+    cover: { src: '/projets/dev/call-of-light/accueil.webp', alt: 'Page de lancement de Call of Light : Amaterasu, son double et le titre du jeu', type: 'desktop' },
+    cardCover: { src: '/projets/dev/call-of-light/duel.webp', alt: 'Amaterasu et son double croisent le fer sur le site de Call of Light', type: 'desktop' },
+    gallery: [
+      { src: '/projets/dev/call-of-light/manette.webp', alt: 'Ouverture sur une page blanche : le titre géant et une manette noire', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/manette-tranchee.webp', alt: 'La manette est coupée en deux et laisse voir ses circuits : « Toute lumière a disparu »', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/page-fendue.webp', alt: 'La page blanche se fend en deux et la forêt apparaît dans la fente', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/pitch.webp', alt: 'Le mot PITCH, écrit par la lame sous le torii vert, et l’histoire du jeu', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/bambous.webp', alt: 'La lame traverse la haie de bambous et tranche les troncs un par un', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/duel.webp', alt: 'Amaterasu et son double croisent le fer', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/lettres.webp', alt: 'Les lettres d’AMATERASU se croisent pour former USARETAMA', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/coupe-affiche.webp', alt: 'Dernière coupe : l’image du duel s’ouvre sur l’affiche', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/armes.webp', alt: 'Choix des armes : l’étoile de jade et ses statistiques', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/chasse.webp', alt: 'Mini-jeu de chasse : les monstres sautent et se font trancher, score de 8 sur 10', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/en-jeu.webp', alt: 'Section « En jeu » avec trois visuels du jeu', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/salon.webp', alt: 'Scène du salon : les personnages jouent sur le canapé pendant que le journal de partie se remplit', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/fiche-jeu.webp', alt: 'Fin de page : édition boîte et configuration PC', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/lancement.webp', alt: 'Écran de lancement bloqué à 99 % : « Quelqu’un a marché sur le câble »', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/mobile-manette.webp', alt: 'Ouverture sur téléphone', type: 'mobile' },
+      { src: '/projets/dev/call-of-light/mobile-bambous.webp', alt: 'Haie de bambous tranchée sur téléphone', type: 'mobile' },
+      { src: '/projets/dev/call-of-light/mobile-duel.webp', alt: 'Duel sur téléphone', type: 'mobile' },
+      { src: '/projets/dev/call-of-light/mobile-affiche.webp', alt: 'Affiche et titre du jeu sur téléphone', type: 'mobile' },
+      { src: '/projets/dev/call-of-light/mobile-armes.webp', alt: 'Choix des armes sur téléphone', type: 'mobile' },
+      { src: '/projets/dev/call-of-light/mobile-salon.webp', alt: 'Scène du salon sur téléphone', type: 'mobile' },
+    ],
+    projectType: 'Projet personnel — site de lancement',
+    seoTitle: 'Call of Light — Site de lancement en WebGL — Arnaud Piette',
+    context: 'Call of Light est un jeu vidéo dont j’ai imaginé l’histoire, le nom et trois directions artistiques. La troisième, celle du samouraï, a donné une campagne où tout est coupé en deux. Le site de lancement reprend cette idée et la met en mouvement : on fait défiler la page, et la lumière tranche une manette, la page elle-même, une forêt de bambous, puis l’image du duel.',
+    objectives: [
+      'Raconter l’univers du jeu en un seul geste, le défilement.',
+      'Donner du relief et du mouvement à des illustrations fixes.',
+      'Garder la même mise en scène sur ordinateur et sur téléphone, en portrait comme en paysage.',
+      'Rester lisible sans WebGL et avec les animations réduites.',
+    ],
+    architectureTitle: 'Architecture',
+    architectureFlow: ['Défilement (Lenis)', 'Chronologie GSAP', 'État partagé', 'Three.js et Canvas 2D'],
+    architectureDescription: 'La chronologie de l’introduction est liée au défilement et écrit dans un état commun : avancée dans la forêt, position de la lame, écartement des deux moitiés. À chaque image, le moteur WebGL et la couche d’effets 2D lisent cet état et dessinent. On peut donc remonter la page et rejouer chaque coupe à l’envers. Le reste du site est en HTML, CSS et JavaScript, assemblé par Vite.',
+    features: [
+      'Introduction en six temps : la manette, la page qui s’ouvre, la forêt et le pitch, les bambous, le duel, l’affiche.',
+      'Nom du héros qui se retourne : les lettres d’AMATERASU se croisent et donnent USARETAMA.',
+      'Quatre armes à comparer, à la souris, au doigt ou avec les touches 1 à 4.',
+      'Mini-jeu de chasse : trancher dix monstres d’un geste, sans toucher le panda.',
+      'Visionneuse des visuels du jeu, avec navigation au clavier.',
+      'Scène du salon, où le journal de la partie se remplit au défilement.',
+      'Touche Espace pour passer d’une scène à la suivante.',
+      'Faux écran de lancement, bloqué à 99 %, tant que le jeu n’a pas de boutique en ligne.',
+    ],
+    sections: [
+      {
+        title: 'Le moteur visuel',
+        items: [
+          'Relief : chaque illustration est accompagnée d’une carte de profondeur, lue par un shader écrit pour le site. L’image réagit à la souris et au défilement.',
+          'Haie de bambous : l’illustration est découpée tronc par tronc. Chaque tronc est une pièce 3D bombée, posée à sa profondeur, qui tombe quand la lame l’atteint.',
+          'Coupes : le bord de l’image devient incandescent, puis refroidit. Le nom affiché par-dessus se sépare selon la même droite.',
+          'Étincelles, braises et traits de lame sont dessinés en Canvas 2D au-dessus de la scène.',
+        ],
+      },
+      {
+        title: 'Préparation des images',
+        description: 'Des scripts Python, gardés dans le dépôt, préparent les illustrations avant leur arrivée sur le site.',
+        items: [
+          'Calcul des cartes de profondeur avec un modèle exécuté en local.',
+          'Détourage des seize personnages à partir de deux versions, sur fond blanc et sur fond noir, pour garder la lumière des lames et des yeux.',
+        ],
+      },
+    ],
+    performance: [
+      'Grandes illustrations disponibles en deux tailles, choisies selon l’écran et la carte graphique.',
+      'Images décodées hors du fil principal, puis envoyées une par une à la carte graphique.',
+      'Finesse du rendu plafonnée, plus bas sur téléphone.',
+      'La scène 3D s’arrête dès que l’introduction sort de l’écran.',
+    ],
+    seo: [
+      'Titre, description et image de partage dédiés.',
+      'Textes de la page présents dans le HTML, et non dessinés dans la scène 3D.',
+    ],
+    accessibility: [
+      'Lien « Passer l’introduction » au début de la page.',
+      'Si le système demande moins d’animations, les effets sont coupés.',
+      'Armes, visionneuse et écran de lancement utilisables au clavier, avec un focus visible.',
+      'Textes alternatifs sur les visuels du jeu et score annoncé aux lecteurs d’écran.',
+    ],
+    challenge: 'Trancher une image fixe et y croire. La coupe devait traverser au même endroit le décor en WebGL, les étincelles en 2D et les textes en HTML, rester fluide au défilement et pouvoir se rejouer à l’envers. Sur téléphone, il fallait aussi supporter la rotation de l’écran, qui change la longueur de toute la page.',
+    solution: 'Toutes les couches partagent le même état et la même géométrie : la même droite découpe l’image et le texte. Quand le téléphone tourne, le site retient la scène regardée plutôt qu’une position en pixels, et y revient. Si la carte graphique lâche, les illustrations fixes prennent le relais jusqu’à son retour.',
+    results: [
+      'Un site en ligne, sur son propre sous-domaine.',
+      'Une idée de campagne, « tout est tranché en deux », tenue de l’affiche jusqu’au code.',
+      'Un projet mené de bout en bout : histoire, nom, direction artistique et développement.',
+    ],
+    improvements: [
+      'Relier le bouton « Jouer maintenant » à une vraie page de boutique.',
+      'Ajouter du son : la lame, les bambous, l’ambiance du salon.',
+      'Mettre en place des tests automatisés du parcours.',
+    ],
+  },
+  {
     // Fiche de référence complète pour la première étude de cas DEV.
     slug: 'kasa',
     openClassrooms: true,
@@ -895,6 +999,6 @@ export const devProjects = ([
 ] satisfies DevProject[]).sort((firstProject, secondProject) => {
   // Maintient l'ordre éditorial défini pour la grille DEV et les routes générées.
   // Projets réels d'abord (produit personnel, site client en production), puis projets de formation.
-  const displayOrder = ['venere', 'noon', 'la-cartonancienne', 'convertsseur', 'dev-web-livres', 'kasa', 'nina-carducci', 'openclassrooms-project', 'portfolio', 'sophie-bluel'];
+  const displayOrder = ['venere', 'call-of-light', 'noon', 'la-cartonancienne', 'convertsseur', 'dev-web-livres', 'kasa', 'nina-carducci', 'openclassrooms-project', 'portfolio', 'sophie-bluel'];
   return displayOrder.indexOf(firstProject.slug) - displayOrder.indexOf(secondProject.slug);
 });

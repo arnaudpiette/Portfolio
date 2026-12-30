@@ -25,6 +25,8 @@ const { project } = Astro.props;
 const projectVideos = project.videos ?? (project.video ? [project.video] : []);
 // Fiche DEV du même projet, si elle existe.
 const devProject = devProjects.find((item) => item.slug === project.devSlug);
+// Liens placés sous l'aperçu du site, dans un chapitre, plutôt qu'en fin de fiche.
+const linksInChapter = Boolean(project.chapters?.some((chapter) => chapter.links));
 const isIbm = project.slug === 'ibm';
 const socialImage = project.cover ?? '/projets/call-of-light/cover.jpg';
 const projectStructuredData = {
@@ -77,10 +79,17 @@ const projectStructuredData = {
           {project.media.length > 0 && <div class="secondary-media"><ProjectMosaic project={project} showIntro={false} /></div>}
         </>
       ) : (
-        <ProjectMosaic project={project} />
+        <ProjectMosaic project={project}>
+          {linksInChapter && (
+            <nav class="project-actions chapter-actions" slot="chapter-links" aria-label={`Liens du projet ${project.title}`}>
+              {project.siteUrl && <a class="back-link" href={project.siteUrl} target="_blank" rel="noopener noreferrer"><span>Visiter le site {project.title}&nbsp;<Arrow /></span></a>}
+              {devProject && <a class="cross-link" href={`/dev/projets/${devProject.slug}`}>Voir le développement de {project.title}<Arrow /></a>}
+            </nav>
+          )}
+        </ProjectMosaic>
       )}
 
-      {(project.siteUrl || devProject) && (
+      {!linksInChapter && (project.siteUrl || devProject) && (
         <nav class="project-actions" aria-label={`Liens du projet ${project.title}`}>
           {devProject && <a class="cross-link" href={`/dev/projets/${devProject.slug}`}>Voir le développement de {project.title}<Arrow /></a>}
           {project.siteUrl && <a class="back-link" href={project.siteUrl} target="_blank" rel="noopener noreferrer"><span>Visiter le site {project.title}&nbsp;<Arrow /></span></a>}
@@ -114,6 +123,7 @@ const projectStructuredData = {
   .back-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
   main { padding-top: clamp(.75rem, 1.5vw, 1.5rem); padding-bottom: clamp(2rem, 5vw, 6rem); }
   .project-actions { display: flex; flex-wrap: wrap; gap: .75rem; padding-top: clamp(2rem, 5vw, 4rem); }
+  .project-actions.chapter-actions { padding-top: clamp(1rem, 1.8vw, 1.75rem); }
   .secondary-media { margin-top: clamp(10px, 1vw, 16px); }
   .additional-videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1vw, 16px); margin-top: clamp(10px, 1vw, 16px); }
   .ibm-videos { display: grid; grid-template-columns: 1fr; gap: clamp(10px, 1vw, 16px); margin-top: clamp(10px, 1vw, 16px); }

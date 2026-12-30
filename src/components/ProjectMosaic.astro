@@ -3,6 +3,7 @@
 import type { ProjectItem, ProjectMedia } from '../data/creativeProjects';
 import ProjectStory from './ProjectStory.astro';
 import GalleryImage from './GalleryImage.astro';
+import ProjectChapter from './ProjectChapter.astro';
 import thumbnails from '../data/galleryThumbnails.json';
 
 // Reçoit le projet courant et l'option qui contrôle l'affichage de son introduction.
@@ -43,7 +44,7 @@ const imageBoxes = (media: ProjectMedia, index: number, layout: string): { colum
   if (usesFormatGrid) return { columns: formatColumns[media.format ?? 'ecran'], rows: [0, 0, 0] };
   if (isLogosProject) return { columns: [1, 1, 1], rows: [0, 0, 0] };
   if (isIbm) return { columns: [2, 1, 1], rows: [1, 1, 1] };
-  if (isCallOfLight) return [1, 14, 27].includes(number) ? { columns: [2, 2, 1], rows: [2, 2, .8] } : { columns: [2, 2, 1], rows: [1, 1, .45] };
+  if (isCallOfLight) return number === 1 ? { columns: [2, 2, 1], rows: [2, 2, .8] } : { columns: [2, 2, 1], rows: [1, 1, .45] };
   if (isIllustrationsProject) {
     const wide = featuredIllustrationIndexes.has(index) || number === project.media.length;
     return { columns: [wide ? 2 : 1, wide ? 2 : 1, 1], rows: [1, 1, 1] };
@@ -59,7 +60,10 @@ const imageBoxes = (media: ProjectMedia, index: number, layout: string): { colum
 const fullImage = (src: string) => (thumbnails as Record<string, { variants: { src: string }[] }>)[src]?.variants.at(-1)?.src ?? src;
 
 // Avec un récit, la mosaïque est coupée en deux : introduction et premiers visuels, récit, puis la suite.
-const numberedMedia = project.media.map((media, index) => ({ media, index }));
+// Les visuels rangés dans un chapitre s'affichent plus bas, sous leur titre.
+const chapters = showIntro ? project.chapters ?? [] : [];
+const chapterMedia = new Set(chapters.flatMap((chapter) => chapter.groups.flatMap((group) => group.rows.flat())));
+const numberedMedia = project.media.map((media, index) => ({ media, index })).filter(({ media }) => !chapterMedia.has(media));
 const story = showIntro ? project.story : undefined;
 const splitAfter = story ? project.storyAfter ?? 1 : numberedMedia.length;
 const mediaParts = [numberedMedia.slice(0, splitAfter), numberedMedia.slice(splitAfter)].filter((part, index) => index === 0 || part.length > 0);
@@ -150,6 +154,25 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 </section>
 {partIndex === 0 && story && <ProjectStory story={story} />}
 </>
+))}
+
+<!-- Chapitres titrés, puis chapitres repliés dans un menu à déployer. -->
+{chapters.map((chapter) => chapter.folded ? (
+  <details class="chapter chapter-folded" style={`--project-background:${project.accent};`}>
+    <summary><h2>{chapter.title}</h2><span class="chapter-sign" aria-hidden="true"></span></summary>
+    {chapter.groups.map((group) => (
+      <section class="chapter-group">
+        {group.title && <h3>{group.title}</h3>}
+        <ProjectChapter rows={group.rows} gallery={imageGallery} />
+      </section>
+    ))}
+  </details>
+) : (
+  <section class="chapter">
+    <h2>{chapter.title}</h2>
+    {chapter.groups.map((group) => <ProjectChapter rows={group.rows} gallery={imageGallery} />)}
+    {chapter.links && <slot name="chapter-links" />}
+  </section>
 ))}
 </div>
 
@@ -267,13 +290,27 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   .mosaic.calloflight-grid { grid-auto-flow: dense; }
   .mosaic.calloflight-grid .intro-tile,
   .mosaic.calloflight-grid .media-tile { grid-column: span 2; grid-row: span 1; }
-  .mosaic.calloflight-grid [data-media-number='1'],
-  .mosaic.calloflight-grid [data-media-number='14'],
-  .mosaic.calloflight-grid [data-media-number='27'] { grid-column: span 2; grid-row: span 2; }
+  .mosaic.calloflight-grid [data-media-number='1'] { grid-column: span 2; grid-row: span 2; }
   .mosaic.calloflight-grid .intro-tile { gap: .65rem; padding: 20px 12px 20px 20px; }
   .mosaic.calloflight-grid .intro-tile .subtitle { padding-top: .75rem; }
   .mosaic.calloflight-grid .intro-tile h2 { font-size: clamp(1.05rem, 1.45vw, 1.45rem); }
   .mosaic.calloflight-grid .intro-tile .description { font-size: .76rem; line-height: 1.35; }
+
+  /* Chapitres : un titre, puis des lignes de visuels. */
+  .chapter { padding-top: clamp(2.5rem, 5vw, 5rem); }
+  .chapter > h2, .chapter-group > h3 { margin: 0 0 clamp(1rem, 1.8vw, 1.75rem); padding: 0 clamp(4px, 1vw, 16px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
+  .chapter > h2 { font-size: clamp(1.8rem, 3.4vw, 3.4rem); }
+  .chapter-group > h3 { font-size: clamp(1.4rem, 2.2vw, 2.2rem); }
+  .chapter-group { padding-top: clamp(2rem, 3.5vw, 3.5rem); }
+  .chapter-folded > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(18px, 2.5vw, 36px); border-radius: var(--project-radius); background: var(--project-background); color: #fff; cursor: pointer; list-style: none; }
+  .chapter-folded > summary::-webkit-details-marker { display: none; }
+  .chapter-folded > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .chapter-folded > summary h2 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 2.4rem); line-height: 1.05; letter-spacing: -.03em; }
+  .chapter-sign { position: relative; flex: none; width: 46px; height: 46px; border: 1px solid currentColor; border-radius: 50%; transition: background-color .2s ease, color .2s ease; }
+  .chapter-sign::before, .chapter-sign::after { position: absolute; top: 50%; left: 50%; width: 16px; height: 2px; background: currentColor; content: ''; transform: translate(-50%, -50%); transition: transform .25s ease; }
+  .chapter-sign::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .chapter-folded[open] .chapter-sign::after { transform: translate(-50%, -50%); }
+  .chapter-folded > summary:hover .chapter-sign { background: #fff; color: var(--ink); }
 
   /* Introduction DrMilou sur deux colonnes, icône sur la troisième. */
   .mosaic.drmilou-grid .intro-tile { grid-column: span 2; grid-row: span 1; color: #34405a; }
@@ -451,9 +488,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     .mosaic.calloflight-grid { grid-auto-rows: auto; }
     .mosaic.calloflight-grid .intro-tile { grid-column: auto; grid-row: auto; }
     .mosaic.calloflight-grid .media-tile { grid-column: auto; grid-row: auto; aspect-ratio: 16 / 9; }
-    .mosaic.calloflight-grid [data-media-number='1'],
-    .mosaic.calloflight-grid [data-media-number='14'],
-    .mosaic.calloflight-grid [data-media-number='27'] { grid-column: auto; grid-row: auto; aspect-ratio: 1; }
+    .mosaic.calloflight-grid [data-media-number='1'] { grid-column: auto; grid-row: auto; aspect-ratio: 1; }
   }
 
   @media (max-width: 900px) {
@@ -472,5 +507,5 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     .mosaic.format-grid .format-newsletter { grid-column: span 12; }
   }
 
-  @media (prefers-reduced-motion: reduce) { .media-tile :global(img) { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .media-tile :global(img), .chapter-sign, .chapter-sign::after { transition: none; } }
 </style>
