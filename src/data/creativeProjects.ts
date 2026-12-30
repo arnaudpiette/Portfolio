@@ -163,10 +163,10 @@ const callOfLightChapters: ProjectChapter[] = [
   {
     title: 'Visuels d’ambiance',
     groups: [{ rows: [
-      [callOfLight('salon.webp', 'Amaterasu, Usaretama et les monstres du jeu serrés sur un canapé, manettes en main, entre les cartons de pizza')],
       [callOfLight('page-29.jpg', 'pitch de l’histoire sous un torii vert, dans la forêt de bambous'), callOfLight('page-30.jpg', 'Amaterasu devant le torii en feu, avec le logo du jeu')],
       [callOfLight('page-39.jpg', 'Amaterasu face à un monstre, sous les cerisiers et le mont Fuji'), callOfLight('page-40.jpg', 'Usaretama, le double maléfique, dans la brume')],
       [callOfLight('page-41.jpg', 'le choc des lames entre Amaterasu et Usaretama'), callOfLight('page-31.jpg', 'monogramme COL tranché sous un torii')],
+      [callOfLight('salon.webp', 'Amaterasu, Usaretama et les monstres du jeu serrés sur un canapé, manettes en main, entre les cartons de pizza')],
     ] }],
   },
   {
