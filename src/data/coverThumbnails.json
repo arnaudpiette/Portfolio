@@ -177,21 +177,25 @@
       }
     ]
   },
-  "/projets/call-of-light/cover.jpg": {
-    "width": 1024,
-    "height": 1024,
+  "/projets/call-of-light/cover-samourai.jpg": {
+    "width": 1440,
+    "height": 1440,
     "variants": [
       {
-        "src": "/vignettes/cover-96dee120-480.webp",
+        "src": "/vignettes/cover-samourai-dc659754-480.webp",
         "width": 480
       },
       {
-        "src": "/vignettes/cover-96dee120-720.webp",
+        "src": "/vignettes/cover-samourai-dc659754-720.webp",
         "width": 720
       },
       {
-        "src": "/vignettes/cover-96dee120-1024.webp",
-        "width": 1024
+        "src": "/vignettes/cover-samourai-dc659754-1080.webp",
+        "width": 1080
+      },
+      {
+        "src": "/vignettes/cover-samourai-dc659754-1440.webp",
+        "width": 1440
       }
     ]
   },
