@@ -213,24 +213,24 @@
       }
     ]
   },
-  "/projets/dev/call-of-light/duel.webp": {
-    "width": 1800,
-    "height": 1125,
+  "/projets/dev/call-of-light/carte.webp": {
+    "width": 1440,
+    "height": 1440,
     "variants": [
       {
-        "src": "/vignettes/duel-3e6ab403-480.webp",
+        "src": "/vignettes/carte-60fe876a-480.webp",
         "width": 480
       },
       {
-        "src": "/vignettes/duel-3e6ab403-720.webp",
+        "src": "/vignettes/carte-60fe876a-720.webp",
         "width": 720
       },
       {
-        "src": "/vignettes/duel-3e6ab403-1080.webp",
+        "src": "/vignettes/carte-60fe876a-1080.webp",
         "width": 1080
       },
       {
-        "src": "/vignettes/duel-3e6ab403-1440.webp",
+        "src": "/vignettes/carte-60fe876a-1440.webp",
         "width": 1440
       }
     ]
