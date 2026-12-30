@@ -5,6 +5,7 @@ import ProjectStory from './ProjectStory.astro';
 import GalleryImage from './GalleryImage.astro';
 import ProjectChapter from './ProjectChapter.astro';
 import thumbnails from '../data/galleryThumbnails.json';
+import motion from '../data/callOfLightMotion.json';
 
 // Reçoit le projet courant et l'option qui contrôle l'affichage de son introduction.
 const { project, showIntro = true } = Astro.props as { project: ProjectItem; showIntro?: boolean };
@@ -156,17 +157,29 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 </>
 ))}
 
-<!-- Chapitres titrés, puis chapitres repliés dans un menu à déployer. -->
+<!-- Chapitres titrés. Un chapitre replié montre une couverture par groupe : on voit que ce sont des images, pas des boutons. -->
 {chapters.map((chapter) => chapter.folded ? (
-  <details class="chapter chapter-folded" style={`--project-background:${project.accent};`}>
-    <summary><h2>{chapter.title}</h2><span class="chapter-sign" aria-hidden="true"></span></summary>
-    {chapter.groups.map((group) => (
-      <section class="chapter-group">
-        {group.title && <h3>{group.title}</h3>}
-        <ProjectChapter rows={group.rows} gallery={imageGallery} />
-      </section>
-    ))}
-  </details>
+  <section class="chapter chapter-folds">
+    <h2>{chapter.title}</h2>
+    <div class="folds">
+      {chapter.groups.map((group) => {
+        const visuals = group.rows.flat();
+        return (
+          <details class="fold">
+            <summary>
+              <span class="fold-cover" aria-hidden="true"><GalleryImage media={{ ...(group.cover ?? visuals[0]), alt: '' }} priority={false} boxes={{ columns: [2, 1, 1], rows: [0, 0, 0] }} /></span>
+              <h3>{group.title}<span class="fold-hint"><span class="fold-closed">Déplier les {visuals.length} visuels</span><span class="fold-opened">Replier</span></span></h3>
+              <span class="chapter-sign" aria-hidden="true"></span>
+            </summary>
+            <div class="fold-content">
+              <ProjectChapter rows={group.rows} gallery={imageGallery} compact />
+              <button class="fold-close" type="button" data-fold-close>Replier la {group.title!.charAt(0).toLowerCase() + group.title!.slice(1)}</button>
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  </section>
 ) : (
   <section class="chapter">
     <h2>{chapter.title}</h2>
@@ -178,7 +191,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 
 <!-- Dialogue de galerie rendu seulement lorsqu'au moins une image est ouvrable. -->
 {imageGallery.length > 0 && (
-  <div class="project-gallery" data-project-gallery data-images={JSON.stringify(imageGallery.map(({ src, alt, format }) => ({ src: fullImage(src!), alt, tall: format === 'newsletter' || undefined })))}>
+  <div class="project-gallery" data-project-gallery data-images={JSON.stringify(imageGallery.map(({ src, alt, format }) => ({ src: fullImage(src!), alt, tall: format === 'newsletter' || undefined, motion: src! in motion ? src : undefined })))}>
     <dialog class="gallery-dialog" aria-label={`Galerie du projet ${project.title}`}>
       <div class="gallery-stage" data-gallery-stage>
         <button class="gallery-close" type="button" data-gallery-close aria-label="Fermer le slideshow">
@@ -198,12 +211,16 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 )}
 
 <script>
+  import { setupLivingImages } from '../scripts/livingImages.js';
+
   // Gère l'ouverture, la navigation clavier et les gestes tactiles de la galerie.
-  document.querySelectorAll<HTMLElement>('[data-project-gallery]').forEach((gallery) => {
+  // Relancé à chaque arrivée sur une fiche : le script n'est chargé qu'une fois quand on passe d'une page à l'autre.
+  const setupGalleries = () => document.querySelectorAll<HTMLElement>('[data-project-gallery]:not([data-ready])').forEach((gallery) => {
+    gallery.dataset.ready = '';
     const dialog = gallery.querySelector<HTMLDialogElement>('.gallery-dialog');
     const image = gallery.querySelector<HTMLImageElement>('[data-gallery-image]');
     const count = gallery.querySelector<HTMLElement>('[data-gallery-count]');
-    const images = JSON.parse(gallery.dataset.images ?? '[]') as Array<{ src: string; alt: string; tall?: boolean }>;
+    const images = JSON.parse(gallery.dataset.images ?? '[]') as Array<{ src: string; alt: string; tall?: boolean; motion?: string }>;
     const mosaic = gallery.previousElementSibling;
     let currentIndex = 0;
     let touchStartX = 0;
@@ -213,6 +230,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 
     const displayImage = (index: number) => {
       currentIndex = (index + images.length) % images.length;
+      image.dataset.motion = images[currentIndex].motion ?? '';
       image.src = images[currentIndex].src;
       image.alt = images[currentIndex].alt;
       // Les newsletters, très hautes, s'affichent en pleine largeur avec défilement.
@@ -252,6 +270,28 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
       displayImage(currentIndex + (distance < 0 ? 1 : -1));
     }, { passive: true });
   });
+
+  // Replie une direction depuis le bas de sa liste et ramène à sa couverture.
+  const setupFolds = () => document.querySelectorAll<HTMLButtonElement>('[data-fold-close]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const fold = button.closest('details')!;
+      fold.open = false;
+      fold.scrollIntoView({ block: 'center' });
+      fold.querySelector('summary')!.focus({ preventScroll: true });
+    });
+  });
+
+  let stopLivingImages: (() => void) | null = null;
+  document.addEventListener('astro:page-load', () => {
+    setupGalleries();
+    setupFolds();
+    stopLivingImages?.();
+    stopLivingImages = setupLivingImages();
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stopLivingImages?.();
+    stopLivingImages = null;
+  });
 </script>
 
 <style>
@@ -287,6 +327,13 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   .media-tile :global(img) { transition: transform .35s ease; }
   .media-tile:hover :global(img) { transform: none; }
 
+  /* Visuel animé : posé exactement sur l'image, invisible tant qu'il n'est pas prêt. */
+  .mosaic-parts :global(.living-image) { position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity .6s ease; }
+  .mosaic-parts :global(.living-image.is-live) { opacity: 1; }
+  .gallery-stage :global(.living-image) { position: absolute; z-index: 1; opacity: 0; border-radius: clamp(10px, 1.2vw, 20px); pointer-events: none; }
+  .gallery-stage :global(.living-image.is-live) { opacity: 1; }
+  .media-open { position: relative; }
+
   .mosaic.calloflight-grid { grid-auto-flow: dense; }
   .mosaic.calloflight-grid .intro-tile,
   .mosaic.calloflight-grid .media-tile { grid-column: span 2; grid-row: span 1; }
@@ -298,19 +345,32 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 
   /* Chapitres : un titre, puis des lignes de visuels. */
   .chapter { padding-top: clamp(2.5rem, 5vw, 5rem); }
-  .chapter > h2, .chapter-group > h3 { margin: 0 0 clamp(1rem, 1.8vw, 1.75rem); padding: 0 clamp(4px, 1vw, 16px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
+  .chapter > h2 { margin: 0 0 clamp(1rem, 1.8vw, 1.75rem); padding: 0 clamp(4px, 1vw, 16px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
   .chapter > h2 { font-size: clamp(1.8rem, 3.4vw, 3.4rem); }
-  .chapter-group > h3 { font-size: clamp(1.4rem, 2.2vw, 2.2rem); }
-  .chapter-group { padding-top: clamp(2rem, 3.5vw, 3.5rem); }
-  .chapter-folded > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(18px, 2.5vw, 36px); border-radius: var(--project-radius); background: var(--project-background); color: #fff; cursor: pointer; list-style: none; }
-  .chapter-folded > summary::-webkit-details-marker { display: none; }
-  .chapter-folded > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-  .chapter-folded > summary h2 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 2.4rem); line-height: 1.05; letter-spacing: -.03em; }
-  .chapter-sign { position: relative; flex: none; width: 46px; height: 46px; border: 1px solid currentColor; border-radius: 50%; transition: background-color .2s ease, color .2s ease; }
+  /* Directions repliées : deux grandes couvertures illustrées, bien séparées des boutons qui précèdent. */
+  .chapter-folds { margin-top: clamp(2.5rem, 5vw, 5rem); border-top: 1px solid var(--ink-line); }
+  .folds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--project-gap); align-items: start; }
+  .folds:has(.fold[open]) { grid-template-columns: 1fr; }
+  .fold > summary { position: relative; display: flex; overflow: hidden; align-items: flex-end; justify-content: space-between; gap: 1rem; aspect-ratio: 16 / 8; padding: clamp(16px, 2.2vw, 32px); border-radius: var(--project-radius); background: #0b0b14; color: #fff; cursor: pointer; list-style: none; }
+  .folds:has(.fold[open]) .fold > summary { aspect-ratio: auto; min-height: clamp(130px, 15vw, 220px); }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .fold-cover { position: absolute; inset: 0; isolation: isolate; }
+  .fold-cover::after { position: absolute; z-index: 2; inset: 0; background: linear-gradient(transparent 30%, rgba(5, 5, 14, .86)); content: ''; }
+  .fold-cover :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .fold h3 { position: relative; display: grid; gap: .45rem; min-width: 0; margin: 0; font-size: clamp(1.25rem, 2.2vw, 2.2rem); line-height: 1.05; letter-spacing: -.03em; }
+  .fold-hint { font-size: 1rem; font-weight: 400; line-height: 1.3; letter-spacing: 0; }
+  .fold-opened, .fold[open] .fold-closed { display: none; }
+  .fold[open] .fold-opened { display: inline; }
+  .fold-content { padding-top: var(--project-gap); }
+  .fold-close { display: block; margin: clamp(1rem, 1.8vw, 1.75rem) auto clamp(1.5rem, 3vw, 3rem); padding: .75rem 1rem; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
+  .fold-close:hover { color: var(--blue); }
+  .fold-close:focus-visible { outline: 3px solid var(--blue); outline-offset: 0; border-radius: 8px; }
+  .chapter-sign { position: relative; flex: none; background: rgba(5, 5, 14, .5); width: 46px; height: 46px; border: 1px solid currentColor; border-radius: 50%; transition: background-color .2s ease, color .2s ease; }
   .chapter-sign::before, .chapter-sign::after { position: absolute; top: 50%; left: 50%; width: 16px; height: 2px; background: currentColor; content: ''; transform: translate(-50%, -50%); transition: transform .25s ease; }
   .chapter-sign::after { transform: translate(-50%, -50%) rotate(90deg); }
-  .chapter-folded[open] .chapter-sign::after { transform: translate(-50%, -50%); }
-  .chapter-folded > summary:hover .chapter-sign { background: #fff; color: var(--ink); }
+  .fold[open] .chapter-sign::after { transform: translate(-50%, -50%); }
+  .fold > summary:hover .chapter-sign { background: #fff; color: var(--ink); }
 
   /* Introduction DrMilou sur deux colonnes, icône sur la troisième. */
   .mosaic.drmilou-grid .intro-tile { grid-column: span 2; grid-row: span 1; color: #34405a; }
@@ -486,6 +546,9 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     .illustrations-grid .media-tile.illustration-featured,
     .illustrations-grid .media-tile.illustration-last { grid-column: auto; aspect-ratio: auto; }
     .mosaic.calloflight-grid { grid-auto-rows: auto; }
+    .folds { grid-template-columns: 1fr; gap: 12px; }
+    .folds .fold > summary, .folds:has(.fold[open]) .fold > summary { aspect-ratio: 16 / 9; min-height: 0; }
+    .folds:has(.fold[open]) .fold[open] > summary { aspect-ratio: 16 / 6; }
     .mosaic.calloflight-grid .intro-tile { grid-column: auto; grid-row: auto; }
     .mosaic.calloflight-grid .media-tile { grid-column: auto; grid-row: auto; aspect-ratio: 16 / 9; }
     .mosaic.calloflight-grid [data-media-number='1'] { grid-column: auto; grid-row: auto; aspect-ratio: 1; }

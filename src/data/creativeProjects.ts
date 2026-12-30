@@ -38,8 +38,9 @@ export interface ProjectItem {
 export interface ProjectChapter {
   title: string;
   // Chaque ligne aligne ses visuels à la même hauteur.
-  groups: { title?: string; rows: ProjectMedia[][] }[];
-  // Replié dans un menu à déployer.
+  // « cover » : visuel montré quand le groupe est replié (le premier sinon).
+  groups: { title?: string; cover?: ProjectMedia; rows: ProjectMedia[][] }[];
+  // Chaque groupe est replié derrière sa couverture.
   folded?: boolean;
   // Affiche sous le chapitre les liens vers le site et la fiche DEV.
   links?: boolean;
@@ -190,7 +191,7 @@ const callOfLightChapters: ProjectChapter[] = [
     title: 'Les deux autres directions artistiques',
     folded: true,
     groups: [
-      { title: 'Direction artistique n° 1', rows: [
+      { title: 'Direction artistique n° 1', cover: callOfLight('page-04.jpg', ''), rows: [
         [callOfLight('page-01.jpg', 'logo manuscrit en lumière dans un ciel étoilé'), callOfLight('page-02.jpg', 'pitch de l’histoire de Hikari')],
         [callOfLight('page-03.jpg', 'Hikari porte une sphère de lumière dans la forêt'), callOfLight('page-04.jpg', 'Hikari attaque avec une sphère d’eau')],
         [callOfLight('page-05.jpg', 'le double obscur de Hikari'), callOfLight('page-06.jpg', 'pouvoirs de lumière, d’eau et de feu')],
@@ -198,7 +199,7 @@ const callOfLightChapters: ProjectChapter[] = [
         [callOfLight('page-09.jpg', 'planche des personnages, pouvoirs et décors'), callOfLight('page-10.jpg', 'planche du double obscur et de ses objets')],
         [callOfLight('page-11.jpg', 'Hikari de dos face au monstre des nuages'), callOfLight('page-12.jpg', 'duel entre Hikari et son double'), callOfLight('page-13.jpg', 'monogramme COL en feu')],
       ] },
-      { title: 'Direction artistique n° 2', rows: [
+      { title: 'Direction artistique n° 2', cover: callOfLight('page-16.jpg', ''), rows: [
         [callOfLight('page-14.jpg', 'logo doré de la direction artistique n° 2'), callOfLight('page-15.jpg', 'pitch de l’histoire d’Usagi')],
         [callOfLight('page-16.jpg', 'Usagi et son diamant de lumière dans les îles flottantes'), callOfLight('page-17.jpg', 'le double d’Usagi au diamant rouge'), callOfLight('page-18.jpg', 'vue d’ensemble des îles flottantes')],
         [callOfLight('page-19.jpg', 'l’île des sables'), callOfLight('page-20.jpg', 'l’île de la fusion')],

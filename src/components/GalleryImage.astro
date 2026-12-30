@@ -3,6 +3,7 @@
 // Versions générées par scripts/optimize-galleries.mjs.
 import type { ProjectMedia } from '../data/creativeProjects';
 import thumbnails from '../data/galleryThumbnails.json';
+import motion from '../data/callOfLightMotion.json';
 
 interface Props {
   media: ProjectMedia;
@@ -34,5 +35,6 @@ const responsive = entry && entry.variants.length > 1;
   loading={priority ? 'eager' : 'lazy'}
   fetchpriority={priority ? 'high' : 'auto'}
   decoding="async"
+  data-motion={media.src && media.src in motion ? media.src : undefined}
   style={`object-position:${media.position ?? 'center'};`}
 />

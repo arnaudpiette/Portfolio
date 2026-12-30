@@ -55,7 +55,7 @@ const projectStructuredData = {
 
     <!-- Choisit la mosaïque, le lecteur vidéo ou leur combinaison selon le projet. -->
     <main>
-      <nav class="project-navigation" aria-label="Navigation du projet">
+      <nav class:list={['project-navigation', { 'wide-links': linksInChapter }]} aria-label="Navigation du projet">
         <a class="back-link" href="/creative"><Arrow direction="left" />Retour aux projets CRÉA</a>
         {devProject && <a class="cross-link" href={`/dev/projets/${devProject.slug}`}>Voir le développement<Arrow /></a>}
         {project.siteUrl && <a class="back-link" href={project.siteUrl} target="_blank" rel="noopener noreferrer"><span>Visiter le site {project.title}&nbsp;<Arrow /></span></a>}
@@ -81,7 +81,7 @@ const projectStructuredData = {
       ) : (
         <ProjectMosaic project={project}>
           {linksInChapter && (
-            <nav class="project-actions chapter-actions" slot="chapter-links" aria-label={`Liens du projet ${project.title}`}>
+            <nav class="project-actions chapter-actions wide-links" slot="chapter-links" aria-label={`Liens du projet ${project.title}`}>
               {project.siteUrl && <a class="back-link" href={project.siteUrl} target="_blank" rel="noopener noreferrer"><span>Visiter le site {project.title}&nbsp;<Arrow /></span></a>}
               {devProject && <a class="cross-link" href={`/dev/projets/${devProject.slug}`}>Voir le développement de {project.title}<Arrow /></a>}
             </nav>
@@ -127,6 +127,13 @@ const projectStructuredData = {
   .secondary-media { margin-top: clamp(10px, 1vw, 16px); }
   .additional-videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1vw, 16px); margin-top: clamp(10px, 1vw, 16px); }
   .ibm-videos { display: grid; grid-template-columns: 1fr; gap: clamp(10px, 1vw, 16px); margin-top: clamp(10px, 1vw, 16px); }
+  /* Téléphone : liens pleine largeur, tous alignés, pour ne pas les confondre avec le contenu. */
+  @media (max-width: 560px) {
+    .wide-links { flex-direction: column; gap: .6rem; }
+    .wide-links > a { justify-content: space-between; min-height: 48px; padding-inline: 1.15rem; }
+    .wide-links > a[href='/creative'] { justify-content: flex-start; }
+    .wide-links > a > span { display: flex; flex: 1; align-items: center; justify-content: space-between; }
+  }
   @media (max-width: 760px) { .additional-videos { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 
