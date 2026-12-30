@@ -299,7 +299,7 @@ export const fallbackProjects: ProjectItem[] = [
       result: 'Trois univers complets pour le même jeu, avec leurs logos, leurs personnages et leurs décors. Et pour le samouraï, une campagne où tout est tranché en deux et un site de lancement.',
     },
     storyAfter: 2,
-    cover: '/projets/call-of-light/cover-samourai.jpg',
+    cover: '/projets/call-of-light/cover-duel.jpg',
     siteUrl: 'https://calloflight.arnaudpiette.com/',
     devSlug: 'call-of-light',
     media: [...callOfLightIntro, ...callOfLightChapters.flatMap((chapter) => chapter.groups.flatMap((group) => group.rows.flat()))],
