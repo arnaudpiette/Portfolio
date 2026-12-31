@@ -45,7 +45,6 @@ const imageBoxes = (media: ProjectMedia, index: number, layout: string): { colum
   if (usesFormatGrid) return { columns: formatColumns[media.format ?? 'ecran'], rows: [0, 0, 0] };
   if (isLogosProject) return { columns: [1, 1, 1], rows: [0, 0, 0] };
   if (isIbm) return { columns: [2, 1, 1], rows: [1, 1, 1] };
-  if (isCallOfLight) return number === 1 ? { columns: [2, 2, 1], rows: [2, 2, .8] } : { columns: [2, 2, 1], rows: [1, 1, .45] };
   if (isIllustrationsProject) {
     const wide = featuredIllustrationIndexes.has(index) || number === project.media.length;
     return { columns: [wide ? 2 : 1, wide ? 2 : 1, 1], rows: [1, 1, 1] };
@@ -63,10 +62,11 @@ const fullImage = (src: string) => (thumbnails as Record<string, { variants: { s
 // Avec un récit, la mosaïque est coupée en deux : introduction et premiers visuels, récit, puis la suite.
 // Les visuels rangés dans un chapitre s'affichent plus bas, sous leur titre.
 const chapters = showIntro ? project.chapters ?? [] : [];
-const chapterMedia = new Set(chapters.flatMap((chapter) => chapter.groups.flatMap((group) => group.rows.flat())));
+const chapterMedia = new Set(chapters.flatMap((chapter) => chapter.groups.flatMap((group) => group.parts.flatMap((part) => part.rows.flat()))));
 const numberedMedia = project.media.map((media, index) => ({ media, index })).filter(({ media }) => !chapterMedia.has(media));
 const story = showIntro ? project.story : undefined;
-const splitAfter = story ? project.storyAfter ?? 1 : numberedMedia.length;
+const storyBelow = project.storyAfter === 'chapters';
+const splitAfter = story && project.storyAfter !== 'chapters' ? project.storyAfter ?? 1 : numberedMedia.length;
 const mediaParts = [numberedMedia.slice(0, splitAfter), numberedMedia.slice(splitAfter)].filter((part, index) => index === 0 || part.length > 0);
 
 // Détermine le format de tuile par défaut lorsqu'aucun layout n'est fourni.
@@ -153,26 +153,32 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     );
   })}
 </section>
-{partIndex === 0 && story && <ProjectStory story={story} />}
+{partIndex === 0 && story && !storyBelow && <ProjectStory story={story} />}
 </>
 ))}
 
-<!-- Chapitres titrés. Un chapitre replié montre une couverture par groupe : on voit que ce sont des images, pas des boutons. -->
+<!-- Chapitres titrés. Un chapitre replié montre un bandeau illustré par groupe. -->
 {chapters.map((chapter) => chapter.folded ? (
   <section class="chapter chapter-folds">
-    <h2>{chapter.title}</h2>
+    <h2 class="visually-hidden">{chapter.title}</h2>
     <div class="folds">
-      {chapter.groups.map((group) => {
-        const visuals = group.rows.flat();
+      {chapter.groups.map((group, index) => {
+        const visuals = group.parts.flatMap((part) => part.rows.flat());
         return (
           <details class="fold">
             <summary>
-              <span class="fold-cover" aria-hidden="true"><GalleryImage media={{ ...(group.cover ?? visuals[0]), alt: '' }} priority={false} boxes={{ columns: [2, 1, 1], rows: [0, 0, 0] }} /></span>
-              <h3>{group.title}<span class="fold-hint"><span class="fold-closed">Déplier les {visuals.length} visuels</span><span class="fold-opened">Replier</span></span></h3>
+              <span class="fold-cover" aria-hidden="true"><GalleryImage media={{ ...(group.cover ?? visuals[0]), alt: '' }} priority={index === 0} boxes={{ columns: [4, 2, 1], rows: [0, 0, .5] }} /></span>
+              <h3>{group.title}<span class="fold-hint">{group.note && <span class="fold-note">{group.note}</span>}<span class="fold-closed">Déplier les {visuals.length} visuels</span><span class="fold-opened">Replier</span></span></h3>
               <span class="chapter-sign" aria-hidden="true"></span>
             </summary>
             <div class="fold-content">
-              <ProjectChapter rows={group.rows} gallery={imageGallery} compact />
+              {group.parts.map((part) => (
+                <div class="fold-part">
+                  {part.title && <h4>{part.title}</h4>}
+                  <ProjectChapter rows={part.rows} gallery={imageGallery} compact={!part.title} />
+                </div>
+              ))}
+              {group.links && <slot name="chapter-links" />}
               <button class="fold-close" type="button" data-fold-close>Replier la {group.title!.charAt(0).toLowerCase() + group.title!.slice(1)}</button>
             </div>
           </details>
@@ -183,10 +189,10 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
 ) : (
   <section class="chapter">
     <h2>{chapter.title}</h2>
-    {chapter.groups.map((group) => <ProjectChapter rows={group.rows} gallery={imageGallery} />)}
-    {chapter.links && <slot name="chapter-links" />}
+    {chapter.groups.flatMap((group) => group.parts).map((part) => <ProjectChapter rows={part.rows} gallery={imageGallery} />)}
   </section>
 ))}
+{story && storyBelow && <ProjectStory story={story} />}
 </div>
 
 <!-- Dialogue de galerie rendu seulement lorsqu'au moins une image est ouvrable. -->
@@ -334,25 +340,23 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   .gallery-stage :global(.living-image.is-live) { opacity: 1; }
   .media-open { position: relative; }
 
-  .mosaic.calloflight-grid { grid-auto-flow: dense; }
-  .mosaic.calloflight-grid .intro-tile,
-  .mosaic.calloflight-grid .media-tile { grid-column: span 2; grid-row: span 1; }
-  .mosaic.calloflight-grid [data-media-number='1'] { grid-column: span 2; grid-row: span 2; }
-  .mosaic.calloflight-grid .intro-tile { gap: .65rem; padding: 20px 12px 20px 20px; }
-  .mosaic.calloflight-grid .intro-tile .subtitle { padding-top: .75rem; }
-  .mosaic.calloflight-grid .intro-tile h2 { font-size: clamp(1.05rem, 1.45vw, 1.45rem); }
-  .mosaic.calloflight-grid .intro-tile .description { font-size: .76rem; line-height: 1.35; }
+  .mosaic.calloflight-grid { grid-auto-rows: auto; }
+  .mosaic.calloflight-grid .intro-tile { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: clamp(1rem, 3vw, 3rem); }
+  .mosaic.calloflight-grid .intro-tile > div:first-child { display: contents; }
+  .mosaic.calloflight-grid .intro-tile h1 { grid-area: 1 / 1; align-self: start; }
+  .mosaic.calloflight-grid .intro-tile .subtitle { grid-area: 2 / 1; margin: 0; }
+  .mosaic.calloflight-grid .intro-tile h2 { display: none; }
+  .mosaic.calloflight-grid .intro-tile .description { grid-area: 1 / 2; align-self: start; max-width: 52ch; font-size: clamp(1rem, 1.25vw, 1.2rem); opacity: .92; }
+  .mosaic.calloflight-grid .intro-bottom { grid-area: 2 / 2; }
 
   /* Chapitres : un titre, puis des lignes de visuels. */
   .chapter { padding-top: clamp(2.5rem, 5vw, 5rem); }
   .chapter > h2 { margin: 0 0 clamp(1rem, 1.8vw, 1.75rem); padding: 0 clamp(4px, 1vw, 16px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
   .chapter > h2 { font-size: clamp(1.8rem, 3.4vw, 3.4rem); }
-  /* Directions repliées : deux grandes couvertures illustrées, bien séparées des boutons qui précèdent. */
-  .chapter-folds { margin-top: clamp(2.5rem, 5vw, 5rem); border-top: 1px solid var(--ink-line); }
-  .folds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--project-gap); align-items: start; }
-  .folds:has(.fold[open]) { grid-template-columns: 1fr; }
-  .fold > summary { position: relative; display: flex; overflow: hidden; align-items: flex-end; justify-content: space-between; gap: 1rem; aspect-ratio: 16 / 8; padding: clamp(16px, 2.2vw, 32px); border-radius: var(--project-radius); background: #0b0b14; color: #fff; cursor: pointer; list-style: none; }
-  .folds:has(.fold[open]) .fold > summary { aspect-ratio: auto; min-height: clamp(130px, 15vw, 220px); }
+  /* Directions repliées : trois bandeaux illustrés, l'un sous l'autre. */
+  .chapter-folds { padding-top: var(--project-gap); }
+  .folds { display: grid; gap: var(--project-gap); }
+  .fold > summary { position: relative; display: flex; overflow: hidden; align-items: flex-end; justify-content: space-between; gap: 1rem; min-height: clamp(210px, 20vw, 360px); padding: clamp(16px, 2.2vw, 32px); border-radius: var(--project-radius); background: #0b0b14; color: #fff; cursor: pointer; list-style: none; }
   .fold > summary::-webkit-details-marker { display: none; }
   .fold > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
   .fold-cover { position: absolute; inset: 0; isolation: isolate; }
@@ -360,9 +364,13 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   .fold-cover :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .fold h3 { position: relative; display: grid; gap: .45rem; min-width: 0; margin: 0; font-size: clamp(1.25rem, 2.2vw, 2.2rem); line-height: 1.05; letter-spacing: -.03em; }
   .fold-hint { font-size: 1rem; font-weight: 400; line-height: 1.3; letter-spacing: 0; }
+  .fold-note { display: block; margin-bottom: .2rem; }
+  .fold-closed, .fold-opened { text-decoration: underline; text-underline-offset: .3em; }
   .fold-opened, .fold[open] .fold-closed { display: none; }
   .fold[open] .fold-opened { display: inline; }
   .fold-content { padding-top: var(--project-gap); }
+  .fold-part h4 { margin: clamp(2rem, 4vw, 4rem) 0 clamp(1rem, 1.8vw, 1.75rem); padding: 0 clamp(4px, 1vw, 16px); font-size: clamp(1.6rem, 2.8vw, 2.8rem); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
+  .fold-part:first-child h4 { margin-top: clamp(1.25rem, 2.2vw, 2.25rem); }
   .fold-close { display: block; margin: clamp(1rem, 1.8vw, 1.75rem) auto clamp(1.5rem, 3vw, 3rem); padding: .75rem 1rem; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
   .fold-close:hover { color: var(--blue); }
   .fold-close:focus-visible { outline: 3px solid var(--blue); outline-offset: 0; border-radius: 8px; }
@@ -511,7 +519,6 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
   @media (max-width: 900px) {
     .mosaic { --project-row-height: clamp(300px, 58vw, 480px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .intro-tile { grid-column: span 2; grid-row: span 1; }
-    .mosaic.calloflight-grid .intro-tile { grid-column: span 2; }
     .layout-hero, .layout-wide, .layout-large, .layout-landscape, .layout-three-columns { grid-column: span 2; }
     .layout-portrait, .layout-square { grid-column: span 1; }
     .mosaic.single-media .intro-tile,
@@ -545,13 +552,12 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     .illustrations-grid .media-tile,
     .illustrations-grid .media-tile.illustration-featured,
     .illustrations-grid .media-tile.illustration-last { grid-column: auto; aspect-ratio: auto; }
-    .mosaic.calloflight-grid { grid-auto-rows: auto; }
-    .folds { grid-template-columns: 1fr; gap: 12px; }
-    .folds .fold > summary, .folds:has(.fold[open]) .fold > summary { aspect-ratio: 16 / 9; min-height: 0; }
-    .folds:has(.fold[open]) .fold[open] > summary { aspect-ratio: 16 / 6; }
-    .mosaic.calloflight-grid .intro-tile { grid-column: auto; grid-row: auto; }
-    .mosaic.calloflight-grid .media-tile { grid-column: auto; grid-row: auto; aspect-ratio: 16 / 9; }
-    .mosaic.calloflight-grid [data-media-number='1'] { grid-column: auto; grid-row: auto; aspect-ratio: 1; }
+    .mosaic.calloflight-grid .intro-tile { display: flex; }
+    .mosaic.calloflight-grid .intro-tile > div:first-child { display: grid; gap: .75rem; }
+    .mosaic.calloflight-grid .intro-tile :is(h1, .subtitle, .description) { grid-area: auto; }
+    .mosaic.calloflight-grid .intro-tile .subtitle { padding: 0; }
+    .folds { gap: 12px; }
+    .fold > summary { min-height: 56vw; }
   }
 
   @media (max-width: 900px) {

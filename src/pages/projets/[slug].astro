@@ -26,7 +26,7 @@ const projectVideos = project.videos ?? (project.video ? [project.video] : []);
 // Fiche DEV du même projet, si elle existe.
 const devProject = devProjects.find((item) => item.slug === project.devSlug);
 // Liens placés sous l'aperçu du site, dans un chapitre, plutôt qu'en fin de fiche.
-const linksInChapter = Boolean(project.chapters?.some((chapter) => chapter.links));
+const linksInChapter = Boolean(project.chapters?.some((chapter) => chapter.groups.some((group) => group.links)));
 const isIbm = project.slug === 'ibm';
 const socialImage = project.cover ?? '/projets/call-of-light/cover.jpg';
 const projectStructuredData = {

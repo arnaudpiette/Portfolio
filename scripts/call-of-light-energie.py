@@ -88,7 +88,11 @@ VISUELS = {
     'campagne-abribus.webp': V(.95, .14, (.42, .36, .40), derive=0, yeux=0, seuil=(.6, .88), sat=(.4, .62), zone=[(.49, .2, .78, .8)], hors=[(.49, .7, .78, .9)]),
     'campagne-post.webp': V(.95, .0, derive=0, yeux=1, seuil=(.6, .88), sat=(.42, .65), fixe=[(.36, .62, .74, .82)], hors=[(.2, .8, .85, 1)]),
     # La boîte du jeu et l'affiche restent fixes : pas de réglage, pas d'animation.
-    'campagne-newsletter.webp': V(.9, .0, derive=0, yeux=0, seuil=(.6, .88), sat=(.42, .65), fixe=[(.3, .0, .72, .1)], hors=[(.08, .5, .95, .7), (.2, .9, .9, 1)]),
+    # l'écran du téléphone s'anime, pas l'interface ni les bords tranchés
+    'campagne-instagram.webp': V(1, .0, derive=0, yeux=.6, seuil=(.6, .88), sat=(.42, .65), zone=[(.15, .19, .85, .57)], fixe=[(.3, .49, .72, .61)], hors=[(0, .59, 1, 1)]),
+    # vignettes : cadrages et cartes repris des scènes de jeu (call-of-light-newsletter.py)
+    'campagne-newsletter.webp': V(1.1, .0, derive=0, yeux=0, seuil=(.6, .88), sat=(.42, .65), fixe=[(.3, .0, .72, .087)], hors=[(.08, .437, .95, .92), (.2, .9, .9, 1)], vignettes=1),
+    'bande-da3.webp': V(1.1, .3, (.42, .36, .46), derive=.004, yeux=1, seuil=(.55, .85), sat=(.4, .62), heros=[(.47, .55, .16, .4), (.5, .15, .16, .2)]),
     # ── direction n° 1 ──
     'page-01.jpg': V(1, .5, (.55, .46, .52), ORANGE, .012, sens=rayons(.5, .47), orbes=[(.5, .5, .05, .6)], seuil=(.62, .9), fixe=[(.2, .33, .79, .6)]),
     'page-02.jpg': V(1, .35, (.42, .36, .26), ORANGE, .006, 1, 7, orbes=[(.545, .215, .042, 1)], seuil=(.62, .9), fixe=[(.23, .2, .49, .43)], hors=[(.66, .54, .94, .88)], heros=[(.545, .6, .08, .32)]),
@@ -164,7 +168,17 @@ def carte(nom, reglages):
     r = np.clip(flou(chaud, 1.1) * 1.25, 0, 1)
     pas = lambda v, n: np.round(np.clip(v, 0, 1) * n) / n
     o = np.stack([pas(r, 63), pas(fx * .5 + .5, 32), pas(fy * .5 + .5, 32), .5 + .5 * pas(libre, 31)], 2)
-    im = Image.fromarray((o * 255 + .5).astype('uint8'), 'RGBA'); im.save(SORTIE + nom.rsplit('.', 1)[0] + '.webp', lossless=True, exact=True, method=6)
+    im = Image.fromarray((o * 255 + .5).astype('uint8'), 'RGBA')
+    if g.get('vignettes'):
+        from importlib import import_module
+        for scene, c, p in import_module('call-of-light-newsletter').cases():
+            e = Image.open(f'{SORTIE}{scene}.webp').convert('RGBA'); d = [round(v * n) for v, n in zip(p, (W, H) * 2)]
+            v = np.asarray(e.crop([round(v * n) for v, n in zip(c, e.size * 2)]).resize((d[2] - d[0], d[3] - d[1]), Image.LANCZOS)).astype(float)
+            # à cette taille, un écoulement plein format baverait : il est réduit, et rien ne sort du cadre
+            b, a = np.mgrid[0:v.shape[0], 0:v.shape[1]]; bord = np.minimum.reduce([a, b, v.shape[1] - 1 - a, v.shape[0] - 1 - b]); v[..., 0] *= rampe(1, 8, bord)
+            v[..., 1:3] = 127.5 + (v[..., 1:3] - 127.5) * .12 * rampe(1, 8, bord)[..., None]
+            im.paste(Image.fromarray(np.clip(v + .5, 0, 255).astype('uint8'), 'RGBA'), d[:2])
+    im.save(SORTIE + nom.rsplit('.', 1)[0] + '.webp', lossless=True, exact=True, method=6)
 
 os.makedirs(SORTIE, exist_ok=True)
 demandes = sys.argv[1:] or VISUELS

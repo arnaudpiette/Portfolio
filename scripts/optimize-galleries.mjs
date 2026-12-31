@@ -9,7 +9,7 @@ import { fallbackProjects } from '../src/data/creativeProjects.ts';
 const WIDTHS = [480, 800, 1200, 1600, 2000];
 const publicDir = join(process.cwd(), 'public');
 const outputDir = join(publicDir, 'galeries');
-const sources = new Set(fallbackProjects.flatMap((project) => project.media.map((media) => media.src)).filter((src) => src && !src.endsWith('.svg')));
+const sources = new Set(fallbackProjects.flatMap((project) => [...project.media, ...(project.chapters ?? []).flatMap((chapter) => chapter.groups.map((group) => group.cover))].map((media) => media?.src)).filter((src) => src && !src.endsWith('.svg')));
 
 await mkdir(outputDir, { recursive: true });
 const existing = new Set(await readdir(outputDir));

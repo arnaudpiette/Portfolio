@@ -16,8 +16,8 @@ export interface ProjectItem {
   accent: string;
   // Récit court affiché sous l'introduction : ce qu'il fallait résoudre, qui a fait quoi, l'idée et ce que ça a donné.
   story?: { problem: string; role: string; idea: string; result: string };
-  // Nombre de visuels placés avant le récit (1 par défaut).
-  storyAfter?: number;
+  // Nombre de visuels placés avant le récit (1 par défaut), ou 'chapters' pour le placer sous les chapitres.
+  storyAfter?: number | 'chapters';
   // Image utilisée uniquement comme vignette sur la page d'accueil.
   cover?: string;
   // Vignette verticale, pour la carte qui occupe deux lignes en tête de la page CRÉA.
@@ -37,12 +37,20 @@ export interface ProjectItem {
 
 export interface ProjectChapter {
   title: string;
-  // Chaque ligne aligne ses visuels à la même hauteur.
-  // « cover » : visuel montré quand le groupe est replié (le premier sinon).
-  groups: { title?: string; cover?: ProjectMedia; rows: ProjectMedia[][] }[];
-  // Chaque groupe est replié derrière sa couverture.
+  groups: ProjectGroup[];
+  // Chaque groupe est replié derrière sa couverture, en bandeau.
   folded?: boolean;
-  // Affiche sous le chapitre les liens vers le site et la fiche DEV.
+}
+
+export interface ProjectGroup {
+  title?: string;
+  // Une ligne sous le titre du bandeau.
+  note?: string;
+  // Visuel montré quand le groupe est replié (le premier sinon).
+  cover?: ProjectMedia;
+  // Un groupe contient des parties, titrées ou non. Chaque ligne aligne ses visuels à la même hauteur.
+  parts: { title?: string; rows: ProjectMedia[][] }[];
+  // Affiche à la fin du groupe les liens vers le site et la fiche DEV.
   links?: boolean;
 }
 
@@ -151,57 +159,42 @@ const logoFiles = Array.from({ length: 16 }, (_, index) =>
   `${String(index + 1).padStart(2, '0')}Logo.png`
 );
 
-// Call of Light : la direction n° 3 ouvre la fiche, les deux autres sont repliées en fin de page.
+// Call of Light : trois bandeaux repliés, un par direction. Celle du samouraï, retenue, vient en premier.
 const callOfLight = (file: string, alt: string): ProjectMedia => ({ src: `/projets/call-of-light/${file}`, alt: `Call of Light — ${alt}` });
-
-const callOfLightIntro = [
-  callOfLight('page-27.jpg', 'logo de la direction artistique n° 3, en métal incandescent'),
-  callOfLight('page-28.jpg', 'Amaterasu de dos face à un torii en flammes dans la forêt'),
-];
 
 const callOfLightChapters: ProjectChapter[] = [
   {
-    title: 'Visuels d’ambiance',
-    groups: [{ rows: [
-      [callOfLight('page-29.jpg', 'pitch de l’histoire sous un torii vert, dans la forêt de bambous'), callOfLight('page-31.jpg', 'monogramme COL tranché sous un torii')],
-      [callOfLight('page-39.jpg', 'Amaterasu face à un monstre, sous les cerisiers et le mont Fuji'), callOfLight('page-40.jpg', 'Usaretama, le double maléfique, dans la brume')],
-      [callOfLight('salon.webp', 'Amaterasu, Usaretama et les monstres du jeu serrés sur un canapé, manettes en main, entre les cartons de pizza')],
-    ] }],
-  },
-  {
-    title: 'Gameplay : explorer et s’équiper',
-    groups: [{ rows: [
-      [callOfLight('jeu-village.webp', 'exploration du village : un coffre ouvert déborde de pièces d’or'), callOfLight('jeu-marais.webp', 'exploration du marais : de pierre en pierre vers une orbe qui rend 250 points de vie')],
-      [callOfLight('jeu-bambous.webp', 'exploration de la forêt de bambous : un pouvoir spécial flotte sous un torii'), callOfLight('jeu-marchand.webp', 'achat d’objets chez le marchand ambulant : potion, élixir et talisman')],
-      [callOfLight('jeu-neige.webp', 'exploration du sanctuaire enneigé : une orbe d’or brille dans un coffre, sous l’œil d’un cerf, d’un loup et d’un corbeau'), callOfLight('jeu-riziere.webp', 'exploration des rizières sous la pluie : une potion déposée sur un autel rend 50 points de vie')],
-      [callOfLight('jeu-equipement.webp', 'écran d’équipement : les quatre armes, les pouvoirs et les bonus'), callOfLight('jeu-equipement-arc.webp', 'écran d’équipement : l’arc de sang, ses attributs magiques et les potions')],
-    ] }],
-  },
-  {
-    title: 'Gameplay : combattre',
-    groups: [{ rows: [
-      [callOfLight('jeu-sanglier.webp', 'combat au village : le katana de braise entaille un sanglier géant, 180 points de dégâts'), callOfLight('jeu-grue.webp', 'combat au marais : la chaîne d’orage foudroie une grue, un crapaud et un crabe')],
-      [callOfLight('jeu-chaine.webp', 'combat au marais : la chaîne d’orage frappe deux crabes et un scorpion d’un seul geste'), callOfLight('jeu-panda.webp', 'combat dans les bambous : l’étoile de jade frappe le panda, 320 points de dégâts')],
-      [callOfLight('jeu-fleches.webp', 'combat sur les toits : les flèches de sang touchent deux corbeaux et une chauve-souris'), callOfLight('jeu-scorpion.webp', 'boss : le Scorpion des abîmes devant la cité en flammes, visé par les étoiles de jade')],
-      [callOfLight('jeu-cercle-solaire.webp', 'combat final : le cercle solaire d’Amaterasu atteint Usaretama, 530 points de dégâts'), callOfLight('jeu-choc.webp', 'combat final : les lames d’Amaterasu et d’Usaretama se croisent, quatre armes disponibles')],
-      [callOfLight('page-36.jpg', 'planche des équipements, armes, orbes et personnages'), callOfLight('planche-da3.webp', 'planche de la direction n° 3, « Lumière du samouraï » : univers, palette et écrans de jeu')],
-      [callOfLight('personnages-1.webp', 'personnages : cerf, loup, ibis, scorpion, crapaud, lapin, mante et corbeau'), callOfLight('personnages-2.webp', 'personnages : sanglier, chauve-souris, crabe, araignée, épineux, panda, Amaterasu et Usaretama')],
-    ] }],
-  },
-  {
-    title: 'Visuels campagne de pub',
-    links: true,
-    groups: [{ rows: [
-      [callOfLight('campagne-abribus.webp', 'abribus Decaux coupé en deux par la lame, à Paris'), callOfLight('campagne-post.webp', 'post carré tranché en diagonale : « Allumez votre PC pour trancher l’obscurité. »')],
-      [callOfLight('campagne-edition.webp', 'édition boîte : disque, jaquette et mode d’emploi tranchés'), callOfLight('campagne-affiche.webp', 'affiche : « Allumez votre PC. Éteignez les ténèbres. »'), callOfLight('campagne-newsletter.webp', 'newsletter de lancement coupée en deux')],
-      [{ ...callOfLight('site-apercu.webp', 'aperçu du site de lancement'), href: 'https://calloflight.arnaudpiette.com/' }],
-    ] }],
-  },
-  {
-    title: 'Les deux autres directions artistiques',
+    title: 'Trois directions artistiques',
     folded: true,
     groups: [
-      { title: 'Direction artistique n° 1', cover: callOfLight('page-04.jpg', ''), rows: [
+      { title: 'Direction artistique n° 3', note: 'La piste retenue, déclinée en campagne et en site de lancement', cover: callOfLight('bande-da3.webp', ''), links: true, parts: [
+        { title: 'Visuels d’ambiance', rows: [
+          [callOfLight('page-27.jpg', 'logo de la direction artistique n° 3, en métal incandescent'), callOfLight('page-28.jpg', 'Amaterasu de dos face à un torii en flammes dans la forêt')],
+          [callOfLight('page-29.jpg', 'pitch de l’histoire sous un torii vert, dans la forêt de bambous'), callOfLight('page-31.jpg', 'monogramme COL tranché sous un torii')],
+          [callOfLight('page-39.jpg', 'Amaterasu face à un monstre, sous les cerisiers et le mont Fuji'), callOfLight('page-40.jpg', 'Usaretama, le double maléfique, dans la brume')],
+          [callOfLight('salon.webp', 'Amaterasu, Usaretama et les monstres du jeu serrés sur un canapé, manettes en main, entre les cartons de pizza')],
+        ] },
+        { title: 'Gameplay : explorer et s’équiper', rows: [
+          [callOfLight('jeu-village.webp', 'exploration du village : un coffre ouvert déborde de pièces d’or'), callOfLight('jeu-marais.webp', 'exploration du marais : de pierre en pierre vers une orbe qui rend 250 points de vie')],
+          [callOfLight('jeu-bambous.webp', 'exploration de la forêt de bambous : un pouvoir spécial flotte sous un torii'), callOfLight('jeu-marchand.webp', 'achat d’objets chez le marchand ambulant : potion, élixir et talisman')],
+          [callOfLight('jeu-neige.webp', 'exploration du sanctuaire enneigé : une orbe d’or brille dans un coffre, sous l’œil d’un cerf, d’un loup et d’un corbeau'), callOfLight('jeu-riziere.webp', 'exploration des rizières sous la pluie : une potion déposée sur un autel rend 50 points de vie')],
+          [callOfLight('jeu-equipement.webp', 'écran d’équipement : les quatre armes, les pouvoirs et les bonus'), callOfLight('jeu-equipement-arc.webp', 'écran d’équipement : l’arc de sang, ses attributs magiques et les potions')],
+        ] },
+        { title: 'Gameplay : combattre', rows: [
+          [callOfLight('jeu-sanglier.webp', 'combat au village : le katana de braise entaille un sanglier géant, 180 points de dégâts'), callOfLight('jeu-grue.webp', 'combat au marais : la chaîne d’orage foudroie une grue, un crapaud et un crabe')],
+          [callOfLight('jeu-chaine.webp', 'combat au marais : la chaîne d’orage frappe deux crabes et un scorpion d’un seul geste'), callOfLight('jeu-panda.webp', 'combat dans les bambous : l’étoile de jade frappe le panda, 320 points de dégâts')],
+          [callOfLight('jeu-fleches.webp', 'combat sur les toits : les flèches de sang touchent deux corbeaux et une chauve-souris'), callOfLight('jeu-scorpion.webp', 'boss : le Scorpion des abîmes devant la cité en flammes, visé par les étoiles de jade')],
+          [callOfLight('jeu-cercle-solaire.webp', 'combat final : le cercle solaire d’Amaterasu atteint Usaretama, 530 points de dégâts'), callOfLight('jeu-choc.webp', 'combat final : les lames d’Amaterasu et d’Usaretama se croisent, quatre armes disponibles')],
+          [callOfLight('page-36.jpg', 'planche des équipements, armes, orbes et personnages'), callOfLight('planche-da3.webp', 'planche de la direction n° 3, « Lumière du samouraï » : univers, palette et écrans de jeu')],
+          [callOfLight('personnages-1.webp', 'personnages : cerf, loup, ibis, scorpion, crapaud, lapin, mante et corbeau'), callOfLight('personnages-2.webp', 'personnages : sanglier, chauve-souris, crabe, araignée, épineux, panda, Amaterasu et Usaretama')],
+        ] },
+        { title: 'Visuels campagne de pub', rows: [
+          [callOfLight('campagne-abribus.webp', 'abribus Decaux coupé en deux par la lame, à Paris'), callOfLight('campagne-edition.webp', 'édition boîte : disque, jaquette et mode d’emploi tranchés')],
+          [callOfLight('campagne-affiche.webp', 'affiche : « Allumez votre PC. Éteignez les ténèbres. »'), callOfLight('campagne-instagram.webp', 'post Instagram de lancement : la lame tranche le téléphone et l’image d’un seul geste'), { ...callOfLight('campagne-newsletter.webp', 'newsletter de lancement coupée en deux, avec six scènes du jeu : deux explorations, le panda, le scorpion et deux attaques spéciales'), format: 'newsletter' }],
+          [{ ...callOfLight('site-apercu.webp', 'aperçu du site de lancement'), href: 'https://calloflight.arnaudpiette.com/' }],
+        ] },
+      ] },
+      { title: 'Direction artistique n° 1', note: 'Hikari et ses orbes élémentaires', cover: callOfLight('page-04.jpg', ''), parts: [{ rows: [
         [callOfLight('page-01.jpg', 'logo manuscrit en lumière dans un ciel étoilé'), callOfLight('page-02.jpg', 'pitch de l’histoire de Hikari')],
         [callOfLight('page-03.jpg', 'Hikari porte une sphère de lumière dans la forêt'), callOfLight('page-04.jpg', 'Hikari attaque avec une sphère d’eau')],
         [callOfLight('page-05.jpg', 'le double obscur de Hikari'), callOfLight('page-06.jpg', 'pouvoirs de lumière, d’eau et de feu')],
@@ -211,8 +204,8 @@ const callOfLightChapters: ProjectChapter[] = [
         [callOfLight('da1-vortex.webp', 'boss : le Seigneur du Vortex au-dessus d’une arène violette'), callOfLight('planche-da1.webp', 'planche de la direction n° 1, « Orbes élémentaires » : univers, palette et écrans de jeu')],
         [callOfLight('page-09.jpg', 'planche des personnages, pouvoirs et décors'), callOfLight('page-10.jpg', 'planche du double obscur et de ses objets')],
         [callOfLight('page-11.jpg', 'Hikari de dos face au monstre des nuages'), callOfLight('page-12.jpg', 'duel entre Hikari et son double'), callOfLight('page-13.jpg', 'monogramme COL en feu')],
-      ] },
-      { title: 'Direction artistique n° 2', cover: callOfLight('page-16.jpg', ''), rows: [
+      ] }] },
+      { title: 'Direction artistique n° 2', note: 'Usagi dans les îles flottantes', cover: callOfLight('page-16.jpg', ''), parts: [{ rows: [
         [callOfLight('page-14.jpg', 'logo doré de la direction artistique n° 2'), callOfLight('page-15.jpg', 'pitch de l’histoire d’Usagi')],
         [callOfLight('page-16.jpg', 'Usagi et son diamant de lumière dans les îles flottantes'), callOfLight('page-17.jpg', 'le double d’Usagi au diamant rouge')],
         [callOfLight('page-18.jpg', 'vue d’ensemble des îles flottantes'), callOfLight('da2-menu.webp', 'écran d’équipement : le sceptre solaire, les potions et les joyaux')],
@@ -221,7 +214,7 @@ const callOfLightChapters: ProjectChapter[] = [
         [callOfLight('da2-fusion.webp', 'combat sur l’île de la fusion : trois golems de lave'), callOfLight('da2-cryogene.webp', 'combat sur l’île de Cryogène : le sceptre de glace contre trois bêtes de cristal')],
         [callOfLight('da2-gardien.webp', 'boss : le Gardien des racines, plante carnivore géante'), callOfLight('planche-da2.webp', 'planche de la direction n° 2, « Îles flottantes » : univers, palette et écrans de jeu')],
         [callOfLight('page-23.jpg', 'planche des îles, personnages, armes et cristaux'), callOfLight('page-26.jpg', 'logo complet et monogramme COL')],
-      ] },
+      ] }] },
     ],
   },
 ];
@@ -303,7 +296,7 @@ export const fallbackProjects: ProjectItem[] = [
     // Plusieurs tags peuvent être ajoutés dans ce tableau.
     tags: [{ id: 'last-work', label: 'Last work' }, { id: 'da', label: 'DA' }, { id: 'brand-id', label: 'Brand ID' }],
     subtitle: 'Identité visuelle et univers graphique',
-    description: 'Trois directions artistiques pour le jeu vidéo « Call of Light ». La troisième, celle du samouraï, est devenue une campagne et un site de lancement.',
+    description: 'Trois directions artistiques pour le jeu vidéo « Call of Light ». La troisième, celle du samouraï, est devenue une campagne et un site de lancement.',
     // Texte général de présentation du projet.
     detailTitle: 'Nouveau jeu vidéo',
     detailText: "Création d'un nouveau jeu vidéo, Call of Light. Sur la base d'un scénario commun, j'ai développé trois univers graphiques distincts, puis décliné le troisième en campagne et en site de lancement.",
@@ -314,11 +307,11 @@ export const fallbackProjects: ProjectItem[] = [
       idea: 'Dans un monde où toute lumière a disparu, un héros part affronter l’ombre. Une seule histoire, racontée dans trois directions créatives très différentes. Dans celle du samouraï, le pire ennemi d’Amaterasu porte son nom à l’envers : Usaretama.',
       result: 'Trois univers complets pour le même jeu, avec leurs logos, leurs personnages et leurs décors. Et pour le samouraï, une campagne où tout est tranché en deux et un site de lancement.',
     },
-    storyAfter: 2,
+    storyAfter: 'chapters',
     cover: '/projets/call-of-light/cover-trois-heros.jpg',
     siteUrl: 'https://calloflight.arnaudpiette.com/',
     devSlug: 'call-of-light',
-    media: [...callOfLightIntro, ...callOfLightChapters.flatMap((chapter) => chapter.groups.flatMap((group) => group.rows.flat()))],
+    media: callOfLightChapters.flatMap((chapter) => chapter.groups.flatMap((group) => group.parts.flatMap((part) => part.rows.flat()))),
     chapters: callOfLightChapters,
   },
   {
