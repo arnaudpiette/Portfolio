@@ -177,24 +177,24 @@
       }
     ]
   },
-  "/projets/call-of-light/cover-duel.jpg": {
+  "/projets/call-of-light/cover-trois-heros.jpg": {
     "width": 1440,
     "height": 1440,
     "variants": [
       {
-        "src": "/vignettes/cover-duel-d8f61524-480.webp",
+        "src": "/vignettes/cover-trois-heros-0803dac9-480.webp",
         "width": 480
       },
       {
-        "src": "/vignettes/cover-duel-d8f61524-720.webp",
+        "src": "/vignettes/cover-trois-heros-0803dac9-720.webp",
         "width": 720
       },
       {
-        "src": "/vignettes/cover-duel-d8f61524-1080.webp",
+        "src": "/vignettes/cover-trois-heros-0803dac9-1080.webp",
         "width": 1080
       },
       {
-        "src": "/vignettes/cover-duel-d8f61524-1440.webp",
+        "src": "/vignettes/cover-trois-heros-0803dac9-1440.webp",
         "width": 1440
       }
     ]
