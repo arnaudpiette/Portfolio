@@ -1,9 +1,9 @@
 """Prépare les visuels de jeu de Call of Light (fiche CRÉA) à partir du site de lancement.
 
     python3 scripts/call-of-light-jeu.py SOURCES SITE POLICE.ttf
-SOURCES : images d'origine (src-e1.webp, src-02.webp…). SITE : copie du dépôt Call-of-light (repères et cartes d'énergie). POLICE : Montserrat gras.
+SOURCES : images d'origine (src-e1.webp, src-09.webp…). SITE : copie du dépôt Call-of-light (repères et cartes d'énergie). POLICE : Montserrat gras.
 Écrit public/projets/call-of-light/jeu-*.webp, leur carte d'énergie et leurs réglages dans src/data/callOfLightMotion.json.
-Les combats reçoivent la barre d'armes du jeu : une arme au village, deux au marais, trois aux bambous, quatre face à Usaretama.
+Les combats reçoivent la barre d'armes du jeu : trois armes aux bambous, quatre face à Usaretama.
 """
 import json, sys
 import numpy as np
@@ -17,11 +17,11 @@ L, H = 1920, 1080
 # nom du fichier : repère sur le site, armes disponibles, arme en main
 VISUELS = {
     'jeu-village': ('e1', 0, 0), 'jeu-marais': ('e2', 0, 0), 'jeu-bambous': ('e3', 0, 0), 'jeu-marchand': ('e4', 0, 0), 'jeu-equipement': ('menu', 0, 0),
-    'jeu-sanglier': ('02', 1, 0), 'jeu-grue': ('05', 2, 1), 'jeu-panda': ('09', 3, 2), 'jeu-cercle-solaire': ('13', 4, 0), 'jeu-choc': ('12', 4, 0),
-    # ces six-là arrivent avec leur propre barre d'armes, dessinée dans l'image
+    'jeu-panda': ('09', 3, 2), 'jeu-cercle-solaire': ('13', 4, 0),
+    # ces cinq-là, et le marchand, arrivent avec leur propre barre d'armes, dessinée dans l'image
     'jeu-neige': ('e5', 0, 0), 'jeu-riziere': ('e6', 0, 0), 'jeu-equipement-arc': ('menu2', 0, 0), 'jeu-fleches': ('14', 0, 0), 'jeu-chaine': ('15', 0, 0), 'jeu-scorpion': ('16', 0, 0),
 }
-DESSINEE = ('e5', 'e6', '14', '15', '16')
+DESSINEE = ('e4', 'e5', 'e6', '14', '15', '16')
 COULEURS = [(255, 154, 61), (109, 180, 255), (141, 255, 94), (255, 74, 58)]
 T, ECART = 84, 16  # côté d'une icône, écart
 

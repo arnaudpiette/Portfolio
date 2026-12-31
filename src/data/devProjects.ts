@@ -619,7 +619,7 @@ export const devProjects = ([
     improvements: ['Documenter l’API avec OpenAPI / Swagger.', 'Ajouter des tests de bout en bout du parcours de lecture.', 'Passer l’API sur un hébergement qui ne se met pas en veille.'],
   },
   {
-    // Site de lancement du jeu Call of Light, d'après la direction artistique n° 3.
+    // Site de lancement du jeu Call of Light, d'après la direction artistique n° 1.
     slug: 'call-of-light',
     name: 'Call of Light',
     description: 'Page de lancement d’un jeu vidéo PC : une introduction pilotée au défilement, dessinée en WebGL, où une lame tranche tout ce qui passe à l’écran. Avec un mini-jeu, sans framework.',
@@ -639,9 +639,9 @@ export const devProjects = ([
       { src: '/projets/dev/call-of-light/duel.webp', alt: 'Amaterasu et son double croisent le fer : « La dernière lumière porte un nom »', type: 'desktop' },
       { src: '/projets/dev/call-of-light/lettres.webp', alt: 'Les lettres d’AMATERASU se croisent pour former USARETAMA', type: 'desktop' },
       { src: '/projets/dev/call-of-light/armes.webp', alt: 'Choix des armes : l’étoile de jade et ses statistiques', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-exploration.webp', alt: '« En jeu » : le village à explorer, en plein écran, et les sept chapitres de la scène', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/jeu-exploration.webp', alt: '« En jeu » : le village à explorer, en plein écran avec son plan, et les sept chapitres de la scène', type: 'desktop' },
       { src: '/projets/dev/call-of-light/jeu-marchand.webp', alt: '« En jeu » : le marchand ambulant, ses articles s’allument tour à tour', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-equipement.webp', alt: '« En jeu » : l’écran d’équipement, les quatre armes s’allument tour à tour', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/jeu-equipement.webp', alt: '« En jeu » : l’écran d’équipement, les cinq armes s’allument tour à tour', type: 'desktop' },
       { src: '/projets/dev/call-of-light/jeu-coupe.webp', alt: '« En jeu » : la lame ouvre un plan de combat sur le suivant', type: 'desktop' },
       { src: '/projets/dev/call-of-light/jeu-combat.webp', alt: '« En jeu » : le cercle solaire face à Usaretama, avec la barre des quatre armes', type: 'desktop' },
       { src: '/projets/dev/call-of-light/jeu-scorpion.webp', alt: '« En jeu » : le Scorpion des abîmes, le plan où l’étoile de jade s’allume dans la barre d’armes', type: 'desktop' },
@@ -659,7 +659,7 @@ export const devProjects = ([
     ],
     projectType: 'Projet personnel — site de lancement',
     seoTitle: 'Call of Light — Site de lancement en WebGL — Arnaud Piette',
-    context: 'Call of Light est un jeu vidéo dont j’ai imaginé l’histoire, le nom et trois directions artistiques. La troisième, celle du samouraï, a donné une campagne où tout est coupé en deux. Le site de lancement reprend cette idée et la met en mouvement : on fait défiler la page, et la lumière tranche une manette, la page elle-même, une forêt de bambous, puis l’image du duel.',
+    context: 'Call of Light est un jeu vidéo dont j’ai imaginé l’histoire, le nom et trois directions artistiques. La première, celle du samouraï, a donné une campagne où tout est coupé en deux. Le site de lancement reprend cette idée et la met en mouvement : on fait défiler la page, et la lumière tranche une manette, la page elle-même, une forêt de bambous, puis l’image du duel.',
     objectives: [
       'Raconter l’univers du jeu en un seul geste, le défilement.',
       'Donner du relief et du mouvement à des illustrations fixes.',
@@ -673,7 +673,7 @@ export const devProjects = ([
       'Introduction en six temps : la manette, la page qui s’ouvre, la forêt et le pitch, les bambous, le duel, l’affiche.',
       'Nom du héros qui se retourne : les lettres d’AMATERASU se croisent et donnent USARETAMA.',
       'Quatre armes à comparer, à la souris, au doigt ou avec les touches 1 à 4.',
-      '« En jeu » : vingt-quatre plans animés en plein écran, de l’exploration aux combats, qu’une lame ouvre l’un sur l’autre.',
+      '« En jeu » : dix-neuf plans animés en plein écran, de l’exploration aux combats, qu’une lame ouvre l’un sur l’autre.',
       'Barre d’armes pendant les combats, avec une arme de plus à chaque lieu, jusqu’à quatre.',
       'Mini-jeu « La bonne entaille » : trancher chaque monstre dans le sens de son trait de lumière, sans toucher le panda. Le meilleur score de tous les visiteurs reste affiché.',
       'Scène du salon, où le journal de la partie se remplit au défilement.',
