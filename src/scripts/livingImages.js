@@ -154,6 +154,8 @@ export function setupLivingImages(root = document) {
   const touch = matchMedia('(pointer: coarse)').matches;
   let gl = null, uniforms = {}, shared = {}, lost = false, tried = false, dead = false, frame = 0, last = 0, slow = 0, quality = 1, pause = touch ? 30 : 15, queue = Promise.resolve();
   const frames = [], loaded = new Map();
+  const gestures = new AbortController();
+  let asleep = false, fingers = false;
 
   /* ── carte graphique ── */
   function start() {
@@ -203,7 +205,7 @@ export function setupLivingImages(root = document) {
   /* ── images ── */
   // L'animation part du fichier déjà affiché par le navigateur : rien n'est téléchargé en double.
   async function load(item) {
-    if (item.key || !item.near || !start()) return;
+    if ((asleep && item !== large) || item.key || !item.near || !start()) return;
     const { image } = item, name = item.name;
     if (!image.complete || !image.naturalWidth) { image.addEventListener('load', () => load(item), { once: true }); return; }
     const settings = motion[name], url = settings.mode === 1 ? `${FOLDER}_combat-nu.webp` : image.currentSrc || image.src, key = `${name}|${url}`;
@@ -224,6 +226,23 @@ export function setupLivingImages(root = document) {
     if (!entry || --entry.users > 0) return;
     entry.textures?.forEach((value) => value && gl.deleteTexture(value)); loaded.delete(key);
   }
+  // Un canvas endormi ne garde ni texture, ni calque, ni pixels.
+  function sleep(item) { release(item); item.canvas.width = item.canvas.height = 1; item.canvas.style.display = 'none'; }
+  // Téléphone et tablette : une image ouverte endort toutes les autres ; un zoom au doigt endort tout.
+  // Sinon l'iPhone redessine chaque calque à l'échelle du zoom et ferme l'onglet. L'image fixe, plus nette, reste seule.
+  const zoomed = () => touch && (fingers || (window.visualViewport?.scale ?? 1) > 1.01);
+  function rest() {
+    const next = touch && (Boolean(dialog?.open) || zoomed());
+    if (next !== asleep) {
+      asleep = next;
+      frames.forEach((item) => {
+        if (item === large) return;
+        if (asleep) sleep(item); else { item.canvas.style.display = ''; if (item.near) load(item); }
+      });
+    }
+    if (large && large.near !== enlarged()) enlarge();
+    wake();
+  }
   function add(image, name) {
     const canvas = document.createElement('canvas'); canvas.className = 'living-image'; canvas.setAttribute('aria-hidden', 'true'); image.after(canvas);
     const item = { image, name, canvas, context: canvas.getContext('2d', { alpha: false }), near: false, visible: false, key: null, ratio: 16 / 9 };
@@ -241,10 +260,20 @@ export function setupLivingImages(root = document) {
   // Visuel agrandi : même animation, calée sur l'image affichée.
   const dialog = zoom?.closest('dialog');
   const large = zoom && add(zoom, '');
-  const watch = zoom && new MutationObserver(() => {
-    release(large); large.name = zoom.dataset.motion ?? ''; large.near = Boolean(dialog.open && motion[large.name]); if (large.near) load(large); wake();
-  });
+  const enlarged = () => Boolean(dialog?.open && motion[zoom.dataset.motion] && !zoomed());
+  function enlarge() {
+    sleep(large); large.name = zoom.dataset.motion ?? ''; large.near = enlarged();
+    if (large.near) { large.canvas.style.display = ''; load(large); }
+  }
+  const watch = zoom && new MutationObserver(() => { rest(); enlarge(); wake(); });
   watch?.observe(zoom, { attributes: true, attributeFilter: ['src', 'data-motion'] }); watch?.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  if (touch) {
+    const options = { passive: true, signal: gestures.signal };
+    window.visualViewport?.addEventListener('resize', rest, options);
+    // Dès le deuxième doigt, sans attendre que le zoom commence ; réveil quand tous les doigts sont levés.
+    document.addEventListener('touchstart', (event) => { if (event.touches.length > 1 && !fingers) { fingers = true; rest(); } }, options);
+    ['touchend', 'touchcancel'].forEach((name) => document.addEventListener(name, (event) => { if (fingers && !event.touches.length) { fingers = false; rest(); } }, options));
+  }
 
   /* ── dessin ── */
   function paint(item, time) {
@@ -266,7 +295,7 @@ export function setupLivingImages(root = document) {
     gl.uniform4f(uniforms.uCadre, (1 - shownX) / 2, (1 - shownY) / 2, shownX, shownY);
     gl.drawArrays(gl.TRIANGLES, 0, 3); context.drawImage(surface, 0, surface.height - height, width, height, 0, 0, width, height); canvas.classList.add('is-live');
   }
-  function active() { return dialog?.open ? [large].filter((item) => item.near) : frames.filter((item) => item.visible && item !== large); }
+  function active() { return dialog?.open ? [large].filter((item) => item.near) : asleep ? [] : frames.filter((item) => item.visible && item !== large); }
   function tick(now) {
     frame = 0; const list = active(); if (!list.length || dead) return;
     frame = requestAnimationFrame(tick);
@@ -278,7 +307,7 @@ export function setupLivingImages(root = document) {
   function wake() { if (!frame && !dead && active().length) frame = requestAnimationFrame(tick); }
 
   return () => {
-    dead = true; cancelAnimationFrame(frame); near.disconnect(); seen.disconnect(); watch?.disconnect();
+    dead = true; cancelAnimationFrame(frame); near.disconnect(); seen.disconnect(); watch?.disconnect(); gestures.abort();
     gl?.getExtension('WEBGL_lose_context')?.loseContext(); frames.forEach((item) => item.canvas.remove());
   };
 }
