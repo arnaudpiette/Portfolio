@@ -229,7 +229,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
     const images = JSON.parse(gallery.dataset.images ?? '[]') as Array<{ src: string; alt: string; tall?: boolean; motion?: string }>;
     const mosaic = gallery.previousElementSibling;
     let currentIndex = 0;
-    let touchStartX = 0;
+    let touchStartX: number | null = null;
     let opener: HTMLElement | null = null;
 
     if (!dialog || !image || images.length === 0) return;
@@ -269,9 +269,16 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
       if (event.key === 'ArrowLeft') displayImage(currentIndex - 1);
       if (event.key === 'ArrowRight') displayImage(currentIndex + 1);
     });
-    dialog.addEventListener('touchstart', (event) => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
+    // Un seul doigt, page non zoomée : on change d'image. Deux doigts, ou un doigt sur une image zoomée : on zoome ou on se déplace.
+    dialog.addEventListener('touchstart', (event) => {
+      const single = event.touches.length === 1 && (window.visualViewport?.scale ?? 1) < 1.01;
+      touchStartX = single ? event.changedTouches[0].clientX : null;
+    }, { passive: true });
+    dialog.addEventListener('touchcancel', () => { touchStartX = null; }, { passive: true });
     dialog.addEventListener('touchend', (event) => {
+      if (touchStartX === null) return;
       const distance = event.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
       if (Math.abs(distance) < 50) return;
       displayImage(currentIndex + (distance < 0 ? 1 : -1));
     }, { passive: true });

@@ -154,6 +154,7 @@ export function setupLivingImages(root = document) {
   const touch = matchMedia('(pointer: coarse)').matches;
   let gl = null, uniforms = {}, shared = {}, lost = false, tried = false, dead = false, frame = 0, last = 0, slow = 0, quality = 1, pause = touch ? 30 : 15, queue = Promise.resolve();
   const frames = [], loaded = new Map();
+  let asleep = false;
 
   /* ── carte graphique ── */
   function start() {
@@ -203,7 +204,7 @@ export function setupLivingImages(root = document) {
   /* ── images ── */
   // L'animation part du fichier déjà affiché par le navigateur : rien n'est téléchargé en double.
   async function load(item) {
-    if (item.key || !item.near || !start()) return;
+    if (asleep || item.key || !item.near || !start()) return;
     const { image } = item, name = item.name;
     if (!image.complete || !image.naturalWidth) { image.addEventListener('load', () => load(item), { once: true }); return; }
     const settings = motion[name], url = settings.mode === 1 ? `${FOLDER}_combat-nu.webp` : image.currentSrc || image.src, key = `${name}|${url}`;
@@ -224,6 +225,18 @@ export function setupLivingImages(root = document) {
     if (!entry || --entry.users > 0) return;
     entry.textures?.forEach((value) => value && gl.deleteTexture(value)); loaded.delete(key);
   }
+  // Téléphone et tablette : visuel agrandi ou page zoomée au doigt, tout s'arrête et rend sa mémoire.
+  // Sinon l'iPhone redessine chaque calque à l'échelle du zoom et ferme l'onglet. L'image fixe, plus nette, reste seule.
+  function rest() {
+    const next = touch && (Boolean(dialog?.open) || (window.visualViewport?.scale ?? 1) > 1.01);
+    if (next === asleep) return;
+    asleep = next;
+    frames.forEach((item) => {
+      if (asleep) { release(item); item.canvas.width = item.canvas.height = 1; item.canvas.style.display = 'none'; }
+      else { item.canvas.style.display = ''; if (item.near) load(item); }
+    });
+    wake();
+  }
   function add(image, name) {
     const canvas = document.createElement('canvas'); canvas.className = 'living-image'; canvas.setAttribute('aria-hidden', 'true'); image.after(canvas);
     const item = { image, name, canvas, context: canvas.getContext('2d', { alpha: false }), near: false, visible: false, key: null, ratio: 16 / 9 };
@@ -242,9 +255,12 @@ export function setupLivingImages(root = document) {
   const dialog = zoom?.closest('dialog');
   const large = zoom && add(zoom, '');
   const watch = zoom && new MutationObserver(() => {
+    rest();
+    if (touch) return;
     release(large); large.name = zoom.dataset.motion ?? ''; large.near = Boolean(dialog.open && motion[large.name]); if (large.near) load(large); wake();
   });
   watch?.observe(zoom, { attributes: true, attributeFilter: ['src', 'data-motion'] }); watch?.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  if (touch) window.visualViewport?.addEventListener('resize', rest);
 
   /* ── dessin ── */
   function paint(item, time) {
@@ -266,7 +282,7 @@ export function setupLivingImages(root = document) {
     gl.uniform4f(uniforms.uCadre, (1 - shownX) / 2, (1 - shownY) / 2, shownX, shownY);
     gl.drawArrays(gl.TRIANGLES, 0, 3); context.drawImage(surface, 0, surface.height - height, width, height, 0, 0, width, height); canvas.classList.add('is-live');
   }
-  function active() { return dialog?.open ? [large].filter((item) => item.near) : frames.filter((item) => item.visible && item !== large); }
+  function active() { return asleep ? [] : dialog?.open ? [large].filter((item) => item.near) : frames.filter((item) => item.visible && item !== large); }
   function tick(now) {
     frame = 0; const list = active(); if (!list.length || dead) return;
     frame = requestAnimationFrame(tick);
@@ -278,7 +294,7 @@ export function setupLivingImages(root = document) {
   function wake() { if (!frame && !dead && active().length) frame = requestAnimationFrame(tick); }
 
   return () => {
-    dead = true; cancelAnimationFrame(frame); near.disconnect(); seen.disconnect(); watch?.disconnect();
+    dead = true; cancelAnimationFrame(frame); near.disconnect(); seen.disconnect(); watch?.disconnect(); window.visualViewport?.removeEventListener('resize', rest);
     gl?.getExtension('WEBGL_lose_context')?.loseContext(); frames.forEach((item) => item.canvas.remove());
   };
 }
