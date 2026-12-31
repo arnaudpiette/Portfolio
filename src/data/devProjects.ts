@@ -673,7 +673,7 @@ export const devProjects = ([
       'Introduction en six temps : la manette, la page qui s’ouvre, la forêt et le pitch, les bambous, le duel, l’affiche.',
       'Nom du héros qui se retourne : les lettres d’AMATERASU se croisent et donnent USARETAMA.',
       'Quatre armes à comparer, à la souris, au doigt ou avec les touches 1 à 4.',
-      '« En jeu » : dix-neuf plans animés en plein écran, de l’exploration aux combats, qu’une lame ouvre l’un sur l’autre.',
+      '« En jeu » : vingt plans animés en plein écran, de l’exploration aux combats, qu’une lame ouvre l’un sur l’autre.',
       'Barre d’armes pendant les combats, avec une arme de plus à chaque lieu, jusqu’à quatre.',
       'Mini-jeu « Fais chauffer ta lame » : trancher chaque monstre dans le sens de son trait de lumière, sans toucher les pandas. Trois vies, trois niveaux, puis des niveaux expert sans fin, de plus en plus rapides. Le meilleur score de tous les visiteurs reste affiché.',
       'Scène du salon, où le journal de la partie se remplit au défilement.',
