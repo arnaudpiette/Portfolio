@@ -1,5 +1,7 @@
 export interface DevProjectImage {
   src: string;
+  // Version réduite, servie quand la place occupée le permet (1080 px, ou 480 px pour un écran de téléphone).
+  small?: string;
     mobileSrc?: string;
   alt: string;
   type?: 'cover' | 'desktop' | 'mobile' | 'architecture' | 'document' | 'screenshot';
@@ -23,6 +25,8 @@ export interface DevProject {
   shareImage?: { src: string; alt: string };
   // Visuels éditoriaux complémentaires réservés à la fiche projet.
   gallery?: DevProjectImage[];
+  // Range les captures de téléphone sur une seule ligne sur ordinateur.
+  phonesInRow?: boolean;
   // Champs éditoriaux optionnels prévus pour les futures études de cas.
   context?: string;
   objectives?: string[];
@@ -634,42 +638,22 @@ export const devProjects = ([
     cardCover: { src: '/projets/dev/call-of-light/carte.webp', alt: 'Manette de jeu noire tranchée en deux, circuits apparents et éclats en suspension', type: 'desktop' },
     shareImage: { src: '/projets/call-of-light/partage-affiche.jpg', alt: 'Affiche de Call of Light : Amaterasu, sabre en feu, devant un torii embrasé sous l’éclipse' },
     gallery: [
-      { src: '/projets/dev/call-of-light/manette.webp', alt: 'Ouverture sur une page blanche : le titre géant, une manette noire et des pétales de cerisier qui tombent devant et derrière elle', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/manette-tranchee.webp', alt: 'La manette est coupée en deux et laisse voir ses circuits, la lame a soufflé les pétales : « Toute lumière a disparu »', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/page-fendue.webp', alt: 'La page blanche se fend en deux et l’affiche du jeu apparaît dans la fente', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/affiche.webp', alt: 'L’affiche du jeu : Amaterasu en garde sous le torii embrasé, les monstres au loin, et le logo posé sur le même axe', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/affiche-tranchee.webp', alt: 'La lame tranche l’affiche en biais, la forêt verte et son torii apparaissent derrière', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/pitch.webp', alt: 'Le mot PITCH, écrit par la lame sous le torii vert, et l’histoire du jeu', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/bambous.webp', alt: 'La lame traverse la haie de bambous et tranche les troncs un par un', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/duel.webp', alt: 'Amaterasu et son double croisent le fer : « La dernière lumière porte un nom »', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/lettres.webp', alt: 'Les lettres d’AMATERASU se croisent pour former USARETAMA', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/armes.webp', alt: 'Choix des armes : l’étoile de jade et ses statistiques', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-exploration.webp', alt: '« En jeu » : le village à explorer, en plein écran avec son plan, et les huit chapitres de la scène', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-marchand.webp', alt: '« En jeu » : le marchand ambulant, ses articles s’allument tour à tour', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-pont.webp', alt: '« En jeu » : le combat sur le pont suspendu, les planches tombent dans le torrent', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-belvedere.webp', alt: '« En jeu » : le belvédère enneigé sous l’éclipse, un coffre de vie et la vallée à explorer', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-equipement.webp', alt: '« En jeu » : l’écran d’équipement, les cinq armes s’allument tour à tour', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-coupe.webp', alt: '« En jeu » : la lame ouvre le marais sur le combat suivant', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-scorpion.webp', alt: '« En jeu » : le Scorpion des abîmes, le plan où l’étoile de jade s’allume dans la barre d’armes', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-cerf.webp', alt: '« En jeu » : dans la neige, sous l’éclipse, Amaterasu tranche le Cerf de l’ombre d’un trait de lumière, 960 points de dégâts', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/jeu-combat.webp', alt: '« En jeu » : le cercle solaire face à Usaretama, avec la barre des quatre armes', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/entaille.webp', alt: 'Mini-jeu « Faites chauffer votre lame », niveau expert : des monstres à trancher dans le sens de leur trait de lumière, au milieu des pandas à éviter', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/partage.webp', alt: 'Fin de partie : le rang, le score, le record à battre et le lien « Partager mon score »', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/salon.webp', alt: 'Scène du salon : les personnages jouent sur le canapé pendant que le journal de partie se remplit', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/final.webp', alt: 'Fin de page : Amaterasu devant le torii en feu, le logo et le bouton « Être averti de la sortie »', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/sortie.webp', alt: 'Fenêtre « Disponible en 2027 » : laisser son adresse e-mail pour être averti de la sortie', type: 'desktop' },
-      { src: '/projets/dev/call-of-light/mobile-manette.webp', alt: 'Ouverture sur téléphone, sous les pétales de cerisier', type: 'mobile' },
-      { src: '/projets/dev/call-of-light/mobile-affiche.webp', alt: 'L’affiche en version verticale sur téléphone : le soleil, le torii et le logo sont alignés', type: 'mobile' },
-      { src: '/projets/dev/call-of-light/mobile-duel.webp', alt: 'Duel sur téléphone', type: 'mobile' },
-      { src: '/projets/dev/call-of-light/mobile-armes.webp', alt: 'Choix des armes sur téléphone', type: 'mobile' },
-      { src: '/projets/dev/call-of-light/mobile-combat.webp', alt: 'Combat animé et barre d’armes sur téléphone', type: 'mobile' },
-      { src: '/projets/dev/call-of-light/mobile-marchand.webp', alt: 'Le marchand ambulant sur téléphone', type: 'mobile' },
-      { src: '/projets/dev/call-of-light/mobile-pont.webp', alt: 'Le pont suspendu sur téléphone, avec la carte en haut à droite', type: 'mobile' },
-      { src: '/projets/dev/call-of-light/mobile-cerf.webp', alt: 'Le Cerf de l’ombre sur téléphone, avec la carte en haut à droite', type: 'mobile' },
-      { src: '/projets/dev/call-of-light/mobile-salon.webp', alt: 'Scène du salon sur téléphone', type: 'mobile' },
-      { src: '/projets/dev/call-of-light/mobile-final.webp', alt: 'Image finale et bouton « Être averti de la sortie » sur téléphone', type: 'mobile' },
-      { src: '/projets/dev/call-of-light/mobile-sortie.webp', alt: 'Fenêtre « Disponible en 2027 » sur téléphone', type: 'mobile' },
+      { src: '/projets/dev/call-of-light/manette.webp', small: '/projets/dev/call-of-light/manette-1080.webp', alt: 'Ouverture sur une page blanche : le titre géant, une manette noire et des pétales de cerisier qui tombent devant et derrière elle', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/page-fendue.webp', small: '/projets/dev/call-of-light/page-fendue-1080.webp', alt: 'La page blanche se fend en deux et l’affiche du jeu apparaît dans la fente', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/bambous.webp', small: '/projets/dev/call-of-light/bambous-1080.webp', alt: 'La lame traverse la haie de bambous et tranche les troncs un par un', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/lettres.webp', small: '/projets/dev/call-of-light/lettres-1080.webp', alt: 'Les lettres d’AMATERASU se croisent pour former USARETAMA', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/armes.webp', small: '/projets/dev/call-of-light/armes-1080.webp', alt: 'Choix des armes : l’étoile de jade et ses statistiques', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/jeu-pont.webp', small: '/projets/dev/call-of-light/jeu-pont-1080.webp', alt: '« En jeu » : le combat sur le pont suspendu, les planches tombent dans le torrent', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/jeu-coupe.webp', small: '/projets/dev/call-of-light/jeu-coupe-1080.webp', alt: '« En jeu » : la lame ouvre le marais sur le combat suivant', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/jeu-cerf.webp', small: '/projets/dev/call-of-light/jeu-cerf-1080.webp', alt: '« En jeu » : dans la neige, sous l’éclipse, Amaterasu tranche le Cerf de l’ombre d’un trait de lumière, 960 points de dégâts', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/entaille.webp', small: '/projets/dev/call-of-light/entaille-1080.webp', alt: 'Mini-jeu « Faites chauffer votre lame », niveau expert : des monstres à trancher dans le sens de leur trait de lumière, au milieu des pandas à éviter', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/salon.webp', small: '/projets/dev/call-of-light/salon-1080.webp', alt: 'Scène du salon : les personnages jouent sur le canapé pendant que le journal de partie se remplit', type: 'desktop' },
+      { src: '/projets/dev/call-of-light/mobile-affiche.webp', small: '/projets/dev/call-of-light/mobile-affiche-480.webp', alt: 'L’affiche en version verticale sur téléphone : le soleil, le torii et le logo sont alignés', type: 'mobile' },
+      { src: '/projets/dev/call-of-light/mobile-duel.webp', small: '/projets/dev/call-of-light/mobile-duel-480.webp', alt: 'Duel sur téléphone', type: 'mobile' },
+      { src: '/projets/dev/call-of-light/mobile-combat.webp', small: '/projets/dev/call-of-light/mobile-combat-480.webp', alt: 'Combat animé et barre d’armes sur téléphone', type: 'mobile' },
+      { src: '/projets/dev/call-of-light/mobile-sortie.webp', small: '/projets/dev/call-of-light/mobile-sortie-480.webp', alt: 'Fenêtre « Disponible en 2027 » sur téléphone', type: 'mobile' },
     ],
+    phonesInRow: true,
     projectType: 'Projet personnel — site de lancement',
     seoTitle: 'Call of Light — Site de lancement en WebGL — Arnaud Piette',
     context: 'Call of Light est un jeu vidéo dont j’ai imaginé l’histoire, le nom et trois directions artistiques. La première, celle du samouraï, a donné une campagne où tout est coupé en deux. Le site de lancement reprend cette idée et la met en mouvement : on fait défiler la page, et la lumière tranche une manette, la page elle-même, l’affiche du jeu, puis une forêt de bambous.',
