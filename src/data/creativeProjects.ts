@@ -190,6 +190,7 @@ const callOfLightChapters: ProjectChapter[] = [
           [callOfLight('personnages-1.webp', 'personnages : cerf, loup, ibis, scorpion, crapaud, lapin, mante et corbeau'), callOfLight('personnages-2.webp', 'personnages : sanglier, chauve-souris, crabe, araignée, épineux, panda, Amaterasu et Usaretama')],
         ] },
         { title: 'Visuels campagne de pub', rows: [
+          [callOfLight('campagne-lancement.webp', 'visuel de lancement du jeu : Amaterasu, sabre en feu, devant un torii embrasé sous l’éclipse, avec le logo'), callOfLight('campagne-panda.webp', 'post de lancement : « Le panda est menacé. L’obscurité, en voie d’extinction. » Amaterasu lance l’étoile de jade sur un panda géant')],
           [callOfLight('campagne-abribus.webp', 'abribus Decaux coupé en deux par la lame, à Paris'), callOfLight('campagne-edition.webp', 'édition boîte : disque, jaquette et mode d’emploi tranchés')],
           [callOfLight('campagne-affiche.webp', 'affiche : « Allumez votre PC. Éteignez les ténèbres. »'), callOfLight('campagne-instagram.webp', 'post Instagram de lancement : la lame tranche le téléphone et l’image d’un seul geste'), { ...callOfLight('campagne-newsletter.webp', 'newsletter de lancement coupée en deux, avec six scènes du jeu : deux explorations, le panda, le scorpion et deux attaques spéciales'), format: 'newsletter' }],
           [{ ...callOfLight('site-apercu.webp', 'aperçu du site de lancement'), href: 'https://calloflight.arnaudpiette.com/' }],

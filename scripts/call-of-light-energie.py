@@ -86,6 +86,9 @@ VISUELS = {
     'personnages-1.webp': V(.8, .1, (.5, .3, .2), derive=0, yeux=1, seuil=(.6, .88)),
     'personnages-2.webp': V(1, .1, (.5, .3, .2), derive=0, yeux=1, seuil=(.55, .85)),
     'campagne-abribus.webp': V(.95, .14, (.42, .36, .40), derive=0, yeux=0, seuil=(.6, .88), sat=(.4, .62), zone=[(.49, .2, .78, .8)], hors=[(.49, .7, .78, .9)]),
+    'campagne-lancement.webp': V(1.05, .3, (.42, .38, .46), derive=.003, yeux=1, sens=torii(.5, .2), seuil=(.62, .9), sat=(.4, .62), zone=[(.14, .2, .3, .36), (.22, .04, .8, .8), (.76, .06, .88, .25), (.05, .5, .12, .68)], fixe=[(.33, .67, .67, .99)], hors=[(.33, .74, .67, .99)], heros=[(.53, .48, .17, .32), (.5, .3, .22, .3)]),
+    'campagne-panda.webp': V(1.15, .28, (.2, .32, .3), derive=.004, yeux=1, sens='droite', orbes=[(.845, .45, .02, .7)], seuil=(.5, .8), sat=(.35, .6), zone=[(.24, .32, 1, .74), (.05, .39, .22, .5), (.88, .78, 1, .85)], fixe=[(.09, .83, .36, .97)],
+                             hors=[(.05, .03, .6, .23), (.49, .248, .91, .286), (.07, .553, .24, .585), (.865, .322, .945, .352), (.6, .87, .96, .98), (.5, .42, .63, .5)], heros=[(.62, .5, .33, .25), (.25, .69, .25, .12), (.845, .45, .09, .07)]),
     'campagne-post.webp': V(.95, .0, derive=0, yeux=1, seuil=(.6, .88), sat=(.42, .65), fixe=[(.36, .62, .74, .82)], hors=[(.2, .8, .85, 1)]),
     # La boîte du jeu et l'affiche restent fixes : pas de réglage, pas d'animation.
     # l'écran du téléphone s'anime, pas l'interface ni les bords tranchés
