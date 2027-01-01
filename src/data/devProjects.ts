@@ -625,7 +625,7 @@ export const devProjects = ([
     description: 'Page de lancement d’un jeu vidéo PC : une introduction pilotée au défilement, dessinée en WebGL, où une lame tranche tout ce qui passe à l’écran. Avec un mini-jeu, sans framework.',
     url: 'https://github.com/arnaudpiette/Call-of-light',
     siteUrl: 'https://calloflight.arnaudpiette.com/',
-    stack: ['JavaScript', 'Three.js', 'WebGL', 'GLSL', 'GSAP', 'ScrollTrigger', 'Lenis', 'Canvas 2D', 'HTML', 'CSS', 'Vite', 'Python', 'Vercel'],
+    stack: ['JavaScript', 'Three.js', 'WebGL', 'GLSL', 'GSAP', 'ScrollTrigger', 'Lenis', 'Canvas 2D', 'Web Audio', 'HTML', 'CSS', 'Vite', 'Python', 'Vercel'],
     filters: ['front-end', 'javascript', 'css', 'vite'],
     featured: true,
     cover: { src: '/projets/dev/call-of-light/manette-visuel.webp', alt: 'Manette de jeu noire tranchée en deux, circuits apparents et éclats en suspension', type: 'desktop' },
@@ -679,6 +679,7 @@ export const devProjects = ([
       'Barre d’armes pendant les combats, avec une arme de plus à chaque lieu, jusqu’à quatre.',
       'Mini-jeu « Faites chauffer votre lame » : trancher chaque monstre dans le sens de son trait de lumière, sans toucher les pandas. Trois vies, trois niveaux, puis des niveaux expert sans fin, de plus en plus rapides. Le meilleur score de tous les visiteurs reste affiché.',
       'Partage du score : une image dessinée dans le navigateur et un lien de défi, qui ouvre la page sur le mini-jeu avec le score à battre.',
+      'Son coupé au départ, activé par un bouton : lame, bambous, une voix par arme, tambours du mini-jeu et fonds sonores qui suivent la page.',
       'Scène du salon, où le journal de la partie se remplit au défilement.',
       'Touche Espace pour passer d’une scène à la suivante.',
       'Armes et image finale animées : le feu court sur les lames, la brume glisse, les monstres clignent des yeux.',
@@ -705,6 +706,15 @@ export const devProjects = ([
           'Calcul des cartes de profondeur avec un modèle exécuté en local.',
           'Calcul des cartes d’énergie : où se trouvent le feu et la foudre dans l’image, et dans quel sens ils circulent.',
           'Détourage des seize personnages à partir de deux versions, sur fond blanc et sur fond noir, pour garder la lumière des lames et des yeux.',
+        ],
+      },
+      {
+        title: 'Le son',
+        description: 'Une quarantaine de sons fabriqués par calcul en Python, sans aucun enregistrement.',
+        items: [
+          'Métal, peaux de tambour, cordes de koto, feu et pluie sont synthétisés, puis lus avec Web Audio.',
+          'Les sons de l’introduction sont posés sur la même chronologie que les images : ils suivent le défilement.',
+          'Rien n’est téléchargé tant que le visiteur n’a pas activé le son.',
         ],
       },
       {
@@ -742,7 +752,6 @@ export const devProjects = ([
       'Un projet mené de bout en bout : histoire, nom, direction artistique et développement.',
     ],
     improvements: [
-      'Ajouter du son : la lame, les bambous, l’ambiance du salon.',
       'Mettre en place des tests automatisés du parcours.',
     ],
   },
