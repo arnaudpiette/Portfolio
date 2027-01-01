@@ -181,7 +181,7 @@ const callOfLightChapters: ProjectChapter[] = [
           [callOfLight('jeu-equipement.webp', 'écran d’équipement : le katana de lumière, ses attributs magiques et les potions'), callOfLight('jeu-equipement-arc.webp', 'écran d’équipement : l’arc de sang, ses attributs magiques et les potions')],
         ] },
         { title: 'Gameplay : combattre', rows: [
-          [callOfLight('jeu-chaine.webp', 'combat au marais : la chaîne d’orage frappe deux crabes et un scorpion d’un seul geste'), callOfLight('jeu-panda.webp', 'combat dans les bambous : l’étoile de jade frappe le panda, 320 points de dégâts')],
+          [callOfLight('jeu-chaine.webp', 'combat au marais : la chaîne céleste frappe deux crabes et un scorpion d’un seul geste'), callOfLight('jeu-panda.webp', 'combat dans les bambous : l’étoile de jade frappe le panda, 320 points de dégâts')],
           [callOfLight('jeu-fleches.webp', 'combat sur les toits : les flèches de sang touchent deux corbeaux et une chauve-souris'), callOfLight('jeu-scorpion.webp', 'boss : le Scorpion des abîmes devant la cité en flammes, visé par les étoiles de jade')],
           [callOfLight('jeu-cercle-solaire.webp', 'combat final : le cercle solaire d’Amaterasu atteint Usaretama, 530 points de dégâts')],
           [callOfLight('page-36.jpg', 'planche des équipements, armes, orbes et personnages'), callOfLight('planche-da3.webp', 'planche de la direction n° 1, « Lumière du samouraï » : univers, palette et écrans de jeu')],
