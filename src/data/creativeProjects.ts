@@ -20,6 +20,8 @@ export interface ProjectItem {
   storyAfter?: number | 'chapters';
   // Image utilisée uniquement comme vignette sur la page d'accueil.
   cover?: string;
+  // Image montrée quand la fiche est partagée (1200 × 630), sinon la vignette.
+  shareImage?: { src: string; alt: string };
   // Vignette verticale, pour la carte qui occupe deux lignes en tête de la page CRÉA.
   coverTall?: string;
   // Site en ligne, affiché par un bouton en fin de fiche.
@@ -292,6 +294,7 @@ export const fallbackProjects: ProjectItem[] = [
     // Adresse de la page : /projets/studio-atlas/
     slug: 'call-of-light',
     title: 'Call of Light',
+    shareImage: { src: '/projets/call-of-light/partage-affiche.jpg', alt: 'Affiche de Call of Light : Amaterasu, sabre en feu, devant un torii embrasé sous l’éclipse' },
     // Plusieurs tags peuvent être ajoutés dans ce tableau.
     tags: [{ id: 'last-work', label: 'Last work' }, { id: 'da', label: 'DA' }, { id: 'brand-id', label: 'Brand ID' }],
     subtitle: 'Identité visuelle et univers graphique',

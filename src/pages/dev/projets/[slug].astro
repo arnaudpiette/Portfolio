@@ -23,7 +23,7 @@ const { project } = Astro.props as { project: DevProject };
 // Fiche CRÉA du même projet, si elle existe.
 const creativeProject = fallbackProjects.find((item) => item.devSlug === project.slug);
 const projectImages = [project.cover, ...(project.gallery ?? [])].filter((image): image is NonNullable<typeof image> => Boolean(image));
-const socialImage = project.cover?.src ?? '/projets/dev/noon/voix-jour-nuit.webp';
+const socialImage = project.shareImage?.src ?? project.cover?.src ?? '/projets/dev/noon/voix-jour-nuit.webp';
 const projectStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -41,7 +41,7 @@ const projectStructuredData = {
   title={project.seoTitle ?? `${project.name} — Projet développement web — Arnaud Piette`}
   description={project.description}
   ogImage={socialImage}
-  ogImageAlt={project.cover?.alt ?? 'Aperçu du portfolio développement web d’Arnaud Piette'}
+  ogImageAlt={project.shareImage?.alt ?? project.cover?.alt ?? 'Aperçu du portfolio développement web d’Arnaud Piette'}
   ogType="article"
   structuredData={projectStructuredData}
 >
