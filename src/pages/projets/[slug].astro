@@ -28,7 +28,7 @@ const devProject = devProjects.find((item) => item.slug === project.devSlug);
 // Liens placés sous l'aperçu du site, dans un chapitre, plutôt qu'en fin de fiche.
 const linksInChapter = Boolean(project.chapters?.some((chapter) => chapter.groups.some((group) => group.links)));
 const isIbm = project.slug === 'ibm';
-const socialImage = project.cover ?? '/projets/call-of-light/cover.jpg';
+const socialImage = project.shareImage?.src ?? project.cover ?? '/projets/call-of-light/cover.jpg';
 const projectStructuredData = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -46,7 +46,7 @@ const projectStructuredData = {
   title={`${project.title} — Arnaud Piette`}
   description={project.description}
   ogImage={socialImage}
-  ogImageAlt={project.cover ? `Aperçu du projet ${project.title}` : 'Aperçu du portfolio d’Arnaud Piette'}
+  ogImageAlt={project.shareImage?.alt ?? (project.cover ? `Aperçu du projet ${project.title}` : 'Aperçu du portfolio d’Arnaud Piette')}
   ogType="article"
   structuredData={projectStructuredData}
 >

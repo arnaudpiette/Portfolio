@@ -19,6 +19,8 @@ export interface DevProject {
   cover?: DevProjectImage;
   // Visuel de carte distinct lorsque la fiche conserve un visuel de synthèse différent.
   cardCover?: DevProjectImage;
+  // Image montrée quand la fiche est partagée (1200 × 630), sinon le visuel de synthèse.
+  shareImage?: { src: string; alt: string };
   // Visuels éditoriaux complémentaires réservés à la fiche projet.
   gallery?: DevProjectImage[];
   // Champs éditoriaux optionnels prévus pour les futures études de cas.
@@ -630,6 +632,7 @@ export const devProjects = ([
     featured: true,
     cover: { src: '/projets/dev/call-of-light/manette-visuel.webp', alt: 'Manette de jeu noire tranchée en deux, circuits apparents et éclats en suspension', type: 'desktop' },
     cardCover: { src: '/projets/dev/call-of-light/carte.webp', alt: 'Manette de jeu noire tranchée en deux, circuits apparents et éclats en suspension', type: 'desktop' },
+    shareImage: { src: '/projets/call-of-light/partage-affiche.jpg', alt: 'Affiche de Call of Light : Amaterasu, sabre en feu, devant un torii embrasé sous l’éclipse' },
     gallery: [
       { src: '/projets/dev/call-of-light/manette.webp', alt: 'Ouverture sur une page blanche : le titre géant, une manette noire et des pétales de cerisier qui tombent devant et derrière elle', type: 'desktop' },
       { src: '/projets/dev/call-of-light/manette-tranchee.webp', alt: 'La manette est coupée en deux et laisse voir ses circuits, la lame a soufflé les pétales : « Toute lumière a disparu »', type: 'desktop' },
