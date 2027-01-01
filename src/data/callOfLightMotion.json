@@ -18,6 +18,8 @@
   "/projets/call-of-light/personnages-1.webp": {"force": 0.8, "brume": 0.1, "ton": [0.5, 0.3, 0.2], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 1, "mode": 0, "orbes": []},
   "/projets/call-of-light/personnages-2.webp": {"force": 1, "brume": 0.1, "ton": [0.5, 0.3, 0.2], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 1, "mode": 0, "orbes": []},
   "/projets/call-of-light/campagne-abribus.webp": {"force": 0.95, "brume": 0.14, "ton": [0.42, 0.36, 0.4], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 0, "mode": 0, "orbes": []},
+  "/projets/call-of-light/campagne-lancement.webp": {"force": 1.05, "brume": 0.3, "ton": [0.42, 0.38, 0.46], "teinte": [0, 0, 0, 0], "derive": 0.003, "yeux": 1, "mode": 0, "orbes": []},
+  "/projets/call-of-light/campagne-panda.webp": {"force": 1.15, "brume": 0.28, "ton": [0.2, 0.32, 0.3], "teinte": [0, 0, 0, 0], "derive": 0.004, "yeux": 1, "mode": 0, "orbes": [[0.845, 0.45, 0.02, 0.7]]},
   "/projets/call-of-light/campagne-post.webp": {"force": 0.95, "brume": 0.0, "ton": [0.4, 0.4, 0.45], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 1, "mode": 0, "orbes": []},
   "/projets/call-of-light/campagne-instagram.webp": {"force": 1, "brume": 0.0, "ton": [0.4, 0.4, 0.45], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 0.6, "mode": 0, "orbes": []},
   "/projets/call-of-light/campagne-newsletter.webp": {"force": 1.1, "brume": 0.0, "ton": [0.4, 0.4, 0.45], "teinte": [0, 0, 0, 0], "derive": 0, "yeux": 0, "mode": 0, "orbes": []},
