@@ -175,7 +175,7 @@ const automaticLayout = (media: ProjectMedia, index: number, total: number) => {
               {group.parts.map((part) => (
                 <div class="fold-part">
                   {part.title && <h4>{part.title}</h4>}
-                  <ProjectChapter rows={part.rows} gallery={imageGallery} compact={!part.title} />
+                  <ProjectChapter rows={part.rows} gallery={imageGallery} />
                 </div>
               ))}
               {group.links && <slot name="chapter-links" />}

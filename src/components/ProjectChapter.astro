@@ -8,11 +8,9 @@ interface Props {
   rows: ProjectMedia[][];
   // Visuels ouvrables en plein écran, dans l'ordre du diaporama de la fiche.
   gallery: ProjectMedia[];
-  // Sur téléphone, garde les visuels côte à côte pour raccourcir la page.
-  compact?: boolean;
 }
 
-const { rows, gallery, compact = false } = Astro.props;
+const { rows, gallery } = Astro.props;
 const sizes = thumbnails as Record<string, { width: number; height: number }>;
 const ratioOf = (media: ProjectMedia) => {
   const size = sizes[media.src!];
@@ -23,11 +21,11 @@ const ratioOf = (media: ProjectMedia) => {
 {rows.map((row) => {
   const total = row.reduce((sum, media) => sum + ratioOf(media), 0);
   return (
-    <div class:list={['row', { compact }]}>
+    <div class="row">
       {row.map((media) => {
         const ratio = ratioOf(media);
         const share = ratio / total;
-        const boxes = { columns: [4 * share, 2 * share, compact ? share : 1] as [number, number, number], rows: [0, 0, 0] as [number, number, number] };
+        const boxes = { columns: [4 * share, 2 * share, 1] as [number, number, number], rows: [0, 0, 0] as [number, number, number] };
         return (
           <figure class="tile" style={`--ratio:${ratio.toFixed(4)};`}>
             {media.href ? (
@@ -57,8 +55,7 @@ const ratioOf = (media: ProjectMedia) => {
   .tile-zoom { cursor: zoom-in; }
   .tile :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   @media (max-width: 560px) {
-    .row:not(.compact) { flex-direction: column; }
-    .row:not(.compact) .tile { flex: none; width: 100%; }
-    .compact .tile { border-radius: 12px; }
+    .row { flex-direction: column; }
+    .tile { flex: none; width: 100%; }
   }
 </style>

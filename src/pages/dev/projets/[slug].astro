@@ -121,7 +121,7 @@ const projectStructuredData = {
     {project.gallery && project.gallery.length > 0 && (
       <section class="project-section project-gallery" aria-labelledby="gallery-title">
         <h2 id="gallery-title">Visuels du projet</h2>
-        <div class="gallery-grid">
+        <div class:list={['gallery-grid', { 'phones-in-row': project.phonesInRow }]}>
           {project.gallery.map((image, index) => (
             <figure class:list={['project-media', `project-media-${image.type ?? 'desktop'}`]}>
               <button class="project-image-trigger" type="button" data-dev-image-open={project.cover ? index + 1 : index} aria-label={`Agrandir : ${image.alt}`}>
@@ -131,6 +131,8 @@ const projectStructuredData = {
                     )}
                     <img
                       src={image.src}
+                      srcset={image.small && (image.type === 'mobile' ? `${image.small} 480w, ${image.src} 780w` : `${image.small} 1080w, ${image.src} 1800w`)}
+                      sizes={image.small && (image.type === 'mobile' ? '(max-width: 560px) 280px, 215px' : '(max-width: 560px) 92vw, 450px')}
                       alt={image.alt}
                       loading="lazy"
                       decoding="async"
@@ -377,6 +379,11 @@ const projectStructuredData = {
   .gallery-grid .project-media { aspect-ratio: 16 / 10; }
   .gallery-grid .project-media-mobile { width: min(100%, 300px); justify-self: end; aspect-ratio: 390 / 844; }
   .gallery-grid .project-media-document { aspect-ratio: 16 / 10; }
+  @media (min-width: 561px) {
+    .phones-in-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .phones-in-row .project-media:not(.project-media-mobile) { grid-column: span 2; }
+    .phones-in-row .project-media-mobile { width: 100%; }
+  }
   .project-section { max-width: 760px; padding: clamp(1.75rem, 4vw, 3rem) 0; border-bottom: 1px solid #213d32; }
   .project-section h2 { margin: 0 0 1rem; color: #9af57f; font-size: clamp(1.2rem, 2.4vw, 1.75rem); line-height: 1.05; }
   .section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
