@@ -18,10 +18,11 @@ L, H = 1920, 1080
 VISUELS = {
     'jeu-village': ('e1', 0, 0), 'jeu-marais': ('e2', 0, 0), 'jeu-bambous': ('e3', 0, 0), 'jeu-marchand': ('e4', 0, 0), 'jeu-equipement': ('menu', 0, 0),
     'jeu-panda': ('09', 3, 2), 'jeu-cercle-solaire': ('13', 4, 0),
-    # ces six-là, et le marchand, arrivent avec leur propre barre d'armes, dessinée dans l'image
-    'jeu-neige': ('e5', 0, 0), 'jeu-riziere': ('e6', 0, 0), 'jeu-equipement-arc': ('menu2', 0, 0), 'jeu-fleches': ('14', 0, 0), 'jeu-chaine': ('15', 0, 0), 'jeu-rapides': ('20', 0, 0),
+    # ces dix-là, et le marchand, arrivent avec leur propre barre d'armes, dessinée dans l'image
+    'jeu-neige': ('e5', 0, 0), 'jeu-riziere': ('e6', 0, 0), 'jeu-equipement-arc': ('menu2', 0, 0), 'jeu-fleches': ('14', 0, 0), 'jeu-chaine': ('15', 0, 0), 'jeu-rapides': ('20', 0, 0), 'jeu-sanctuaire': ('21', 0, 0),
+    'jeu-pont': ('e10', 0, 0), 'jeu-cerf': ('17', 0, 0), 'jeu-abime': ('18', 0, 0),
 }
-DESSINEE = ('e4', 'e5', 'e6', '14', '15', '20')
+DESSINEE = ('e4', 'e5', 'e6', '14', '15', '20', '21', 'e10', '17', '18')
 COULEURS = [(255, 154, 61), (109, 180, 255), (141, 255, 94), (255, 74, 58)]
 T, ECART = 84, 16  # côté d'une icône, écart
 
@@ -57,6 +58,6 @@ for nom, (ident, n, main) in VISUELS.items():
     libre = np.clip(1 - flou(np.maximum(plein, corps), 2.5), 0, 1)
     Image.fromarray((np.clip(np.dstack([e, .5 + .5 * libre]), 0, 1) * 255 + .5).astype('uint8')).save(f'{DOSSIER}energie/{nom}.webp', lossless=True, exact=True, method=6)
     reglages[f'/projets/call-of-light/{nom}.webp'] = {'force': round(p['force'], 2), 'brume': round(p['brume'] * .75, 2), 'ton': p['ton'], 'teinte': p['teinte'], 'derive': 0 if p.get('panneaux') else .006, 'yeux': 0 if p.get('calme') else .7,
-        'mode': 0, 'orbes': [[round(a / 2000, 3), round(b / 1125, 3), .012, round(c * .8, 2)] for a, b, c in p['impacts'][:2]] if p.get('calme') and not p.get('panneaux') else []}
+        'mode': 0, 'orbes': [[round(a / 2000, 3), round(b / 1125, 3), .012, round(c * .8, 2)] for a, b, c in p['impacts'][:5 if p.get('tour') else 2]] if p.get('calme') and not p.get('panneaux') else []}
     print(nom)
 with open(REGLAGES, 'w') as f: f.write('{\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in reglages.items()) + '\n}\n')
