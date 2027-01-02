@@ -13,7 +13,7 @@ ECHELLE = 2                     # la newsletter passe de 1024 à 2048 px de larg
 HAUT, BAS, AJOUT = 970, 1395, 223  # la zone des vignettes (en px d'origine) s'allonge d'AJOUT
 LARGE, HAUTEUR = 389, 175
 COLONNES, RANGEES = (116, 520), (1018, 1247, 1436)
-# scène sur la fiche, image d'origine, cadrage dans la scène (x, y, x de fin, sur 2000 x 1125)
+# scène (sa carte d'énergie est dans energie/, même si le visuel n'est plus sur la fiche), image d'origine, cadrage dans la scène (x, y, x de fin, sur 2000 x 1125)
 VIGNETTES = [
     ('jeu-neige', 'nu-e5.png', 628, 402, 1532), ('jeu-riziere', 'nu-e6.png', 880, 430, 1800),
     ('jeu-panda', 'src-09.webp', 200, 130, 1840), ('jeu-scorpion', 'nu-16.png', 560, 92, 1950),

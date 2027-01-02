@@ -1,6 +1,6 @@
 """Prépare les visuels de jeu de Call of Light (fiche CRÉA) à partir du site de lancement.
 
-    python3 scripts/call-of-light-jeu.py SOURCES SITE POLICE.ttf
+    python3 scripts/call-of-light-jeu.py SOURCES SITE POLICE.ttf [noms…]
 SOURCES : images d'origine (src-e1.webp, src-09.webp…). SITE : copie du dépôt Call-of-light (repères et cartes d'énergie). POLICE : Montserrat gras.
 Écrit public/projets/call-of-light/jeu-*.webp, leur carte d'énergie et leurs réglages dans src/data/callOfLightMotion.json.
 Les combats reçoivent la barre d'armes du jeu : trois armes aux bambous, quatre face à Usaretama.
@@ -18,10 +18,10 @@ L, H = 1920, 1080
 VISUELS = {
     'jeu-village': ('e1', 0, 0), 'jeu-marais': ('e2', 0, 0), 'jeu-bambous': ('e3', 0, 0), 'jeu-marchand': ('e4', 0, 0), 'jeu-equipement': ('menu', 0, 0),
     'jeu-panda': ('09', 3, 2), 'jeu-cercle-solaire': ('13', 4, 0),
-    # ces cinq-là, et le marchand, arrivent avec leur propre barre d'armes, dessinée dans l'image
-    'jeu-neige': ('e5', 0, 0), 'jeu-riziere': ('e6', 0, 0), 'jeu-equipement-arc': ('menu2', 0, 0), 'jeu-fleches': ('14', 0, 0), 'jeu-chaine': ('15', 0, 0), 'jeu-scorpion': ('16', 0, 0),
+    # ces six-là, et le marchand, arrivent avec leur propre barre d'armes, dessinée dans l'image
+    'jeu-neige': ('e5', 0, 0), 'jeu-riziere': ('e6', 0, 0), 'jeu-equipement-arc': ('menu2', 0, 0), 'jeu-fleches': ('14', 0, 0), 'jeu-chaine': ('15', 0, 0), 'jeu-rapides': ('20', 0, 0),
 }
-DESSINEE = ('e4', 'e5', 'e6', '14', '15', '16')
+DESSINEE = ('e4', 'e5', 'e6', '14', '15', '20')
 COULEURS = [(255, 154, 61), (109, 180, 255), (141, 255, 94), (255, 74, 58)]
 T, ECART = 84, 16  # côté d'une icône, écart
 
@@ -44,6 +44,7 @@ def barre(im, n, main):
 
 reglages = json.load(open(REGLAGES))
 for nom, (ident, n, main) in VISUELS.items():
+    if sys.argv[4:] and nom not in sys.argv[4:]: continue
     p = plans[ident]; im = Image.open(f'{SOURCES}/src-{ident}.webp').convert('RGB').resize((L, H), Image.LANCZOS); fige = barre(im, n, main) or ([(560, 920, 1360, H)] if ident in DESSINEE else [])
     im.save(f'{DOSSIER}{nom}.webp', quality=84, method=6)
     e = np.asarray(Image.open(f'{SITE}/public/img/jeu-{ident}-e.webp').convert('RGB').resize((448, 252), Image.LANCZOS)).astype(float) / 255
