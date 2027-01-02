@@ -74,5 +74,9 @@
   "/projets/call-of-light/jeu-equipement-arc.webp": {"force": 1.1, "brume": 0.45, "ton": [0.4, 0.32, 0.38], "teinte": [1, 0.16, 0.12, 1], "derive": 0, "yeux": 0, "mode": 0, "orbes": []},
   "/projets/call-of-light/jeu-fleches.webp": {"force": 1.1, "brume": 0.41, "ton": [0.36, 0.34, 0.42], "teinte": [1, 0.16, 0.12, 1], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []},
   "/projets/call-of-light/jeu-chaine.webp": {"force": 1.15, "brume": 0.35, "ton": [0.28, 0.36, 0.52], "teinte": [0.3, 0.52, 1, 2], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []},
-  "/projets/call-of-light/jeu-rapides.webp": {"force": 1.05, "brume": 0.56, "ton": [0.34, 0.38, 0.5], "teinte": [1, 0.5, 0.12, 0], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []}
+  "/projets/call-of-light/jeu-rapides.webp": {"force": 1.05, "brume": 0.56, "ton": [0.34, 0.38, 0.5], "teinte": [1, 0.5, 0.12, 0], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []},
+  "/projets/call-of-light/jeu-sanctuaire.webp": {"force": 1.05, "brume": 0.45, "ton": [0.34, 0.34, 0.38], "teinte": [1, 0.56, 0.14, 0], "derive": 0.006, "yeux": 0, "mode": 0, "orbes": [[0.245, 0.627, 0.012, 0.48], [0.399, 0.411, 0.012, 0.44], [0.67, 0.313, 0.012, 0.64], [0.876, 0.437, 0.012, 0.44], [0.8, 0.618, 0.012, 0.44]]},
+  "/projets/call-of-light/jeu-pont.webp": {"force": 1.05, "brume": 0.52, "ton": [0.34, 0.38, 0.5], "teinte": [1, 0.5, 0.12, 0], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []},
+  "/projets/call-of-light/jeu-cerf.webp": {"force": 0.62, "brume": 0.52, "ton": [0.36, 0.4, 0.54], "teinte": [0.8, 0.9, 1, 0], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []},
+  "/projets/call-of-light/jeu-abime.webp": {"force": 0.8, "brume": 0.38, "ton": [0.34, 0.26, 0.27], "teinte": [1, 0.2, 0.14, 1], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []}
 }

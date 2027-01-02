@@ -672,7 +672,7 @@ export const devProjects = ([
       'Introduction en six temps : la manette, l’affiche, la forêt et le pitch, les bambous, le duel, le nom du héros.',
       'Nom du héros qui se retourne : les lettres d’AMATERASU se croisent et donnent USARETAMA.',
       'Quatre armes à comparer, à la souris, au doigt ou avec les touches 1 à 4.',
-      '« En jeu » : dix-sept plans animés en plein écran, répartis en dix chapitres, qu’une lame ouvre l’un sur l’autre. L’exploration suit un parcours : le village, un premier combat, la forge, l’échoppe, le pont suspendu, puis le belvédère sous l’éclipse. Les combats passent par un cerisier géant, le col enneigé du Cerf de l’ombre, un radeau dans les rapides et une grotte où les flèches volent vraiment, jusqu’au double du héros.',
+      '« En jeu » : dix-huit plans animés en plein écran, répartis en dix chapitres, qu’une lame ouvre l’un sur l’autre. L’exploration suit un parcours : le village, un premier combat, la forge, l’échoppe, le pont suspendu, un sanctuaire caché derrière une cascade, où cinq coffres s’éveillent tour à tour, puis le belvédère sous l’éclipse. Les combats passent par un cerisier géant, le col enneigé du Cerf de l’ombre, un radeau dans les rapides et une grotte où les flèches volent vraiment, jusqu’au double du héros.',
       'Au doigt, un geste fait avancer d’un seul plan, quelle que soit sa force.',
       'Affiche du jeu en deux versions, couchée ou debout, choisie selon l’écran et échangée quand on tourne le téléphone.',
       'Barre d’armes pendant les combats, avec une arme de plus à chaque lieu, jusqu’à quatre.',
