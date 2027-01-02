@@ -173,7 +173,7 @@ const callOfLightChapters: ProjectChapter[] = [
         { title: 'Visuels d’ambiance', rows: [
           [callOfLight('page-27.jpg', 'logo de la direction artistique n° 1, en métal incandescent'), callOfLight('page-28.jpg', 'Amaterasu de dos face à un torii en flammes dans la forêt')],
           [callOfLight('page-29.jpg', 'pitch de l’histoire sous un torii vert, dans la forêt de bambous'), callOfLight('page-31.jpg', 'monogramme COL tranché sous un torii')],
-          [callOfLight('page-39.jpg', 'Amaterasu face à un monstre, sous les cerisiers et le mont Fuji'), callOfLight('page-40.jpg', 'Usaretama, le double maléfique, dans la brume')],
+          [callOfLight('page-39.jpg', 'Amaterasu face à un monstre, entre les cerisiers et le mont Fuji, sous le soleil éclipsé'), callOfLight('page-40.jpg', 'Usaretama, le double maléfique, dans la brume')],
           [callOfLight('salon.webp', 'Amaterasu, Usaretama et les monstres du jeu serrés sur un canapé, manettes en main, entre les cartons de pizza')],
         ] },
         { title: 'Gameplay : explorer et s’équiper', rows: [
