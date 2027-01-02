@@ -178,13 +178,13 @@ const callOfLightChapters: ProjectChapter[] = [
         ] },
         { title: 'Gameplay : explorer et s’équiper', rows: [
           [callOfLight('jeu-village.webp', 'exploration du village : un coffre ouvert déborde de pièces d’or'), callOfLight('jeu-marais.webp', 'exploration du marais : de pierre en pierre vers une orbe qui rend 250 points de vie')],
-          [callOfLight('jeu-bambous.webp', 'exploration de la forêt de bambous : un pouvoir spécial flotte sous un torii'), callOfLight('jeu-marchand.webp', 'achat d’objets chez le marchand ambulant, au bord des rizières : potion, élixir, talisman et gemmes')],
+          [callOfLight('jeu-bambous.webp', 'exploration de la forêt de bambous : un pouvoir spécial flotte sous un torii'), callOfLight('jeu-marchand.webp', 'achat d’objets chez le marchand ambulant, au bord des rizières, sous l’éclipse : potion, élixir, talisman et gemmes')],
           [callOfLight('jeu-neige.webp', 'exploration du sanctuaire enneigé : une orbe d’or brille dans un coffre, sous l’œil d’un cerf, d’un loup et d’un corbeau'), callOfLight('jeu-riziere.webp', 'exploration des rizières sous la pluie : une potion déposée sur un autel rend 50 points de vie')],
           [callOfLight('jeu-equipement.webp', 'écran d’équipement : le katana de lumière, ses attributs magiques et les potions'), callOfLight('jeu-equipement-arc.webp', 'écran d’équipement : l’arc de sang, ses attributs magiques et les potions')],
         ] },
         { title: 'Gameplay : combattre', rows: [
           [callOfLight('jeu-chaine.webp', 'combat au marais : la chaîne céleste frappe deux crabes et un scorpion d’un seul geste'), callOfLight('jeu-panda.webp', 'combat dans les bambous : l’étoile de jade frappe le panda, 320 points de dégâts')],
-          [callOfLight('jeu-fleches.webp', 'combat sur les toits : les flèches de sang touchent deux corbeaux et une chauve-souris'), callOfLight('jeu-scorpion.webp', 'boss : le Scorpion des abîmes devant la cité en flammes, visé par les étoiles de jade')],
+          [callOfLight('jeu-fleches.webp', 'combat sur les toits : les flèches de sang touchent deux corbeaux et une chauve-souris'), callOfLight('jeu-rapides.webp', 'combat dans les rapides : debout sur un radeau de bambou, Amaterasu tranche un poisson d’un arc de feu, devant l’Anguille des torrents')],
           [callOfLight('jeu-cercle-solaire.webp', 'combat final : le cercle solaire d’Amaterasu atteint Usaretama, 530 points de dégâts')],
           [callOfLight('page-36.jpg', 'planche des équipements, armes, orbes et personnages'), callOfLight('planche-da3.webp', 'planche de la direction n° 1, « Lumière du samouraï » : univers, palette et écrans de jeu')],
           [callOfLight('personnages-1.webp', 'personnages : cerf, loup, ibis, scorpion, crapaud, lapin, mante et corbeau'), callOfLight('personnages-2.webp', 'personnages : sanglier, chauve-souris, crabe, araignée, épineux, panda, Amaterasu et Usaretama')],

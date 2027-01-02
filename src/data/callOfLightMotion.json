@@ -74,5 +74,5 @@
   "/projets/call-of-light/jeu-equipement-arc.webp": {"force": 1.1, "brume": 0.45, "ton": [0.4, 0.32, 0.38], "teinte": [1, 0.16, 0.12, 1], "derive": 0, "yeux": 0, "mode": 0, "orbes": []},
   "/projets/call-of-light/jeu-fleches.webp": {"force": 1.1, "brume": 0.41, "ton": [0.36, 0.34, 0.42], "teinte": [1, 0.16, 0.12, 1], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []},
   "/projets/call-of-light/jeu-chaine.webp": {"force": 1.15, "brume": 0.35, "ton": [0.28, 0.36, 0.52], "teinte": [0.3, 0.52, 1, 2], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []},
-  "/projets/call-of-light/jeu-scorpion.webp": {"force": 1.1, "brume": 0.38, "ton": [0.36, 0.33, 0.34], "teinte": [0.4, 1, 0.25, 0], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []}
+  "/projets/call-of-light/jeu-rapides.webp": {"force": 1.05, "brume": 0.56, "ton": [0.34, 0.38, 0.5], "teinte": [1, 0.5, 0.12, 0], "derive": 0.006, "yeux": 0.7, "mode": 0, "orbes": []}
 }
